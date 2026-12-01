@@ -21,6 +21,11 @@ fi
 echo "Setting API Endpoint to '$API_ENDPOINT'"
 sed -i "s;__API_ENDPOINT__;$API_ENDPOINT;g" "$VAR_PATH/variables.js"
 
+# Version variables.js with its hash so browsers don't keep a stale API_ENDPOINT
+# (regex instead of a placeholder so it is updated on every container start)
+VAR_HASH=$(sha256sum "$VAR_PATH/variables.js" | cut -c1-16)
+sed -i "s#variables.js?v=[^\"]*\"#variables.js?v=$VAR_HASH\"#g" "$VAR_PATH/index.html"
+
 # Editing meta image urls
 sed -i "s;image\" content=\"\(.[^\"]*\);image\" content=\"$API_ENDPOINT/static/your_spotify_1200.png;g" "$VAR_PATH/index.html"
 
