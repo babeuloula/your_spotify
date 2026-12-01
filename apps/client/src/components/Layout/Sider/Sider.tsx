@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import clsx from "clsx";
+import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { SystemUpdateAlt as UpdateIcon } from "@mui/icons-material";
@@ -29,6 +30,7 @@ interface SiderProps {
 }
 
 export default function Sider({ className, isDrawer }: SiderProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const layoutContext = useContext(LayoutContext);
   const user = useSelector(selectUser);
@@ -55,8 +57,7 @@ export default function Sider({ className, isDrawer }: SiderProps) {
       dispatch(
         alertMessage({
           level: "error",
-          message:
-            "No public token generated, go to the settings page to generate one",
+          message: t("sider.no_public_token"),
         }),
       );
       return;
@@ -64,7 +65,7 @@ export default function Sider({ className, isDrawer }: SiderProps) {
     dispatch(
       alertMessage({
         level: "info",
-        message: "Copied current page to clipboard with public token",
+        message: t("sider.copied_share_link"),
       }),
     );
   }
@@ -110,7 +111,7 @@ export default function Sider({ className, isDrawer }: SiderProps) {
           </Text>
         )}
         {updateAvailable && (
-          <Tooltip title="An update is available">
+          <Tooltip title={t("sider.update_available")}>
             <a
               href="https://github.com/Yooooomi/your_spotify/releases"
               target="_blank"

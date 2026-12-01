@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Drawer } from "@mui/material";
 import clsx from "clsx";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { selectPublicToken } from "../../services/redux/modules/user/selector";
 import Text from "../Text";
@@ -14,6 +15,7 @@ interface LayoutProps {
 }
 
 export default function Layout({ children }: LayoutProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { siderAllowed, siderIsDrawer } = useSider();
 
@@ -42,7 +44,7 @@ export default function Layout({ children }: LayoutProps) {
           })}>
           {publicToken && (
             <div className={s.publictoken}>
-              <Text size="normal">You are viewing as guest</Text>
+              <Text size="normal">{t("layout.viewing_as_guest")}</Text>
             </div>
           )}
           {children}

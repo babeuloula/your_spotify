@@ -7,5 +7,56 @@
       "follow_browser": "Follow browser",
       "error": "Could not update the language"
     }
+  },
+  "sider": {
+    "general": "General",
+    "home": "Home",
+    "longest_sessions": "Longest sessions",
+    "all_stats": "All stats",
+    "tops": "Tops",
+    "top_songs": "Top songs",
+    "top_artists": "Top artists",
+    "top_albums": "Top albums",
+    "with_people": "With people",
+    "affinity": "Affinity",
+    "settings_category": "Settings",
+    "share": "Share this page",
+    "settings": "Settings",
+    "logout": "Logout",
+    "no_public_token": "No public token generated, go to the settings page to generate one",
+    "copied_share_link": "Copied current page to clipboard with public token",
+    "update_available": "An update is available"
+  },
+  "layout": {
+    "viewing_as_guest": "You are viewing as guest"
+  },
+  "logout": {
+    "in_progress": "You are being logged out"
+  },
+  "login": {
+    "title": "Login",
+    "welcome": "To access your personal dashboard, please login with your account",
+    "button": "Login",
+    "remember_me": "Remember me",
+    "duration": {
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
+    },
+    "errors": {
+      "not_registered": "Your Spotify account is not allowed to use this instance. Ask the administrator to add the email of your Spotify account to the users of the Spotify app, then try again.",
+      "rate_limited_for": "Spotify is temporarily limiting requests from this instance. Please try again in about {{duration}}.",
+      "rate_limited": "Spotify is temporarily limiting requests from this instance. Please try again later.",
+      "too_many_attempts_one": "Too many login attempts. Please try again in {{count}} second.",
+      "too_many_attempts_other": "Too many login attempts. Please try again in {{count}} seconds.",
+      "unknown": "Logging in with Spotify failed. Please try again later."
+    }
+  },
+  "spotify_auth_refresh": {
+    "title": "Refresh your Spotify authorization",
+    "expired": "Your Spotify authorization has expired or was revoked, and the tracking of your listening history has stopped. Refresh it to resume tracking.",
+    "old_one": "You authorized Spotify {{count}} day ago. Spotify expires authorizations six months after sign-in, which would interrupt the tracking of your listening history. Refreshing it now only takes a second.",
+    "old_other": "You authorized Spotify {{count}} days ago. Spotify expires authorizations six months after sign-in, which would interrupt the tracking of your listening history. Refreshing it now only takes a second.",
+    "later": "Remind me later",
+    "refresh": "Refresh authorization"
   }
 }

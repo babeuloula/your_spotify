@@ -7,5 +7,56 @@
       "follow_browser": "Suivre le navigateur",
       "error": "Impossible de modifier la langue"
     }
+  },
+  "sider": {
+    "general": "Général",
+    "home": "Accueil",
+    "longest_sessions": "Plus longues sessions",
+    "all_stats": "Toutes les stats",
+    "tops": "Tops",
+    "top_songs": "Top titres",
+    "top_artists": "Top artistes",
+    "top_albums": "Top albums",
+    "with_people": "À plusieurs",
+    "affinity": "Affinités",
+    "settings_category": "Paramètres",
+    "share": "Partager cette page",
+    "settings": "Paramètres",
+    "logout": "Déconnexion",
+    "no_public_token": "Aucun jeton public généré, allez dans les paramètres pour en créer un",
+    "copied_share_link": "Lien de la page avec le jeton public copié dans le presse-papiers",
+    "update_available": "Une mise à jour est disponible"
+  },
+  "layout": {
+    "viewing_as_guest": "Vous consultez en tant qu'invité"
+  },
+  "logout": {
+    "in_progress": "Déconnexion en cours"
+  },
+  "login": {
+    "title": "Connexion",
+    "welcome": "Pour accéder à votre tableau de bord personnel, connectez-vous avec votre compte",
+    "button": "Se connecter",
+    "remember_me": "Se souvenir de moi",
+    "duration": {
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
+    },
+    "errors": {
+      "not_registered": "Votre compte Spotify n'est pas autorisé sur cette instance. Demandez à l'administrateur d'ajouter l'e-mail de votre compte Spotify aux utilisateurs de l'application Spotify, puis réessayez.",
+      "rate_limited_for": "Spotify limite temporairement les requêtes de cette instance. Réessayez dans environ {{duration}}.",
+      "rate_limited": "Spotify limite temporairement les requêtes de cette instance. Réessayez plus tard.",
+      "too_many_attempts_one": "Trop de tentatives de connexion. Réessayez dans {{count}} seconde.",
+      "too_many_attempts_other": "Trop de tentatives de connexion. Réessayez dans {{count}} secondes.",
+      "unknown": "La connexion avec Spotify a échoué. Réessayez plus tard."
+    }
+  },
+  "spotify_auth_refresh": {
+    "title": "Renouvelez votre autorisation Spotify",
+    "expired": "Votre autorisation Spotify a expiré ou a été révoquée, et le suivi de votre historique d'écoute est arrêté. Renouvelez-la pour le reprendre.",
+    "old_one": "Vous avez autorisé Spotify il y a {{count}} jour. Spotify fait expirer les autorisations six mois après la connexion, ce qui interromprait le suivi de votre historique d'écoute. La renouveler maintenant ne prend qu'une seconde.",
+    "old_other": "Vous avez autorisé Spotify il y a {{count}} jours. Spotify fait expirer les autorisations six mois après la connexion, ce qui interromprait le suivi de votre historique d'écoute. La renouveler maintenant ne prend qu'une seconde.",
+    "later": "Me le rappeler plus tard",
+    "refresh": "Renouveler l'autorisation"
   }
 }

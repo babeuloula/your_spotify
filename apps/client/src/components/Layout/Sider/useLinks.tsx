@@ -17,27 +17,34 @@ import {
   Speed,
   SpeedOutlined,
 } from "@mui/icons-material";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { selectAffinityEnabled } from "../../../services/redux/modules/settings/selector";
 import { compact } from "../../../services/tools";
 import { SiderCategory } from "./types";
 
 export function useLinks() {
+  const { t } = useTranslation();
   const affinityEnabled = useSelector(selectAffinityEnabled);
 
   const result: Array<SiderCategory> = compact([
     {
-      label: "General",
+      label: t("sider.general"),
       items: [
-        { label: "Home", link: "/", icon: <HomeOutlined />, iconOn: <Home /> },
         {
-          label: "Longest sessions",
+          label: t("sider.home"),
+          link: "/",
+          icon: <HomeOutlined />,
+          iconOn: <Home />,
+        },
+        {
+          label: t("sider.longest_sessions"),
           link: "/sessions",
           icon: <SpeedOutlined />,
           iconOn: <Speed />,
         },
         {
-          label: "All stats",
+          label: t("sider.all_stats"),
           link: "/all",
           icon: <BarChartOutlined />,
           iconOn: <BarChart />,
@@ -45,22 +52,22 @@ export function useLinks() {
       ],
     },
     {
-      label: "Tops",
+      label: t("sider.tops"),
       items: [
         {
-          label: "Top songs",
+          label: t("sider.top_songs"),
           link: "/top/songs",
           icon: <MusicNoteOutlined />,
           iconOn: <MusicNote />,
         },
         {
-          label: "Top artists",
+          label: t("sider.top_artists"),
           link: "/top/artists",
           icon: <PersonOutlined />,
           iconOn: <Person />,
         },
         {
-          label: "Top albums",
+          label: t("sider.top_albums"),
           link: "/top/albums",
           icon: <AlbumOutlined />,
           iconOn: <Album />,
@@ -69,10 +76,10 @@ export function useLinks() {
     },
     affinityEnabled
       ? {
-          label: "With people",
+          label: t("sider.with_people"),
           items: [
             {
-              label: "Affinity",
+              label: t("sider.affinity"),
               link: "/collaborative/affinity",
               icon: <MusicNoteOutlined />,
               iconOn: <MusicNote />,
@@ -82,22 +89,22 @@ export function useLinks() {
         }
       : undefined,
     {
-      label: "Settings",
+      label: t("sider.settings_category"),
       items: [
         {
-          label: "Share this page",
+          label: t("sider.share"),
           link: "/share",
           icon: <ShareOutlined />,
           iconOn: <Share />,
         },
         {
-          label: "Settings",
+          label: t("sider.settings"),
           link: "/settings/account",
           icon: <SettingsOutlined />,
           iconOn: <Settings />,
         },
         {
-          label: "Logout",
+          label: t("sider.logout"),
           link: "/logout",
           icon: <ExitToApp />,
           iconOn: <ExitToApp />,
