@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import InfiniteScroll from "react-infinite-scroll-component";
@@ -6,9 +7,16 @@ import { api } from "../../services/apis/api";
 import Loader from "../Loader";
 import TitleCard from "../TitleCard";
 import {
+  selectIsPublic,
   selectRawAllInterval,
   selectRawIntervalDetail,
 } from "../../services/redux/modules/user/selector";
+import { alertMessage } from "../../services/redux/modules/message/reducer";
+import { useAppDispatch } from "../../services/redux/tools";
+import { compact } from "../../services/tools";
+import Dialog from "../Dialog";
+import LoadingButton from "../LoadingButton";
+import SimpleDialogContent from "../SimpleDialogContent";
 import { GridWrapper } from "../Grid";
 import { useInfiniteScroll } from "../../services/hooks/scrolling";
 import CheckboxWithText from "../CheckboxWithText";
@@ -22,12 +30,18 @@ import TrackHeader from "./Track/TrackHeader";
 import Track from "./Track";
 import { TrackSelectionPopup } from "./Track/TrackSelectionPopup";
 
+const DELETE_CHUNK_SIZE = 500;
+
 export default function History() {
   const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const { interval: allInterval } = useSelector(selectRawAllInterval);
   const [followInterval, setFollowInterval] = useState(true);
-  const { items, hasMore, onNext } = useInfiniteScroll(
+  const dispatch = useAppDispatch();
+  const isPublic = useSelector(selectIsPublic);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const { items, hasMore, onNext, removeItems } = useInfiniteScroll(
     followInterval ? interval : allInterval,
     api.getTracks,
   );
@@ -38,6 +52,43 @@ export default function History() {
 
   const { anchor, selectedTracks, setAnchor, setSelectedTracks, uniqSongIds } =
     useSelectTracks({ tracks: items });
+
+  const selectedPlayIds = compact(
+    selectedTracks.map((index) => items[index]?._id),
+  );
+
+  const doDelete = async () => {
+    setDeleting(true);
+    const deleted = new Set<string>();
+    try {
+      let deletedCount = 0;
+      // The server caps the number of plays deleted per request
+      for (let i = 0; i < selectedPlayIds.length; i += DELETE_CHUNK_SIZE) {
+        const chunk = selectedPlayIds.slice(i, i + DELETE_CHUNK_SIZE);
+        const { data } = await api.deleteHistory(chunk);
+        chunk.forEach((id) => deleted.add(id));
+        deletedCount += data.deleted;
+      }
+      dispatch(
+        alertMessage({
+          level: "success",
+          message: t("history.delete.success", { count: deletedCount }),
+        }),
+      );
+    } catch (e) {
+      console.error(e);
+      dispatch(
+        alertMessage({ level: "error", message: t("history.delete.error") }),
+      );
+    } finally {
+      if (deleted.size > 0) {
+        removeItems((item) => deleted.has(item._id));
+        setSelectedTracks([]);
+      }
+      setDeleting(false);
+      setDeleteOpen(false);
+    }
+  };
 
   return (
     <>
@@ -82,7 +133,33 @@ export default function History() {
         anchor={anchor}
         onClose={() => setAnchor(undefined)}
         songIds={uniqSongIds}
+        playCount={selectedPlayIds.length}
+        onDelete={isPublic ? undefined : () => setDeleteOpen(true)}
       />
+      <Dialog
+        title={t("history.delete.dialog_title")}
+        open={deleteOpen}
+        onClose={() => !deleting && setDeleteOpen(false)}>
+        <SimpleDialogContent
+          message={t("history.delete.dialog_content", {
+            count: selectedPlayIds.length,
+          })}
+          actions={
+            <>
+              <Button onClick={() => setDeleteOpen(false)} disabled={deleting}>
+                {t("history.delete.cancel")}
+              </Button>
+              <LoadingButton
+                loading={deleting}
+                onClick={doDelete}
+                color="error"
+                variant="contained">
+                {t("history.delete.confirm")}
+              </LoadingButton>
+            </>
+          }
+        />
+      </Dialog>
     </>
   );
 }

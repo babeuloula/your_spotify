@@ -342,6 +342,106 @@ export const getFirstInfo = async (userId: string) => {
   return infos[0];
 };
 
+// Deletes some plays of a user. Only the plays owned by the user are deleted,
+// ids of other users' plays are silently ignored.
+export const deleteUserInfos = async (userId: string, infoIds: string[]) => {
+  const owner = new Types.ObjectId(userId);
+  const infos = await InfosModel.find(
+    { owner, _id: { $in: infoIds.map((id) => new Types.ObjectId(id)) } },
+    { _id: 1, played_at: 1 },
+  );
+  if (infos.length === 0) {
+    return 0;
+  }
+  const ids = infos.map((info) => info._id);
+  const { deletedCount } = await InfosModel.deleteMany({
+    owner,
+    _id: { $in: ids },
+  });
+  await UserModel.updateOne(
+    { _id: owner },
+    { $pull: { tracks: { $in: ids } } },
+  );
+
+  // Keep firstListenedAt in sync if the first play was deleted
+  const user = await UserModel.findById(owner, { firstListenedAt: 1 });
+  const firstListenedAt = user?.firstListenedAt?.getTime();
+  if (
+    firstListenedAt === undefined ||
+    infos.some((info) => info.played_at.getTime() <= firstListenedAt)
+  ) {
+    const first = await getFirstInfo(userId);
+    await UserModel.updateOne(
+      { _id: owner },
+      first
+        ? { $set: { firstListenedAt: first.played_at } }
+        : { $unset: { firstListenedAt: 1 } },
+    );
+  }
+  return deletedCount;
+};
+
+export interface HistoryExportItem {
+  played_at: Date;
+  durationMs?: number;
+  id: string;
+  primaryArtistId?: string;
+  artistIds?: string[];
+  track?: { name: string; uri: string };
+  album?: { name: string; uri: string };
+  artists: { id: string; name: string; uri: string }[];
+}
+
+// Every play of a user, oldest first, with the names needed by the export.
+// Returns a cursor so that a large history is never loaded at once.
+export const getHistoryExportCursor = (userId: string) =>
+  InfosModel.aggregate<HistoryExportItem>([
+    { $match: { owner: new Types.ObjectId(userId) } },
+    { $sort: { played_at: 1 } },
+    {
+      $lookup: {
+        from: "tracks",
+        localField: "id",
+        foreignField: "id",
+        as: "track",
+        pipeline: [{ $project: { _id: 0, name: 1, uri: 1 } }],
+      },
+    },
+    {
+      $lookup: {
+        from: "albums",
+        localField: "albumId",
+        foreignField: "id",
+        as: "album",
+        pipeline: [{ $project: { _id: 0, name: 1, uri: 1 } }],
+      },
+    },
+    {
+      $lookup: {
+        from: "artists",
+        localField: "artistIds",
+        foreignField: "id",
+        as: "artists",
+        pipeline: [{ $project: { _id: 0, id: 1, name: 1, uri: 1 } }],
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        played_at: 1,
+        durationMs: 1,
+        id: 1,
+        primaryArtistId: 1,
+        artistIds: 1,
+        track: { $first: "$track" },
+        album: { $first: "$album" },
+        artists: 1,
+      },
+    },
+  ])
+    .allowDiskUse(true)
+    .cursor({ batchSize: 500 });
+
 export const getAllAdmins = () => UserModel.find({ admin: true });
 
 export const setUserAdmin = (userId: string, admin: boolean) =>

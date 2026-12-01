@@ -31,6 +31,7 @@ import DateFormat from "./DateFormat";
 import Language from "./Language";
 import { StatMeasurement } from "./StatMeasurement";
 import EnableAffinity from "./EnableAffinity";
+import ExportHistory from "./ExportHistory";
 
 export default function Settings() {
   const { t } = useTranslation();
@@ -97,6 +98,7 @@ export default function Settings() {
                 {!isPublic && <Language />}
                 {!isPublic && <RelogToSpotify />}
                 {!isPublic && <Importer />}
+                {!isPublic && <ExportHistory />}
                 {!isPublic && <PublicToken />}
               </Masonry>
             }

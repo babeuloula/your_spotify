@@ -82,6 +82,12 @@
         "clean_up": "Clean up"
       }
     },
+    "export_history": {
+      "title": "Export history",
+      "description": "Download all your plays as a JSON file, in a format close to Spotify's extended streaming history. The file can be imported again with the \"Extended streaming history\" importer.",
+      "label": "Your listening history",
+      "button": "Export my history (JSON)"
+    },
     "public_token": {
       "title": "Public token",
       "disclaimer": "The generated url will allow anyone with it to view your stats indefinitely. The user won't be able to execute any action that modifies your account. Regenerating it will cause the older link to be deprecated instantly. You can also share the page you're currently viewing using the <code>Share this page</code> button on the side.",
@@ -353,7 +359,19 @@
     "selection": {
       "count_one": "{{count}} song selected",
       "count_other": "{{count}} songs selected",
-      "add_to_playlist": "Add to playlist"
+      "add_to_playlist": "Add to playlist",
+      "delete_one": "Delete {{count}} play from history",
+      "delete_other": "Delete {{count}} plays from history"
+    },
+    "delete": {
+      "dialog_title": "Delete plays",
+      "dialog_content_one": "{{count, number}} play will be permanently deleted from your history and your statistics. This cannot be undone.",
+      "dialog_content_other": "{{count, number}} plays will be permanently deleted from your history and your statistics. This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "success_one": "{{count, number}} play deleted",
+      "success_other": "{{count, number}} plays deleted",
+      "error": "Could not delete the selected plays"
     }
   },
   "intervals": {

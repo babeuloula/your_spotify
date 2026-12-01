@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Response, Router } from "express";
 import { z } from "zod";
 
 import {
@@ -20,6 +20,9 @@ import {
   getBestOfHour,
   getMostListenedSongOfArtist,
   getArtists,
+  deleteUserInfos,
+  getHistoryExportCursor,
+  HistoryExportItem,
 } from "../database";
 import {
   CollaborativeMode,
@@ -85,6 +88,102 @@ router.get("/gethistory", isLoggedOrGuest, async (req, res) => {
     start && end ? { start, end } : undefined,
   );
   res.status(200).send(tracks);
+});
+
+// Maximum number of plays that can be deleted in a single request
+const MAX_DELETED_PLAYS = 500;
+
+const deleteHistorySchema = z.object({
+  ids: z
+    .array(z.string().regex(/^[0-9a-f]{24}$/i))
+    .min(1)
+    .max(MAX_DELETED_PLAYS),
+});
+
+// `logged` only accepts the session cookie: guests using a public token can't
+// delete anything
+router.delete("/history", logged, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { ids } = validate(req.body, deleteHistorySchema);
+
+  const deleted = await deleteUserInfos(user._id.toString(), ids);
+  res.status(200).send({ deleted });
+});
+
+// Same field names as Spotify's extended streaming history so that the file can
+// be imported again with the "full privacy" importer. ms_played is the
+// duration of the track, the actual listening time is not known.
+const toExportItem = (info: HistoryExportItem) => {
+  const artistsById = new Map(info.artists.map((a) => [a.id, a]));
+  const artists = (info.artistIds ?? [])
+    .map((id) => artistsById.get(id))
+    .filter((a) => a !== undefined);
+  const primaryArtist =
+    (info.primaryArtistId && artistsById.get(info.primaryArtistId)) ||
+    artists[0];
+  return {
+    ts: info.played_at.toISOString(),
+    ms_played: info.durationMs ?? 0,
+    master_metadata_track_name: info.track?.name ?? null,
+    master_metadata_album_artist_name: primaryArtist?.name ?? null,
+    master_metadata_album_album_name: info.album?.name ?? null,
+    spotify_track_uri: info.track?.uri ?? `spotify:track:${info.id}`,
+    // Not part of Spotify's format
+    artist_names: artists.map((a) => a.name),
+    spotify_artist_uris: artists.map((a) => a.uri),
+    spotify_album_uri: info.album?.uri ?? null,
+  };
+};
+
+const waitForDrain = (res: Response) =>
+  new Promise<void>((resolve) => {
+    const done = () => {
+      res.off("drain", done);
+      res.off("close", done);
+      resolve();
+    };
+    res.on("drain", done);
+    res.on("close", done);
+  });
+
+// Streams the whole history of the logged user as a JSON array
+router.get("/history/export", logged, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const cursor = getHistoryExportCursor(user._id.toString());
+  const date = new Date().toISOString().slice(0, 10);
+
+  res.status(200);
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="your_spotify_history_${date}.json"`,
+  );
+  res.setHeader("Cache-Control", "no-store");
+
+  try {
+    res.write("[");
+    let first = true;
+    for await (const info of cursor) {
+      if (res.destroyed) {
+        break;
+      }
+      const line = JSON.stringify(toExportItem(info));
+      if (!res.write(`${first ? "\n" : ",\n"}${line}`)) {
+        await waitForDrain(res);
+      }
+      first = false;
+    }
+    if (!res.destroyed) {
+      res.end("\n]\n");
+    }
+  } catch (e) {
+    logger.error(e);
+    // Headers are already sent, make the download fail instead of producing
+    // a truncated file that looks valid
+    res.destroy();
+  } finally {
+    await cursor.close();
+  }
 });
 
 const interval = z.object({

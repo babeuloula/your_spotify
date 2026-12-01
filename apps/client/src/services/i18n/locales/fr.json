@@ -82,6 +82,12 @@
         "clean_up": "Nettoyer"
       }
     },
+    "export_history": {
+      "title": "Exporter l'historique",
+      "description": "Téléchargez toutes vos écoutes dans un fichier JSON, dans un format proche de l'historique d'écoute étendu de Spotify. Le fichier peut être réimporté avec l'import « Historique d'écoute étendu ».",
+      "label": "Votre historique d'écoute",
+      "button": "Exporter mon historique (JSON)"
+    },
     "public_token": {
       "title": "Jeton public",
       "disclaimer": "L'URL générée permet à toute personne qui la possède de consulter vos statistiques sans limite de durée. Elle ne pourra effectuer aucune action modifiant votre compte. La régénérer rend immédiatement l'ancien lien invalide. Vous pouvez aussi partager la page que vous consultez avec le bouton <code>Partager cette page</code> du menu latéral.",
@@ -353,7 +359,19 @@
     "selection": {
       "count_one": "{{count}} titre sélectionné",
       "count_other": "{{count}} titres sélectionnés",
-      "add_to_playlist": "Ajouter à une playlist"
+      "add_to_playlist": "Ajouter à une playlist",
+      "delete_one": "Supprimer {{count}} écoute de l'historique",
+      "delete_other": "Supprimer {{count}} écoutes de l'historique"
+    },
+    "delete": {
+      "dialog_title": "Supprimer des écoutes",
+      "dialog_content_one": "{{count, number}} écoute sera définitivement supprimée de votre historique et de vos statistiques. Cette action est irréversible.",
+      "dialog_content_other": "{{count, number}} écoutes seront définitivement supprimées de votre historique et de vos statistiques. Cette action est irréversible.",
+      "cancel": "Annuler",
+      "confirm": "Supprimer",
+      "success_one": "{{count, number}} écoute supprimée",
+      "success_other": "{{count, number}} écoutes supprimées",
+      "error": "Impossible de supprimer les écoutes sélectionnées"
     }
   },
   "intervals": {
