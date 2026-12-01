@@ -49,9 +49,12 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
 
   private spotifyApi: SpotifyAPI;
 
+  private blacklistedArtists: Set<string>;
+
   constructor(user: User) {
     this.id = "";
     this.userId = user._id.toString();
+    this.blacklistedArtists = new Set(user.settings.blacklistedArtists);
     this.elements = null;
     this.currentItem = 0;
     this.spotifyApi = new SpotifyAPI(this.userId);
@@ -112,6 +115,11 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
         albumId: item.track.album.id,
         artistIds: item.track.artists.map((e) => e.id),
         durationMs: item.track.duration_ms,
+        // Same as the sync loop: plays of a blacklisted artist are stored but
+        // flagged, so they stay out of the stats
+        ...(this.blacklistedArtists.has(primaryArtist.id)
+          ? { blacklistedBy: "artist" as const }
+          : {}),
       });
     }
     await setImporterStateCurrent(this.id, this.currentItem + 1);
