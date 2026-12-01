@@ -13,7 +13,7 @@ import {
 import Tooltip from "../../Tooltip";
 import { TitleFormatter } from "../../Tooltip/Tooltip";
 import { DateFormatter } from "../../../services/date";
-import { msToMinutes } from "../../../services/stats";
+import { formatListeningDuration } from "../../../services/stats";
 
 interface ListeningRepartitionProps extends ImplementedChartProps {}
 
@@ -60,9 +60,9 @@ export default function ListeningRepartition({
       <div>
         {t("charts.listening_repartition.share_of_day", { value })}
         <br />
-        {t("charts.listening_repartition.minutes_out_of", {
-          count: msToMinutes(payload.count),
-          total: msToMinutes(total),
+        {t("charts.listening_repartition.duration_out_of", {
+          value: formatListeningDuration(payload.count),
+          total: formatListeningDuration(total),
         })}
       </div>
     );

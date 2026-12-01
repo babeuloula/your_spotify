@@ -5,7 +5,9 @@ import { useAPI } from "../../../services/hooks/hooks";
 import {
   buildXYData,
   formatXAxisDateTooltip,
-  msToMinutes,
+  formatDurationInUnit,
+  formatListeningDuration,
+  getDurationUnit,
   useFormatXAxis,
 } from "../../../services/stats";
 import { DateId } from "../../../services/types";
@@ -35,10 +37,12 @@ export default function TimeListenedPer({ className }: TimeListenedPerProps) {
   );
 
   const formatX = useFormatXAxis(data);
-  const formatY = (value: number) =>
-    t("charts.time_listened.axis", { minutes: msToMinutes(value) });
+  const unit = getDurationUnit(Math.max(0, ...data.map((d) => d.y)));
+  const formatY = (value: number) => formatDurationInUnit(value, unit);
   const tooltipValue = (_: any, value: any) =>
-    t("charts.time_listened.tooltip", { count: msToMinutes(value) });
+    t("charts.time_listened.tooltip", {
+      duration: formatListeningDuration(value),
+    });
 
   if (!result) {
     return (

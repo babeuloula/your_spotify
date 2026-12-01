@@ -4,7 +4,7 @@ import { Skeleton } from "@mui/material";
 import clsx from "clsx";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
-import { msToMinutes } from "../../../services/stats";
+import { formatListeningDuration } from "../../../services/stats";
 import { getImage } from "../../../services/tools";
 import TitleCard from "../../TitleCard";
 import { ImplementedCardProps } from "../types";
@@ -83,11 +83,9 @@ export default function BestSong({ className }: BestSongProps) {
             </Text>
             <Text size="big">
               <Text element="strong" size="big">
-                {msToMinutes(res?.duration_ms ?? 0)}
+                {formatListeningDuration(res?.duration_ms ?? 0)}
               </Text>{" "}
-              {t("cards.best_song.minutes_listened", {
-                count: msToMinutes(res?.duration_ms ?? 0),
-              })}
+              {t("cards.best_song.time_listened")}
             </Text>
           </div>
         </div>

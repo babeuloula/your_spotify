@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Fragment } from "react";
 import s from "./index.module.css";
-import { msToDuration } from "../../../../services/stats";
+import { formatListeningDuration } from "../../../../services/stats";
 import { Artist, Album as AlbumType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
 import Text from "../../../../components/Text";
@@ -94,7 +94,7 @@ export default function Album({
       ...albumGrid.total,
       node: !isMobile && (
         <Text size="normal" className="center">
-          {msToDuration(duration)}
+          {formatListeningDuration(duration)}
           {isDesktop && (
             <>
               {" "}
