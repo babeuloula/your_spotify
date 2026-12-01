@@ -1,5 +1,4 @@
 import { AlbumModel, InfosModel, TrackModel, UserModel } from "../Models";
-import { Album } from "../schemas/album";
 import { Infos } from "../schemas/info";
 import { Track } from "../schemas/track";
 
@@ -33,22 +32,26 @@ export const getTracksWithoutAlbum = () =>
     { $match: { full_album: null } },
   ]);
 
-export const getAlbumsWithoutArtist = () =>
-  AlbumModel.aggregate<Album & { index: number }>([
-    {
-      $lookup: {
-        from: "artists",
-        as: "full_artists",
-        localField: "artists",
-        foreignField: "id",
-      },
+// Ids of artists referenced by albums or tracks but missing from the artists
+// collection (even when only one of several artists is missing)
+const missingArtistIdsPipeline = [
+  { $unwind: "$artists" },
+  { $group: { _id: "$artists" } },
+  {
+    $lookup: {
+      from: "artists",
+      as: "full_artist",
+      localField: "_id",
+      foreignField: "id",
     },
-    {
-      $unwind: {
-        path: "$full_artists",
-        preserveNullAndEmptyArrays: true,
-        includeArrayIndex: "index",
-      },
-    },
-    { $match: { full_artists: null } },
+  },
+  { $match: { full_artist: { $size: 0 } } },
+];
+
+export const getMissingArtistIds = async () => {
+  const [fromAlbums, fromTracks] = await Promise.all([
+    AlbumModel.aggregate<{ _id: string }>(missingArtistIdsPipeline),
+    TrackModel.aggregate<{ _id: string }>(missingArtistIdsPipeline),
   ]);
+  return [...new Set([...fromAlbums, ...fromTracks].map((e) => e._id))];
+};
