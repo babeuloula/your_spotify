@@ -20,6 +20,7 @@ import AllowRegistration from "./AllowRegistration";
 import BlacklistArtist from "./BlacklistArtist";
 import DarkMode from "./DarkMode";
 import DeleteUser from "./DeleteUser";
+import ExportLastfm from "./ExportLastfm";
 import Importer from "./Importer";
 import s from "./index.module.css";
 import PublicToken from "./PublicToken";
@@ -100,6 +101,7 @@ export default function Settings() {
                 {!isPublic && <Importer />}
                 {!isPublic && <ExportHistory />}
                 {!isPublic && <PublicToken />}
+                {!isPublic && <ExportLastfm />}
               </Masonry>
             }
           />
