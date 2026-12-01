@@ -251,17 +251,18 @@ export const api = {
       results: { id: string; count: number }[];
     }>(`/album/${id}/rank`),
   getArtists: (ids: string[]) => get<Artist[]>(`/artist/${ids.join(",")}`),
-  getArtistStats: (id: string) =>
+  getArtistStats: (id: string, start?: Date, end?: Date) =>
     get<ArtistStatsResponse | { code: "NEVER_LISTENED" }>(
       `/artist/${id}/stats`,
+      { start, end },
     ),
-  getArtistRank: (id: string) =>
+  getArtistRank: (id: string, start?: Date, end?: Date) =>
     get<{
       index: number;
       isMax: boolean;
       isMin: boolean;
       results: { id: string; count: number }[];
-    }>(`/artist/${id}/rank`),
+    }>(`/artist/${id}/rank`, { start, end }),
   search: (str: string) =>
     get<{
       artists: Artist[];

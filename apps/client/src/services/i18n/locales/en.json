@@ -268,17 +268,14 @@
       "different": "{{count, number}} diff."
     },
     "time_listened": {
-      "title": "Time listened",
-      "minutes_one": "{{count, number}} minute",
-      "minutes_other": "{{count, number}} minutes"
+      "title": "Time listened"
     },
     "best_artist": {
       "title": "Best artist",
       "image_alt": "Your best artist",
       "songs_listened_one": "song listened",
       "songs_listened_other": "songs listened",
-      "minutes_listened_one": "minute listened",
-      "minutes_listened_other": "minutes listened",
+      "time_listened": "listened",
       "different_songs_one": "different song",
       "different_songs_other": "different songs"
     },
@@ -287,8 +284,7 @@
       "image_alt": "Your best song",
       "times_listened_one": "time listened",
       "times_listened_other": "times listened",
-      "minutes_listened_one": "minute listened",
-      "minutes_listened_other": "minutes listened"
+      "time_listened": "listened"
     }
   },
   "charts": {
@@ -331,8 +327,7 @@
       "share_of_day": "{{value}}% of your daily listening",
       "songs_out_of_one": "{{count}} out of {{total}} song",
       "songs_out_of_other": "{{count}} out of {{total}} songs",
-      "minutes_out_of_one": "{{count}} out of {{total}} minute",
-      "minutes_out_of_other": "{{count}} out of {{total}} minutes"
+      "duration_out_of": "{{value}} out of {{total}}"
     },
     "songs_listened": {
       "title": "Songs listened",
@@ -341,9 +336,7 @@
     },
     "time_listened": {
       "title": "Time listened",
-      "axis": "{{minutes}}m",
-      "tooltip_one": "{{count}} minute listened",
-      "tooltip_other": "{{count}} minutes listened"
+      "tooltip": "{{duration}} listened"
     }
   },
   "history": {
@@ -533,9 +526,9 @@
       "percent": "{{value}}% of your listening",
       "songs_one": "{{count}} out of {{total}} songs",
       "songs_other": "{{count}} out of {{total}} songs",
-      "minutes_one": "{{count}} out of {{total}} minutes",
-      "minutes_other": "{{count}} out of {{total}} minutes"
-    }
+      "duration": "{{value}} out of {{total}}"
+    },
+    "no_listening_in_period": "You did not listen to this artist during the selected period"
   },
   "album": {
     "loading": "Loading your stats",
@@ -636,6 +629,13 @@
       "hours": "{{count}}h",
       "minutes": "{{count}}m",
       "seconds": "{{count}}s"
+    },
+    "listening": {
+      "minutes": "{{count, number}} min",
+      "hours": "{{count, number}}h",
+      "hours_minutes": "{{hours}}h {{minutes}}m",
+      "days": "{{count, number}}d",
+      "days_hours": "{{days, number}}d {{hours}}h"
     }
   }
 }

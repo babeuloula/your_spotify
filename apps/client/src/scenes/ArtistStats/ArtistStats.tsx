@@ -54,7 +54,6 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
         }
         title={stats.artist.name}
         subtitle={stats.artist.genres.join(", ")}
-        hideInterval
       />
       <div className={s.content}>
         <div className={s.header}>
@@ -75,6 +74,11 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                 <Text element="strong" size="big">
                   {stats.total.count}
                 </Text>
+                {stats.total.count === 0 && (
+                  <Text size="normal">
+                    {t("artist.no_listening_in_period")}
+                  </Text>
+                )}
               </TitleCard>
             </Grid>
             <Grid size={{ xs: 12 }}>

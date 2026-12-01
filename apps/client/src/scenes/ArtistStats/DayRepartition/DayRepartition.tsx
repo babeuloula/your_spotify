@@ -4,7 +4,7 @@ import Bar from "../../../components/charts/Bar";
 import Tooltip from "../../../components/Tooltip";
 
 import { ArtistStatsResponse } from "../../../services/apis/api";
-import { msToMinutes } from "../../../services/stats";
+import { formatListeningDuration } from "../../../services/stats";
 
 interface DayRepartitionProps {
   stats: ArtistStatsResponse["dayRepartition"];
@@ -37,9 +37,9 @@ export default function DayRepartition({
       <br />
       {t("artist.day_repartition.songs", { count: payload.count, total })}
       <br />
-      {t("artist.day_repartition.minutes", {
-        count: msToMinutes(payload.duration ?? 0),
-        total: msToMinutes(totalDuration),
+      {t("artist.day_repartition.duration", {
+        value: formatListeningDuration(payload.duration ?? 0),
+        total: formatListeningDuration(totalDuration),
       })}
       <br />
     </div>

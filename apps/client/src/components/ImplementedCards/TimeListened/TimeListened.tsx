@@ -11,7 +11,7 @@ import s from "../index.module.css";
 import {
   getLastPeriod,
   getPercentMore,
-  msToMinutes,
+  formatListeningDuration,
 } from "../../../services/stats";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import Text from "../../Text";
@@ -62,7 +62,7 @@ export default function TimeListened({ className }: TimeListenedProps) {
       fade>
       <div className={s.root}>
         <Text element="span" size="huge">
-          {t("cards.time_listened.minutes", { count: msToMinutes(count) })}
+          {formatListeningDuration(count)}
         </Text>
         <Text size="normal">
           <Text

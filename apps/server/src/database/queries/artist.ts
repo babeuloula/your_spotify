@@ -9,6 +9,14 @@ export const getArtists = (artistIds: string[]) =>
 export const searchArtist = (str: string) =>
   ArtistModel.find({ name: { $regex: new RegExp(str, "i") } });
 
+export interface StatsInterval {
+  start: Date;
+  end: Date;
+}
+
+const intervalMatch = (interval?: StatsInterval) =>
+  interval ? { played_at: { $gt: interval.start, $lt: interval.end } } : {};
+
 export const getArtistInfos = (artistId: string) => [
   {
     $lookup: {
@@ -77,10 +85,17 @@ export const getMostListenedSongOfArtist = async (
   user: User,
   artistId: string,
   count: number,
+  interval?: StatsInterval,
 ) => {
   const res = await InfosModel.aggregate([
     // Non sense to compute blacklist here
-    { $match: { owner: user._id, primaryArtistId: artistId } },
+    {
+      $match: {
+        owner: user._id,
+        primaryArtistId: artistId,
+        ...intervalMatch(interval),
+      },
+    },
     ...getArtistInfos(artistId),
     { $group: { _id: "$id", count: { $sum: 1 } } },
     { $sort: { count: -1 } },
@@ -107,10 +122,20 @@ export const getMostListenedSongOfArtist = async (
   return res;
 };
 
-export const bestPeriodOfArtist = async (user: User, artistId: string) => {
+export const bestPeriodOfArtist = async (
+  user: User,
+  artistId: string,
+  interval?: StatsInterval,
+) => {
   // Non sense to compute blacklist here
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, primaryArtistId: artistId } },
+    {
+      $match: {
+        owner: user._id,
+        primaryArtistId: artistId,
+        ...intervalMatch(interval),
+      },
+    },
     ...getArtistInfos(artistId),
     {
       $project: {
@@ -139,10 +164,17 @@ export const bestPeriodOfArtist = async (user: User, artistId: string) => {
 export const getTotalListeningOfArtist = async (
   user: User,
   artistId: string,
+  interval?: StatsInterval,
 ) => {
   // Non sense to compute blacklist here
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, primaryArtistId: artistId } },
+    {
+      $match: {
+        owner: user._id,
+        primaryArtistId: artistId,
+        ...intervalMatch(interval),
+      },
+    },
     ...getArtistInfos(artistId),
     {
       $group: { _id: 1, count: { $sum: 1 }, differents: { $addToSet: "$id" } },
@@ -162,9 +194,16 @@ export const getTotalListeningOfArtist = async (
 export const getMostListenedAlbumOfArtist = async (
   user: User,
   artistId: string,
+  interval?: StatsInterval,
 ) => {
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, primaryArtistId: artistId } },
+    {
+      $match: {
+        owner: user._id,
+        primaryArtistId: artistId,
+        ...intervalMatch(interval),
+      },
+    },
     {
       $group: {
         _id: "$albumId",
@@ -186,10 +225,20 @@ export const getMostListenedAlbumOfArtist = async (
   return res;
 };
 
-export const getDayRepartitionOfArtist = (user: User, artistId: string) =>
+export const getDayRepartitionOfArtist = (
+  user: User,
+  artistId: string,
+  interval?: StatsInterval,
+) =>
   // Non sense to compute blacklist here
   InfosModel.aggregate([
-    { $match: { owner: user._id, primaryArtistId: artistId } },
+    {
+      $match: {
+        owner: user._id,
+        primaryArtistId: artistId,
+        ...intervalMatch(interval),
+      },
+    },
     { $addFields: getGroupByDateProjection(user.settings.timezone) },
     ...getArtistInfos(artistId),
     {

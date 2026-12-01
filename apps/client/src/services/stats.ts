@@ -287,8 +287,6 @@ export const formatXAxisDateTooltip: TitleFormatter<
   { dateWithPrecision: DateWithPrecision }[]
 > = (_, payload) => formatDateWithPrecisionToString(payload.dateWithPrecision);
 
-export const msToMinutes = (ms: number) => Math.floor(ms / 1000 / 60);
-
 export const msToDuration = (ms: number) => {
   if (ms === 0) {
     return i18n.t("dates.duration.seconds", { count: 0 });
@@ -310,6 +308,68 @@ export const msToDuration = (ms: number) => {
   }
 
   return parts.join(" ");
+};
+
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+/**
+ * Formats a listening duration with a unit adapted to its magnitude:
+ * minutes under an hour, hours (+ minutes) under a day, then days (+ hours).
+ */
+export const formatListeningDuration = (ms: number) => {
+  const totalMinutes = Math.floor(Math.max(0, ms) / MINUTE_MS);
+  if (totalMinutes < 60) {
+    return i18n.t("dates.listening.minutes", { count: totalMinutes });
+  }
+  const totalHours = Math.floor(totalMinutes / 60);
+  if (totalHours < 24) {
+    const minutes = totalMinutes % 60;
+    if (minutes === 0) {
+      return i18n.t("dates.listening.hours", { count: totalHours });
+    }
+    return i18n.t("dates.listening.hours_minutes", {
+      hours: totalHours,
+      minutes,
+      paddedMinutes: minutes.toString().padStart(2, "0"),
+    });
+  }
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  if (hours === 0) {
+    return i18n.t("dates.listening.days", { count: days });
+  }
+  return i18n.t("dates.listening.days_hours", { days, hours });
+};
+
+export type DurationUnit = "minutes" | "hours" | "days";
+
+/** Picks a single unit for a chart axis, based on its maximum value. */
+export const getDurationUnit = (maxMs: number): DurationUnit => {
+  if (maxMs >= 2 * DAY_MS) {
+    return "days";
+  }
+  if (maxMs >= 2 * HOUR_MS) {
+    return "hours";
+  }
+  return "minutes";
+};
+
+const unitMs: Record<DurationUnit, number> = {
+  minutes: MINUTE_MS,
+  hours: HOUR_MS,
+  days: DAY_MS,
+};
+
+/** Formats a duration in a fixed unit (chart axes). */
+export const formatDurationInUnit = (ms: number, unit: DurationUnit) => {
+  const value = ms / unitMs[unit];
+  const rounded =
+    unit === "minutes" || value >= 10
+      ? Math.round(value)
+      : Math.round(value * 10) / 10;
+  return i18n.t(`dates.listening.${unit}`, { count: rounded });
 };
 
 export const getLastPeriod = (start: Date, end: Date) => {

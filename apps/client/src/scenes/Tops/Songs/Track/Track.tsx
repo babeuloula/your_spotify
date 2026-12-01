@@ -1,6 +1,9 @@
 import { Fragment } from "react";
 import clsx from "clsx";
-import { msToDuration } from "../../../../services/stats";
+import {
+  formatListeningDuration,
+  msToDuration,
+} from "../../../../services/stats";
 import { Artist, Album, Track as TrackType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
 import InlineTrack from "../../../../components/InlineTrack";
@@ -115,7 +118,7 @@ export default function Track(props: TrackProps) {
       ...trackGrid.total,
       node: !isMobile && (
         <Text element="div" className="center" size="normal">
-          {msToDuration(duration)}
+          {formatListeningDuration(duration)}
           {isDesktop && (
             <>
               {" "}

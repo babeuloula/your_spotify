@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Skeleton } from "@mui/material";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
-import { msToMinutes } from "../../../services/stats";
+import { formatListeningDuration } from "../../../services/stats";
 import { getImage } from "../../../services/tools";
 import TitleCard from "../../TitleCard";
 import { ImplementedCardProps } from "../types";
@@ -84,11 +84,9 @@ export default function BestArtist({ className }: BestArtistProps) {
             </Text>
             <Text size="big">
               <Text element="strong" size="big">
-                {msToMinutes(res?.duration_ms ?? 0)}
+                {formatListeningDuration(res?.duration_ms ?? 0)}
               </Text>{" "}
-              {t("cards.best_artist.minutes_listened", {
-                count: msToMinutes(res?.duration_ms ?? 0),
-              })}
+              {t("cards.best_artist.time_listened")}
             </Text>
             <Text size="big">
               <Text element="strong" size="big">

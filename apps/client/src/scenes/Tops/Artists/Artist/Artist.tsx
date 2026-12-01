@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { msToDuration } from "../../../../services/stats";
+import { formatListeningDuration } from "../../../../services/stats";
 import { Artist as ArtistType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
 import Text from "../../../../components/Text";
@@ -90,7 +90,7 @@ export default function Artist({
       ...artistGrid.total,
       node: !isMobile && (
         <Text size="normal" className="center">
-          {msToDuration(duration)}
+          {formatListeningDuration(duration)}
           {isDesktop && (
             <>
               {" "}
