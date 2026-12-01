@@ -1,4 +1,4 @@
-import { model } from "mongoose";
+import { Schema, model } from "mongoose";
 
 import { AlbumSchema } from "./schemas/album";
 import { ArtistSchema } from "./schemas/artist";
@@ -9,6 +9,27 @@ import { MigrationSchema } from "./schemas/migration";
 import { PrivateDataSchema } from "./schemas/privateData";
 import { TrackSchema } from "./schemas/track";
 import { UserSchema } from "./schemas/user";
+
+// Stats aggregations ($group, $sort) on large histories can exceed the 100MB
+// in-memory limit of MongoDB, let them spill to disk instead of failing
+// (MongoDB < 6 does not allow it by default)
+const allowDiskUseForAggregations = (schema: Schema<any>) => {
+  schema.pre("aggregate", function () {
+    this.allowDiskUse(true);
+  });
+};
+
+[
+  UserSchema,
+  InfosSchema,
+  ArtistSchema,
+  AlbumSchema,
+  TrackSchema,
+  MigrationSchema,
+  GlobalPreferencesSchema,
+  ImporterStateSchema,
+  PrivateDataSchema,
+].forEach(allowDiskUseForAggregations);
 
 export const UserModel = model("User", UserSchema);
 export const InfosModel = model("Infos", InfosSchema);
