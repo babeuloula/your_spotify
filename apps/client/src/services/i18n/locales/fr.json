@@ -151,6 +151,7 @@
     "general": "Général",
     "home": "Accueil",
     "longest_sessions": "Plus longues sessions",
+    "wrapped": "Wrapped",
     "all_stats": "Toutes les stats",
     "tops": "Tops",
     "top_songs": "Top titres",
@@ -696,6 +697,74 @@
       "hours_minutes": "{{hours}} h {{paddedMinutes}}",
       "days": "{{count, number}} j",
       "days_hours": "{{days, number}} j {{hours}} h"
+    }
+  },
+  "wrapped": {
+    "title": "Wrapped",
+    "subtitle": "Votre année en musique, d'après votre historique",
+    "loading": "Préparation de votre bilan...",
+    "empty": "Aucune écoute en {{year}}.",
+    "plays_one": "{{count, number}} écoute",
+    "plays_other": "{{count, number}} écoutes",
+    "intro": {
+      "kicker": "Wrapped {{year}}",
+      "title": "Votre année {{year}} en musique",
+      "time": "d'écoute",
+      "plays_one": "titre écouté",
+      "plays_other": "titres écoutés",
+      "so_far": "L'année n'est pas terminée : voici vos statistiques jusqu'à présent."
+    },
+    "numbers": {
+      "kicker": "En chiffres",
+      "title": "Une année bien remplie",
+      "tracks_one": "titre différent",
+      "tracks_other": "titres différents",
+      "artists_one": "artiste différent",
+      "artists_other": "artistes différents",
+      "albums_one": "album différent",
+      "albums_other": "albums différents",
+      "days_one": "jour en musique",
+      "days_other": "jours en musique"
+    },
+    "top_artists": {
+      "kicker": "Top artistes",
+      "title": "Les artistes qui vous ont accompagné toute l'année"
+    },
+    "top_tracks": {
+      "kicker": "Top titres",
+      "title": "Les titres que vous avez écoutés en boucle"
+    },
+    "top_albums": {
+      "kicker": "Top albums",
+      "title": "Vos albums de l'année"
+    },
+    "top_genres": {
+      "kicker": "Top genres",
+      "title": "Votre année avait des airs de {{genre}}",
+      "item": "{{genre}} · {{percent}} %"
+    },
+    "rhythm": {
+      "kicker": "Votre rythme",
+      "title": "{{month}} a été votre mois le plus musical",
+      "weekday": "jour préféré de la semaine",
+      "hour": "moment préféré de la journée",
+      "hour_value": "Vers {{hour}}"
+    },
+    "session": {
+      "kicker": "Plus longue session d'écoute",
+      "text_one": "{{count, number}} titre d'affilée, le {{date}}",
+      "text_other": "{{count, number}} titres d'affilée, le {{date}}"
+    },
+    "first_track": {
+      "kicker": "Votre premier titre de {{year}}",
+      "text": "Écouté le {{date}}"
+    },
+    "discoveries": {
+      "kicker": "Découvertes",
+      "title_one": "{{count, number}} nouvel artiste découvert",
+      "title_other": "{{count, number}} nouveaux artistes découverts",
+      "first_year": "Votre historique commence cette année : tous les artistes comptent donc comme des découvertes.",
+      "best": "Votre plus belle découverte"
     }
   }
 }
