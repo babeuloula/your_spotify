@@ -33,6 +33,9 @@ export const InfosSchema = new Schema<Infos>(
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );
 
+// Almost every stats query matches a user's plays over a period
+InfosSchema.index({ owner: 1, played_at: 1 });
+
 InfosSchema.virtual("track", {
   ref: "Track",
   localField: "id",
