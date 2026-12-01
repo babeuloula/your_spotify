@@ -1,5 +1,6 @@
 import { Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { getBasePath } from "../../services/tools";
 import s from "./index.module.css";
 
 interface SpotifyLinkProps {
@@ -21,7 +22,7 @@ export default function SpotifyLink({ type, id }: SpotifyLinkProps) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={label}>
-        <img className={s.icon} src="/spotify.png" alt="Spotify" />
+        <img className={s.icon} src={`${getBasePath()}/spotify.png`} alt="Spotify" />
       </a>
     </Tooltip>
   );

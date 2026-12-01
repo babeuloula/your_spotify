@@ -11,6 +11,7 @@ import {
   generateNewPublicToken,
 } from "../../../services/redux/modules/user/thunk";
 import { useAppDispatch } from "../../../services/redux/tools";
+import { getBasePath } from "../../../services/tools";
 import SettingLine from "../SettingLine";
 import s from "./index.module.css";
 
@@ -18,7 +19,7 @@ export default function PublicToken() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const user = useSelector(selectUser);
-  const location = window.location.origin;
+  const location = `${window.location.origin}${getBasePath()}`;
 
   const generate = () => {
     dispatch(generateNewPublicToken());

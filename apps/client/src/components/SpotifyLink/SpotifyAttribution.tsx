@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
+import { getBasePath } from "../../services/tools";
 import s from "./index.module.css";
 
 interface SpotifyAttributionProps {
@@ -17,7 +18,7 @@ export function SpotifyAttribution({ className }: SpotifyAttributionProps) {
       href="https://www.spotify.com"
       target="_blank"
       rel="noopener noreferrer">
-      <img className={s.attributionicon} src="/spotify.png" alt="" />
+      <img className={s.attributionicon} src={`${getBasePath()}/spotify.png`} alt="" />
       <span>{t("spotify_attribution.provided_by")}</span>
     </a>
   );

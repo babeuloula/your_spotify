@@ -24,6 +24,34 @@ import { measureRequestDuration } from "./tools/middleware";
 
 const app = express();
 
+// When API_ENDPOINT contains a path (e.g. https://example.com/api) and the
+// reverse proxy forwards it as is, strip it so the routes below still match
+let apiPathPrefix = "";
+try {
+  apiPathPrefix = new URL(get("API_ENDPOINT")).pathname.replace(/\/+$/, "");
+} catch {
+  // Invalid API_ENDPOINT, reported elsewhere
+}
+
+function stripApiPathPrefix(url: string) {
+  if (
+    apiPathPrefix &&
+    (url === apiPathPrefix ||
+      url.startsWith(`${apiPathPrefix}/`) ||
+      url.startsWith(`${apiPathPrefix}?`))
+  ) {
+    return url.slice(apiPathPrefix.length) || "/";
+  }
+  return url;
+}
+
+if (apiPathPrefix) {
+  app.use((req, _, next) => {
+    req.url = stripApiPathPrefix(req.url);
+    next();
+  });
+}
+
 // Needed behind a reverse proxy for req.ip to be the client IP (e.g. "1" for
 // a single proxy, "loopback", a list of IPs/subnets, or "true")
 const trustProxy = get("TRUST_PROXY");
@@ -57,7 +85,10 @@ const maskedSearchParams: Record<string, Set<string>> = {
 
 morgan.token<IncomingMessage & { originalUrl?: string }>("url", (req) => {
   try {
-    const url = new URL(req.originalUrl ?? req.url!, "http://localhost");
+    const url = new URL(
+      stripApiPathPrefix(req.originalUrl ?? req.url!),
+      "http://localhost",
+    );
 
     for (const param of url.searchParams.keys()) {
       if (maskedSearchParams[url.pathname]?.has(param)) {
