@@ -168,6 +168,10 @@ export const api = {
   setGlobalPreferences: (preferences: Partial<GlobalPreferences>) =>
     post<GlobalPreferences>("/global/preferences", preferences),
   play: (id: string) => axios.post("/spotify/play", { id }),
+  lastfmExportUrl: (start?: Date) =>
+    `${axios.defaults.baseURL}/spotify/history/export/lastfm${
+      start ? `?start=${encodeURIComponent(start.toISOString())}` : ""
+    }`,
   getTracks: (start: Date, end: Date, number: number, offset: number) =>
     get<TrackInfoWithFullArtistAlbum[]>("/spotify/gethistory", {
       number,

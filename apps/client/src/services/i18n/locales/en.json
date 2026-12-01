@@ -47,6 +47,13 @@
       "label": "Relog to Spotify",
       "button": "Relog"
     },
+    "export_lastfm": {
+      "title": "Last.fm",
+      "description": "Download your plays as a CSV file to scrobble them to Last.fm, for example with the bulk scrobbler of Universal Scrobbler. One play per line, without header: artist, track, album, time (UTC), album artist, duration in seconds. Last.fm only accepts scrobbles from the last 14 days.",
+      "recent": "Last 14 days",
+      "all": "Whole history",
+      "button": "Export (CSV)"
+    },
     "importer": {
       "title": "Import data",
       "progress": "Importing {{current}} of {{total}}",

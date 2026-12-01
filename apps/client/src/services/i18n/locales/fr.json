@@ -47,6 +47,13 @@
       "label": "Se reconnecter à Spotify",
       "button": "Se reconnecter"
     },
+    "export_lastfm": {
+      "title": "Last.fm",
+      "description": "Téléchargez vos écoutes dans un fichier CSV pour les scrobbler sur Last.fm, par exemple avec l'outil d'envoi en masse de Universal Scrobbler. Une écoute par ligne, sans en-tête : artiste, titre, album, heure (UTC), artiste de l'album, durée en secondes. Last.fm n'accepte que les scrobbles des 14 derniers jours.",
+      "recent": "14 derniers jours",
+      "all": "Tout l'historique",
+      "button": "Exporter (CSV)"
+    },
     "importer": {
       "title": "Importer des données",
       "progress": "Import en cours : {{current}} sur {{total}}",
