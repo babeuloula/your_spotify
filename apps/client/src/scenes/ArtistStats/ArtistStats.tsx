@@ -2,6 +2,7 @@ import { CircularProgress, Grid } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
+import SpotifyLink from "../../components/SpotifyLink";
 import TitleCard from "../../components/TitleCard";
 import { ArtistStatsResponse } from "../../services/apis/api";
 import { buildFromDateId } from "../../services/stats";
@@ -47,11 +48,14 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
           />
         }
         right={
-          <ArtistContextMenu
-            artistId={stats.artist.id}
-            artistName={stats.artist.name}
-            blacklisted={blacklisted}
-          />
+          <div className={s.headerright}>
+            <SpotifyLink type="artist" id={stats.artist.id} />
+            <ArtistContextMenu
+              artistId={stats.artist.id}
+              artistName={stats.artist.name}
+              blacklisted={blacklisted}
+            />
+          </div>
         }
         title={stats.artist.name}
         subtitle={stats.artist.genres.join(", ")}

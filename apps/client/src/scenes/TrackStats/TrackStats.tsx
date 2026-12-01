@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { CircularProgress, Grid } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
+import SpotifyLink from "../../components/SpotifyLink";
 import TitleCard from "../../components/TitleCard";
 import { TrackStatsResponse } from "../../services/apis/api";
 import { buildFromDateId } from "../../services/stats";
@@ -42,6 +43,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             alt={t("track.image_alt")}
           />
         }
+        right={<SpotifyLink type="track" id={stats.track.id} />}
         title={stats.track.name}
         subtitle={stats.artists.map((artist, index) => (
           <Fragment key={artist.id}>

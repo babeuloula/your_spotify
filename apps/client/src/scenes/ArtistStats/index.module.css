@@ -70,3 +70,8 @@
 .bestperiod > span {
   color: var(--text-grey);
 }
+
+.headerright {
+  display: flex;
+  align-items: center;
+}

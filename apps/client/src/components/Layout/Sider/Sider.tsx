@@ -12,6 +12,7 @@ import { selectUser } from "../../../services/redux/modules/user/selector";
 import { useAppDispatch } from "../../../services/redux/tools";
 import { LayoutContext } from "../LayoutContext";
 import SiderSearch from "../../SiderSearch";
+import { SpotifyAttribution } from "../../SpotifyLink";
 import { Album, Artist, Track } from "../../../services/types";
 import {
   selectUpdateAvailable,
@@ -123,6 +124,7 @@ export default function Sider({ className, isDrawer }: SiderProps) {
           </Tooltip>
         )}
       </div>
+      <SpotifyAttribution className={s.attribution} />
     </div>
   );
 }

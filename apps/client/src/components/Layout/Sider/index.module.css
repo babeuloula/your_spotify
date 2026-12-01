@@ -31,6 +31,10 @@
   margin-left: 8px;
 }
 
+.attribution {
+  margin: 8px 0 0 8px;
+}
+
 .version {
   color: rgb(108, 108, 108);
   transform: translateY(-1px);
