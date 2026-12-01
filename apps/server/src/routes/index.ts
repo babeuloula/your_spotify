@@ -13,6 +13,7 @@ import {
   storeInUser,
 } from "../database";
 import { isDatabaseHealthy } from "../database/queries/meta";
+import { MAX_SAVED_INTERVALS } from "../database/schemas/user";
 import { GithubAPI } from "../tools/apis/githubApi";
 import { getWithDefault } from "../tools/env";
 import {
@@ -45,6 +46,31 @@ router.post("/logout", async (_, res) => {
   res.status(200).end();
 });
 
+// Saved ranges must stay within sane bounds
+const MIN_INTERVAL_DATE = new Date("2000-01-01T00:00:00.000Z");
+const MAX_INTERVAL_DATE = new Date("2100-01-01T00:00:00.000Z");
+const intervalDate = z.coerce
+  .date()
+  .refine((d) => d >= MIN_INTERVAL_DATE && d <= MAX_INTERVAL_DATE);
+
+const savedIntervalSchema = z
+  .object({
+    id: z.string().trim().min(1).max(64),
+    name: z.string().trim().min(1).max(50),
+    start: intervalDate,
+    end: intervalDate.nullable(),
+  })
+  .refine((i) => i.end === null || i.start.getTime() < i.end.getTime(), {
+    message: "start must be before end",
+  });
+
+const savedIntervalsSchema = z
+  .array(savedIntervalSchema)
+  .max(MAX_SAVED_INTERVALS)
+  .refine((list) => new Set(list.map((i) => i.id)).size === list.length, {
+    message: "ids must be unique",
+  });
+
 const settingsSchema = z.object({
   historyLine: z.string().transform(toBoolean).optional(),
   preferredStatsPeriod: z.enum(["day", "week", "month", "year"]).optional(),
@@ -65,6 +91,7 @@ const settingsSchema = z.object({
     .transform((e) => e ?? undefined)
     .optional(),
   language: z.enum(["default", "en", "fr"]).optional(),
+  savedIntervals: savedIntervalsSchema.optional(),
 });
 
 router.post("/settings", logged, async (req, res) => {

@@ -2,6 +2,26 @@ import { Schema, Types } from "mongoose";
 
 export type DarkModeType = "follow" | "dark" | "light";
 
+/** Named date range saved by the user, `end: null` means "until today" */
+export interface SavedInterval {
+  id: string;
+  name: string;
+  start: Date;
+  end: Date | null;
+}
+
+export const MAX_SAVED_INTERVALS = 20;
+
+const SavedIntervalSchema = new Schema<SavedInterval>(
+  {
+    id: { type: String, required: true },
+    name: { type: String, required: true },
+    start: { type: Date, required: true },
+    end: { type: Date, default: null },
+  },
+  { _id: false },
+);
+
 export interface User {
   _id: Types.ObjectId;
   username: string;
@@ -24,6 +44,7 @@ export interface User {
     dateFormat: string;
     language: string;
     blacklistedArtists: string[];
+    savedIntervals: SavedInterval[];
   };
   lastImport: string | null;
   publicToken: string | null;
@@ -66,6 +87,7 @@ export const UserSchema = new Schema<User>(
       dateFormat: { type: String, required: true },
       // "default" follows the browser language
       language: { type: String, default: "default" },
+      savedIntervals: { type: [SavedIntervalSchema], default: [] },
     },
     lastImport: { type: String, default: null },
     publicToken: { type: String, default: null, index: true },

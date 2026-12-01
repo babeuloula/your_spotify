@@ -1,12 +1,16 @@
 import { createAction, createReducer } from "@reduxjs/toolkit";
 import { api } from "../../../apis/api";
-import { presetIntervals } from "../../../intervals";
+import {
+  getPersistedIntervalDetail,
+  presetIntervals,
+} from "../../../intervals";
 import {
   changeUsername,
   checkLogged,
   deletePublicToken,
   generateNewPublicToken,
   setDarkMode,
+  setSavedIntervals,
 } from "./thunk";
 import { ReduxIntervalDetail, User } from "./types";
 import { intervalDetailToRedux } from "./utils";
@@ -21,7 +25,10 @@ interface UserReducer {
 const initialState: UserReducer = {
   loaded: false,
   user: null,
-  intervalDetail: intervalDetailToRedux(presetIntervals[0]),
+  // Interval remembered by this browser, a shared link overrides it
+  intervalDetail: intervalDetailToRedux(
+    getPersistedIntervalDetail() ?? presetIntervals[0],
+  ),
   publicToken: null,
 };
 
@@ -80,5 +87,12 @@ export default createReducer(initialState, (builder) => {
       return;
     }
     state.user.settings.darkMode = arg;
+  });
+
+  builder.addCase(setSavedIntervals.pending, (state, { meta: { arg } }) => {
+    if (!state.user) {
+      return;
+    }
+    state.user.settings.savedIntervals = arg;
   });
 });

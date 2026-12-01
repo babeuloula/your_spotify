@@ -369,6 +369,19 @@
       "title": "Période personnalisée",
       "apply": "Appliquer"
     },
+    "saved": {
+      "title": "Périodes enregistrées",
+      "none": "Aucune période enregistrée",
+      "save_title": "Enregistrer cette période",
+      "name_label": "Nom",
+      "name_placeholder": "ex. : Été 2025",
+      "until_today": "Jusqu'à aujourd'hui",
+      "save": "Enregistrer et appliquer",
+      "delete": "Supprimer « {{name}} »",
+      "limit_reached": "Vous pouvez enregistrer jusqu'à {{count, number}} périodes, supprimez-en une d'abord",
+      "since": "Depuis le {{start}}",
+      "menu": "Périodes enregistrées"
+    },
     "range_presets": {
       "previous_day": "Hier",
       "previous_week": "Semaine précédente",
@@ -424,7 +437,8 @@
       "play_premium_required": "Vous ne pouvez pas lancer de titre depuis la plateforme sans compte Premium",
       "play_error": "Impossible de lire le titre",
       "blacklist_error": "Impossible de mettre cet artiste sur liste noire",
-      "unblacklist_error": "Impossible de retirer cet artiste de la liste noire"
+      "unblacklist_error": "Impossible de retirer cet artiste de la liste noire",
+      "saved_intervals_error": "Impossible d'enregistrer vos périodes"
     }
   },
   "affinity": {

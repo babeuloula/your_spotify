@@ -2,7 +2,10 @@ import { IconButton } from "@mui/material";
 import { Menu } from "@mui/icons-material";
 import React, { useContext, ReactNode } from "react";
 import { useSelector } from "react-redux";
-import { IntervalDetail } from "../../services/intervals";
+import {
+  IntervalDetail,
+  persistIntervalDetail,
+} from "../../services/intervals";
 import { setDataInterval } from "../../services/redux/modules/user/reducer";
 import { selectIntervalDetail } from "../../services/redux/modules/user/selector";
 import { intervalDetailToRedux } from "../../services/redux/modules/user/utils";
@@ -37,6 +40,7 @@ export default function Header({
 
   const changeInterval = (newInterval: IntervalDetail) => {
     dispatch(setDataInterval(intervalDetailToRedux(newInterval)));
+    persistIntervalDetail(newInterval);
   };
 
   return (

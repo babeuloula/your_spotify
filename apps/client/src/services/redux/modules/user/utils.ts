@@ -24,7 +24,11 @@ export function intervalDetailToRedux(
       };
     }
     case "custom": {
-      return { type: "custom", interval: intervalDetail.interval };
+      return {
+        type: "custom",
+        interval: intervalDetail.interval,
+        untilNow: intervalDetail.untilNow,
+      };
     }
     default: {
       return { type: "custom", interval: presetIntervals[0].interval };
@@ -47,6 +51,7 @@ export function fromReduxIntervalDetail(
         type: "custom",
         name: "custom",
         interval: intervalDetail.interval,
+        untilNow: intervalDetail.untilNow,
       };
     }
     default: {
