@@ -40,7 +40,8 @@ export default function SiderCategory({
       </Text>
       {toCopy &&
         links.map((link) => {
-          const active = pathname === link.link;
+          const active =
+            pathname === link.link || pathname.startsWith(`${link.link}/`);
           if (link.link === "/share") {
             return (
               <CopyToClipboard key={link.label} onCopy={onCopy} text={toCopy}>

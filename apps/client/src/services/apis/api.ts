@@ -19,6 +19,7 @@ import {
   TrackWithFullArtistAlbum,
   AlbumWithFullArtist,
 } from "../types";
+import { WrappedData } from "../wrapped";
 
 const axios = Axios.create({
   baseURL: (window as any as { API_ENDPOINT: string }).API_ENDPOINT,
@@ -480,6 +481,8 @@ export const api = {
         };
       }[]
     >("/spotify/top/sessions", { start, end }),
+  getWrapped: (year: number) =>
+    get<WrappedData>("/spotify/wrapped", { year }),
 };
 
 export const DEFAULT_ITEMS_TO_LOAD = 20;

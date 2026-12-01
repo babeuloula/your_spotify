@@ -18,6 +18,8 @@ import {
   SpeedOutlined,
   Category,
   CategoryOutlined,
+  AutoAwesome,
+  AutoAwesomeOutlined,
 } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -44,6 +46,12 @@ export function useLinks() {
           link: "/sessions",
           icon: <SpeedOutlined />,
           iconOn: <Speed />,
+        },
+        {
+          label: t("sider.wrapped"),
+          link: "/wrapped",
+          icon: <AutoAwesomeOutlined />,
+          iconOn: <AutoAwesome />,
         },
         {
           label: t("sider.all_stats"),

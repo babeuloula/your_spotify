@@ -30,6 +30,7 @@ import TrackStats from "./scenes/TrackStats";
 import LongestSessions from "./scenes/LongestSessions";
 import AlbumStats from "./scenes/AlbumStats";
 import Benchmarks from "./scenes/Benchmarks";
+import Wrapped from "./scenes/Wrapped";
 import ApiEndpointSetToFronted from "./scenes/Error/ApiEndpointSetToFronted";
 import { useDetectPointerType } from "./services/pointer";
 import { ShortcutsContextProvider } from "./services/shortcuts";
@@ -77,6 +78,17 @@ function App() {
                     </PrivateRoute>
                   }
                 />
+                {["/wrapped", "/wrapped/:year"].map((path) => (
+                  <Route
+                    key={path}
+                    path={path}
+                    element={
+                      <PrivateRoute>
+                        <Wrapped />
+                      </PrivateRoute>
+                    }
+                  />
+                ))}
                 <Route
                   path="/all"
                   element={

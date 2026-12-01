@@ -30,6 +30,7 @@ import {
   getCollaborativeBestArtists,
   getCollaborativeBestSongs,
 } from "../database/queries/collaborative";
+import { getWrapped } from "../database/queries/wrapped";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
 import { logger } from "../tools/logger";
 import {
@@ -494,6 +495,18 @@ router.get("/top/sessions", isLoggedOrGuest, async (req, res) => {
     start,
     end,
   );
+  res.status(200).send(result);
+});
+
+const wrappedSchema = z.object({
+  year: z.preprocess(toNumber, z.number().int().min(1970).max(9999)),
+});
+
+router.get("/wrapped", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { year } = validate(req.query, wrappedSchema);
+
+  const result = await getWrapped(user, year);
   res.status(200).send(result);
 });
 

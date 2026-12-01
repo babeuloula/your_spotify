@@ -158,6 +158,7 @@
     "general": "General",
     "home": "Home",
     "longest_sessions": "Longest sessions",
+    "wrapped": "Wrapped",
     "all_stats": "All stats",
     "tops": "Tops",
     "top_songs": "Top songs",
@@ -703,6 +704,74 @@
       "hours_minutes": "{{hours}}h {{minutes}}m",
       "days": "{{count, number}}d",
       "days_hours": "{{days, number}}d {{hours}}h"
+    }
+  },
+  "wrapped": {
+    "title": "Wrapped",
+    "subtitle": "Your year in music, from your own history",
+    "loading": "Wrapping up your year...",
+    "empty": "Nothing was listened to in {{year}}.",
+    "plays_one": "{{count, number}} play",
+    "plays_other": "{{count, number}} plays",
+    "intro": {
+      "kicker": "Wrapped {{year}}",
+      "title": "Your {{year}} in music",
+      "time": "of listening",
+      "plays_one": "track played",
+      "plays_other": "tracks played",
+      "so_far": "The year is not over yet: these are your stats so far."
+    },
+    "numbers": {
+      "kicker": "In numbers",
+      "title": "A year of variety",
+      "tracks_one": "different track",
+      "tracks_other": "different tracks",
+      "artists_one": "different artist",
+      "artists_other": "different artists",
+      "albums_one": "different album",
+      "albums_other": "different albums",
+      "days_one": "day with music",
+      "days_other": "days with music"
+    },
+    "top_artists": {
+      "kicker": "Top artists",
+      "title": "The artists who were with you all year"
+    },
+    "top_tracks": {
+      "kicker": "Top songs",
+      "title": "The songs you could not stop playing"
+    },
+    "top_albums": {
+      "kicker": "Top albums",
+      "title": "Your albums of the year"
+    },
+    "top_genres": {
+      "kicker": "Top genres",
+      "title": "Your year sounded like {{genre}}",
+      "item": "{{genre}} · {{percent}}%"
+    },
+    "rhythm": {
+      "kicker": "Your rhythm",
+      "title": "{{month}} was your biggest month",
+      "weekday": "favourite day of the week",
+      "hour": "favourite time of day",
+      "hour_value": "Around {{hour}}"
+    },
+    "session": {
+      "kicker": "Longest listening session",
+      "text_one": "{{count, number}} track in a row, on {{date}}",
+      "text_other": "{{count, number}} tracks in a row, on {{date}}"
+    },
+    "first_track": {
+      "kicker": "Your first song of {{year}}",
+      "text": "Played on {{date}}"
+    },
+    "discoveries": {
+      "kicker": "Discoveries",
+      "title_one": "{{count, number}} new artist discovered",
+      "title_other": "{{count, number}} new artists discovered",
+      "first_year": "Your history starts this year, so every artist counts as a discovery.",
+      "best": "Your best discovery"
     }
   }
 }
