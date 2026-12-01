@@ -15,7 +15,7 @@ import Text from "../../Text";
 interface SongsListenedProps extends ImplementedCardProps {}
 
 export default function SongsListened({ className }: SongsListenedProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { interval, unit } = useSelector(selectRawIntervalDetail);
   const result = useAPI(
     api.songsPer,
@@ -63,7 +63,7 @@ export default function SongsListened({ className }: SongsListenedProps) {
       fade>
       <div className={s.root}>
         <div className={s.twonumbers}>
-          <Text size="huge">{count}</Text>
+          <Text size="huge">{count.toLocaleString(i18n.language)}</Text>
           <Text size="small">
             {t("cards.songs_listened.different", { count: different })}
           </Text>

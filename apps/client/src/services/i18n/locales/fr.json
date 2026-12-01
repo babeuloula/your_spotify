@@ -260,17 +260,17 @@
     },
     "artists_listened": {
       "title": "Artistes écoutés",
-      "count_one": "{{count}} différent",
-      "count_other": "{{count}} différents"
+      "count_one": "{{count, number}} différent",
+      "count_other": "{{count, number}} différents"
     },
     "songs_listened": {
       "title": "Titres écoutés",
-      "different": "{{count}} diff."
+      "different": "{{count, number}} diff."
     },
     "time_listened": {
       "title": "Temps d'écoute",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes"
+      "minutes_one": "{{count, number}} minute",
+      "minutes_other": "{{count, number}} minutes"
     },
     "best_artist": {
       "title": "Artiste préféré",
