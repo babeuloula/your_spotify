@@ -150,6 +150,7 @@
     "top_songs": "Top titres",
     "top_artists": "Top artistes",
     "top_albums": "Top albums",
+    "top_genres": "Top genres",
     "with_people": "À plusieurs",
     "affinity": "Affinités",
     "settings_category": "Paramètres",
@@ -488,11 +489,18 @@
       "title": "Top albums",
       "subtitle": "Voici les albums que vous avez le plus écoutés"
     },
+    "genres": {
+      "title": "Top genres",
+      "subtitle": "Voici les genres que vous avez le plus écoutés. Une écoute compte pour chaque genre de son artiste principal.",
+      "empty": "Aucun genre trouvé pour cette période. Les genres proviennent de Spotify et ne sont pas disponibles pour tous les artistes."
+    },
     "columns": {
       "title": "Titre",
       "album_name": "Nom de l'album",
       "artist_name": "Nom de l'artiste",
       "genres": "Genres",
+      "genre": "Genre",
+      "top_artists": "Artistes principaux",
       "duration": "Durée",
       "count": "Écoutes",
       "total": "Total"

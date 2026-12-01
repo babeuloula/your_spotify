@@ -16,6 +16,8 @@ import {
   ShareOutlined,
   Speed,
   SpeedOutlined,
+  Category,
+  CategoryOutlined,
 } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -71,6 +73,12 @@ export function useLinks() {
           link: "/top/albums",
           icon: <AlbumOutlined />,
           iconOn: <Album />,
+        },
+        {
+          label: t("sider.top_genres"),
+          link: "/top/genres",
+          icon: <CategoryOutlined />,
+          iconOn: <Category />,
         },
       ],
     },
