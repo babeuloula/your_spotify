@@ -5,7 +5,8 @@
 
 # Listen on all interfaces: dual-stack [::] when IPv6 is available (also
 # accepts IPv4 connections), 0.0.0.0 otherwise (listening on [::] would fail)
-if [ -s /proc/net/if_inet6 ]; then
+# (test the content: files under /proc always report a size of 0)
+if grep -q . /proc/net/if_inet6 2>/dev/null; then
   LISTEN="tcp://[::]:3000"
 else
   LISTEN="tcp://0.0.0.0:3000"
