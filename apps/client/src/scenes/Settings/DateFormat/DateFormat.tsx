@@ -32,7 +32,7 @@ export default function DateFormat() {
             value={currentDateFormat}
             onChange={(ev) => handleChangeDateFormat(ev.target.value)}>
             <MenuItem value="default">
-              {t("settings.date_format.follow_browser")}
+              {t("settings.date_format.follow_language")}
             </MenuItem>
             {dateFormats.map((dateFormat) => (
               <MenuItem key={dateFormat.code} value={dateFormat.code}>
