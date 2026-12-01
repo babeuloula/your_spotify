@@ -40,10 +40,19 @@ import {
   withHttpClient,
 } from "../tools/middleware";
 import { uniq } from "../tools/misc";
+import { statsCache } from "../tools/statsCache";
 import { SpotifyRequest, LoggedRequest, Timesplit } from "../tools/types";
 import { toDate, toNumber } from "../tools/zod";
 
 export const router = Router();
+
+// Cache the stats of the logged user (or guest). Not the history (cheap,
+// paginated), the playlists (Spotify API) nor the collaborative stats.
+router.get(
+  /^\/(?!gethistory|playlists|collaborative\/)/,
+  isLoggedOrGuest,
+  statsCache,
+);
 
 const playSchema = z.object({ id: z.string() });
 

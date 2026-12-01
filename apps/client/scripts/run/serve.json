@@ -12,6 +12,24 @@
           "value": "nosniff"
         }
       ]
+    },
+    {
+      "source": "static/**",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "{**/*.html,variables.js}",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
   ]
 }
