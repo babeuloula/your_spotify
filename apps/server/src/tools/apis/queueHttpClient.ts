@@ -71,6 +71,7 @@ export class RateLimitedError extends HttpError {
 export const USER_FACING_MAX_RETRY_AFTER_MS = 10_000;
 
 const DEFAULT_RETRY_429_MAX_ATTEMPTS = 5;
+const REQUEST_TIMEOUT_MS = 30_000;
 const DEFAULT_RETRY_AFTER_MS = 1000;
 
 function getRateLimitRemainingMs(queueState: QueueState) {
@@ -221,6 +222,9 @@ export class QueuedHttpClient {
         ? JSON.stringify(queueItem.config.data)
         : undefined,
       credentials: "include",
+      // A request that never answers would otherwise block the whole queue
+      // (every Spotify call, including the sync loop) forever
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     };
 
     const response = await fetch(url, payload);

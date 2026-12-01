@@ -57,11 +57,19 @@ export class Database {
 
   static async fixMissingTrackData() {
     await longWriteDbLock.lock();
+    try {
+      await Database.fixMissingTrackDataLocked();
+    } finally {
+      // Never keep the lock after an error: it would block the sync loop
+      longWriteDbLock.unlock();
+    }
+  }
+
+  private static async fixMissingTrackDataLocked() {
     logger.info("Checking database for missing track data...");
     const user = await getAdminUser();
     if (!user) {
       logger.warn("No user is admin, cannot auto fix database");
-      longWriteDbLock.unlock();
       return;
     }
     const allInfos = await getInfosWithoutTracks();
@@ -90,7 +98,6 @@ export class Database {
       const total = allInfos.length + allTracks.length + artistIds.length;
       logger.info(`Database fixed ${total} missing entries`);
     }
-    longWriteDbLock.unlock();
   }
 
   static async deletePossibleDuplicates() {
