@@ -1,3 +1,5 @@
+import { logger } from "../logger";
+
 export type RequestPriority = "normal" | "high";
 
 interface HttpClientRequestConfig {
@@ -73,6 +75,20 @@ export const USER_FACING_MAX_RETRY_AFTER_MS = 10_000;
 const DEFAULT_RETRY_429_MAX_ATTEMPTS = 5;
 const REQUEST_TIMEOUT_MS = 30_000;
 const DEFAULT_RETRY_AFTER_MS = 1000;
+/**
+ * Retry-After delays from this one on are logged as warnings: the requests
+ * (an import, the sync loop) are paused, not stuck, and will resume.
+ */
+const LOG_RETRY_AFTER_FROM_MS = 60 * 1000;
+
+function formatDuration(ms: number) {
+  const totalMinutes = Math.ceil(ms / 60_000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return hours > 0
+    ? `${hours}h${String(minutes).padStart(2, "0")}`
+    : `${minutes}min`;
+}
 
 function getRateLimitRemainingMs(queueState: QueueState) {
   return Math.max(0, queueState.rateLimitedUntil - Date.now());
@@ -260,6 +276,17 @@ export class QueuedHttpClient {
 
       queueItem.retry429AttemptCount += 1;
       this.requeue(queueItem);
+
+      const until = new Date(Date.now() + retryAfterMs).toISOString();
+      const message =
+        `Rate limited by ${url.host} on ${url.pathname}, pausing requests ` +
+        `for ${formatDuration(retryAfterMs)} (until ${until}) as asked by ` +
+        `Retry-After, attempt ${queueItem.retry429AttemptCount}/${maxAttempts}`;
+      if (retryAfterMs >= LOG_RETRY_AFTER_FROM_MS) {
+        logger.warn(message);
+      } else {
+        logger.debug(message);
+      }
 
       await this.sleep(retryAfterMs);
       return;
