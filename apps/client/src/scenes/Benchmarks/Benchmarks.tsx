@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import { PlayArrow } from "@mui/icons-material";
 import { ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
 import {
   selectRawIntervalDetail,
@@ -29,6 +30,7 @@ const NOT_FINISHED_REQUEST = -1;
 const FAILED_REQUEST = -2;
 
 export default function Benchmarks() {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
 
   const [elapsedTime, setElapsedTime] = useState<Record<string, number>>({});
@@ -44,77 +46,77 @@ export default function Benchmarks() {
 
   const requests = [
     {
-      title: "Get tracks",
+      title: t("benchmarks.requests.tracks"),
       request: () => api.getTracks(interval.start, interval.end, 20, OFFSET),
     },
     {
-      title: "Get most listened",
+      title: t("benchmarks.requests.most_listened"),
       request: () =>
         api.mostListened(interval.start, interval.end, Timesplit.all),
     },
     {
-      title: "Get most listened artists",
+      title: t("benchmarks.requests.most_listened_artists"),
       request: () =>
         api.mostListenedArtist(interval.start, interval.end, Timesplit.all),
     },
     {
-      title: "Get songs per",
+      title: t("benchmarks.requests.songs_per"),
       request: () => api.songsPer(interval.start, interval.end, Timesplit.all),
     },
     {
-      title: "Get time per",
+      title: t("benchmarks.requests.time_per"),
       request: () => api.timePer(interval.start, interval.end, Timesplit.all),
     },
     {
-      title: "Get feat ratio",
+      title: t("benchmarks.requests.feat_ratio"),
       request: () => api.featRatio(interval.start, interval.end, Timesplit.all),
     },
     {
-      title: "Get album date ratio",
+      title: t("benchmarks.requests.album_date_ratio"),
       request: () =>
         api.albumDateRatio(interval.start, interval.end, Timesplit.all),
     },
     {
-      title: "Get different artists per",
+      title: t("benchmarks.requests.different_artists_per"),
       request: () =>
         api.differentArtistsPer(interval.start, interval.end, Timesplit.all),
     },
     {
-      title: "Get time per hour of day",
+      title: t("benchmarks.requests.time_per_hour_of_day"),
       request: () => api.timePerHourOfDay(interval.start, interval.end),
     },
     {
-      title: "Get best songs",
+      title: t("benchmarks.requests.best_songs"),
       request: () => api.getBestSongs(interval.start, interval.end, NB, OFFSET),
     },
     {
-      title: "Get best artists",
+      title: t("benchmarks.requests.best_artists"),
       request: () =>
         api.getBestArtists(interval.start, interval.end, NB, OFFSET),
     },
     {
-      title: "Get best albums",
+      title: t("benchmarks.requests.best_albums"),
       request: () =>
         api.getBestAlbums(interval.start, interval.end, NB, OFFSET),
     },
     {
-      title: "Get best songs of hour",
+      title: t("benchmarks.requests.best_songs_of_hour"),
       request: () => api.getBestSongsOfHour(interval.start, interval.end),
     },
     {
-      title: "Get best albums of hour",
+      title: t("benchmarks.requests.best_albums_of_hour"),
       request: () => api.getBestAlbumsOfHour(interval.start, interval.end),
     },
     {
-      title: "Get best artists of hour",
+      title: t("benchmarks.requests.best_artists_of_hour"),
       request: () => api.getBestArtistsOfHour(interval.start, interval.end),
     },
     {
-      title: "Get longest sessions",
+      title: t("benchmarks.requests.longest_sessions"),
       request: () => api.getLongestSessions(interval.start, interval.end),
     },
     {
-      title: "Get artist page",
+      title: t("benchmarks.requests.artist_page"),
       prepare: async () => {
         const { data: bestArtists } = await api.getBestArtists(
           interval.start,
@@ -128,7 +130,7 @@ export default function Benchmarks() {
       request: async (bestArtistId: string) => api.getArtistStats(bestArtistId),
     },
     {
-      title: "Get album page",
+      title: t("benchmarks.requests.album_page"),
       prepare: async () => {
         const { data: bestAlbums } = await api.getBestAlbums(
           interval.start,
@@ -142,7 +144,7 @@ export default function Benchmarks() {
       request: async (bestAlbumId: string) => api.getAlbumStats(bestAlbumId),
     },
     {
-      title: "Get track page",
+      title: t("benchmarks.requests.track_page"),
       prepare: async () => {
         const { data: bestTracks } = await api.getBestSongs(
           interval.start,
@@ -184,34 +186,39 @@ export default function Benchmarks() {
 
   return (
     <div>
-      <Header title="Benchmarks" subtitle="Analyze server queries time" />
+      <Header
+        title={t("benchmarks.title")}
+        subtitle={t("benchmarks.subtitle")}
+      />
       <TitleCard
-        title="Benchmarks"
+        title={t("benchmarks.title")}
         right={
           <Button variant="contained" onClick={runAll}>
-            Run All
+            {t("benchmarks.run_all")}
           </Button>
         }>
         <Table>
           <TableHead>
-            <TableCell>Request</TableCell>
-            <TableCell align="right">Elapsed time</TableCell>
+            <TableCell>{t("benchmarks.request")}</TableCell>
+            <TableCell align="right">
+              {t("benchmarks.elapsed_time")}
+            </TableCell>
             <TableCell
               padding="none"
               align="right"
               style={{ paddingRight: 24 }}>
-              Actions
+              {t("benchmarks.actions")}
             </TableCell>
           </TableHead>
           {requests.map((req) => {
             let elapsed: ReactNode;
             const requestTimeElapsed = elapsedTime[req.title];
             if (requestTimeElapsed === NOT_FINISHED_REQUEST) {
-              elapsed = <i>Loading...</i>;
+              elapsed = <i>{t("benchmarks.loading")}</i>;
             } else if (requestTimeElapsed === FAILED_REQUEST) {
-              elapsed = <i>Failed</i>;
+              elapsed = <i>{t("benchmarks.failed")}</i>;
             } else if (requestTimeElapsed) {
-              elapsed = `${requestTimeElapsed}ms`;
+              elapsed = t("benchmarks.elapsed_ms", { ms: requestTimeElapsed });
             }
 
             return (

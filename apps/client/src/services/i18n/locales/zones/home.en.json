@@ -1,0 +1,172 @@
+{
+  "common": {
+    "no_data": "No data"
+  },
+  "home": {
+    "welcome": "Welcome, {{username}} 🎉",
+    "welcome_short": "Welcome",
+    "subtitle": "Here is what happened for the period you chose on the right"
+  },
+  "all_stats": {
+    "title": "All stats",
+    "subtitle": "You can find here all kind of stats based on the time span on the right"
+  },
+  "sessions": {
+    "title": "Longest sessions",
+    "subtitle": "You can find here the 5 longest listening sessions you have been through",
+    "loading": "Loading your longest sessions, this can take a bit of time",
+    "empty": "No longest session",
+    "card_title": "5 longest sessions",
+    "summary_one": "{{date}} for {{duration}} ({{count}} song)",
+    "summary_other": "{{date}} for {{duration}} ({{count}} songs)"
+  },
+  "benchmarks": {
+    "title": "Benchmarks",
+    "subtitle": "Analyze server queries time",
+    "run_all": "Run All",
+    "request": "Request",
+    "elapsed_time": "Elapsed time",
+    "actions": "Actions",
+    "loading": "Loading...",
+    "failed": "Failed",
+    "elapsed_ms": "{{ms}}ms",
+    "requests": {
+      "tracks": "Get tracks",
+      "most_listened": "Get most listened",
+      "most_listened_artists": "Get most listened artists",
+      "songs_per": "Get songs per",
+      "time_per": "Get time per",
+      "feat_ratio": "Get feat ratio",
+      "album_date_ratio": "Get album date ratio",
+      "different_artists_per": "Get different artists per",
+      "time_per_hour_of_day": "Get time per hour of day",
+      "best_songs": "Get best songs",
+      "best_artists": "Get best artists",
+      "best_albums": "Get best albums",
+      "best_songs_of_hour": "Get best songs of hour",
+      "best_albums_of_hour": "Get best albums of hour",
+      "best_artists_of_hour": "Get best artists of hour",
+      "longest_sessions": "Get longest sessions",
+      "artist_page": "Get artist page",
+      "album_page": "Get album page",
+      "track_page": "Get track page"
+    }
+  },
+  "cards": {
+    "comparison": {
+      "more_day": "more than last day",
+      "less_day": "less than last day",
+      "more_week": "more than last week",
+      "less_week": "less than last week",
+      "more_month": "more than last month",
+      "less_month": "less than last month",
+      "more_year": "more than last year",
+      "less_year": "less than last year",
+      "more_period": "more than last period",
+      "less_period": "less than last period"
+    },
+    "artists_listened": {
+      "title": "Artists listened",
+      "count_one": "{{count}} different",
+      "count_other": "{{count}} different"
+    },
+    "songs_listened": {
+      "title": "Songs listened",
+      "different": "{{count}} diff."
+    },
+    "time_listened": {
+      "title": "Time listened",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
+    },
+    "best_artist": {
+      "title": "Best artist",
+      "image_alt": "Your best artist",
+      "songs_listened_one": "song listened",
+      "songs_listened_other": "songs listened",
+      "minutes_listened_one": "minute listened",
+      "minutes_listened_other": "minutes listened",
+      "different_songs_one": "different song",
+      "different_songs_other": "different songs"
+    },
+    "best_song": {
+      "title": "Best song",
+      "image_alt": "Your best song",
+      "times_listened_one": "time listened",
+      "times_listened_other": "times listened",
+      "minutes_listened_one": "minute listened",
+      "minutes_listened_other": "minutes listened"
+    }
+  },
+  "charts": {
+    "artist_listening_repartition": {
+      "title": "Artist listening distribution"
+    },
+    "average_album_release_date": {
+      "title": "Average album release date"
+    },
+    "average_number_artist_per": {
+      "title": "Average feats per song",
+      "tooltip_one": "{{count}} artist",
+      "tooltip_other": "{{count}} artists"
+    },
+    "best_artists_bar": {
+      "title": "Best artists",
+      "rank": "Rank {{rank}}",
+      "tooltip_one": "You listened to {{name}} {{count}} time",
+      "tooltip_other": "You listened to {{name}} {{count}} times"
+    },
+    "best_of_hour": {
+      "title_artists": "Best artists for hour of day",
+      "title_albums": "Best albums for hour of day",
+      "title_tracks": "Best tracks for hour of day",
+      "element_artists": "artists",
+      "element_albums": "albums",
+      "element_tracks": "tracks",
+      "tooltip_title_artists": "20 most listened artists at {{hour}}",
+      "tooltip_title_albums": "20 most listened albums at {{hour}}",
+      "tooltip_title_tracks": "20 most listened tracks at {{hour}}",
+      "tooltip_value": "{{value}}% of {{name}}"
+    },
+    "different_artists_listened": {
+      "title": "Different artists listened",
+      "tooltip_one": "{{count}} different artist",
+      "tooltip_other": "{{count}} different artists"
+    },
+    "listening_repartition": {
+      "title": "Listening distribution over day",
+      "share_of_day": "{{value}}% of your daily listening",
+      "songs_out_of_one": "{{count}} out of {{total}} song",
+      "songs_out_of_other": "{{count}} out of {{total}} songs",
+      "minutes_out_of_one": "{{count}} out of {{total}} minute",
+      "minutes_out_of_other": "{{count}} out of {{total}} minutes"
+    },
+    "songs_listened": {
+      "title": "Songs listened",
+      "tooltip_one": "{{count}} song",
+      "tooltip_other": "{{count}} songs"
+    },
+    "time_listened": {
+      "title": "Time listened",
+      "axis": "{{minutes}}m",
+      "tooltip_one": "{{count}} minute listened",
+      "tooltip_other": "{{count}} minutes listened"
+    }
+  },
+  "history": {
+    "title": "Your history",
+    "info": "You can select tracks by clicking them, ctrl-clicking them to add to the selection. You can also use shift-click to expand your selection",
+    "follow_interval": "Follow interval",
+    "columns": {
+      "title": "Title",
+      "album": "Album name",
+      "duration": "Duration",
+      "listened_at": "Listened at"
+    },
+    "selection": {
+      "count_one": "{{count}} song selected",
+      "count_other": "{{count}} songs selected",
+      "add_to_playlist": "Add to playlist"
+    }
+  }
+}

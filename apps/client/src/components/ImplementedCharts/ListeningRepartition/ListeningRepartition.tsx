@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
@@ -24,6 +25,7 @@ const tooltipTitle: TitleFormatter<unknown[]> = ({ x }) =>
 export default function ListeningRepartition({
   className,
 }: ListeningRepartitionProps) {
+  const { t } = useTranslation();
   const measurement = useSelector(selectStatMeasurement);
   const { interval } = useSelector(selectRawIntervalDetail);
   const result = useAPI(api.timePerHourOfDay, interval.start, interval.end);
@@ -45,17 +47,23 @@ export default function ListeningRepartition({
     if (measurement === "number") {
       return (
         <div>
-          {`${value}% of your daily listening`}
+          {t("charts.listening_repartition.share_of_day", { value })}
           <br />
-          {`${payload.count} out of ${total} songs`}
+          {t("charts.listening_repartition.songs_out_of", {
+            count: payload.count,
+            total,
+          })}
         </div>
       );
     }
     return (
       <div>
-        {`${value}% of your daily listening`}
+        {t("charts.listening_repartition.share_of_day", { value })}
         <br />
-        {`${msToMinutes(payload.count)} out of ${msToMinutes(total)} minutes`}
+        {t("charts.listening_repartition.minutes_out_of", {
+          count: msToMinutes(payload.count),
+          total: msToMinutes(total),
+        })}
       </div>
     );
   };
@@ -64,13 +72,15 @@ export default function ListeningRepartition({
     return (
       <LoadingImplementedChart
         className={className}
-        title="Listening distribution over day"
+        title={t("charts.listening_repartition.title")}
       />
     );
   }
 
   return (
-    <ChartCard className={className} title="Listening distribution over day">
+    <ChartCard
+      className={className}
+      title={t("charts.listening_repartition.title")}>
       <Bar
         data={data}
         xFormat={DateFormatter.fromNumberToHour}

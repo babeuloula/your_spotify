@@ -1,4 +1,5 @@
 import { Grid } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
 import History from "../../components/History";
@@ -13,6 +14,7 @@ import { selectUser } from "../../services/redux/modules/user/selector";
 import s from "./index.module.css";
 
 export default function Home() {
+  const { t } = useTranslation();
   const user = useSelector(selectUser);
 
   if (!user) {
@@ -22,9 +24,9 @@ export default function Home() {
   return (
     <div>
       <Header
-        title={`Welcome, ${user.username} 🎉`}
-        tinyTitle="Welcome"
-        subtitle="Here is what happened for the period you chose on the right"
+        title={t("home.welcome", { username: user.username })}
+        tinyTitle={t("home.welcome_short")}
+        subtitle={t("home.subtitle")}
       />
       <div className={s.content}>
         <Grid container spacing={2} sx={{ alignItems: "stretch" }}>

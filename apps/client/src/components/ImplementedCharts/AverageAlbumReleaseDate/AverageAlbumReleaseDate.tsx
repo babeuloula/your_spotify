@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
@@ -21,6 +22,7 @@ interface AverageAlbumReleaseDateProps extends ImplementedChartProps {}
 export default function AverageAlbumReleaseDate({
   className,
 }: AverageAlbumReleaseDateProps) {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const result = useAPI(
     api.albumDateRatio,
@@ -44,7 +46,7 @@ export default function AverageAlbumReleaseDate({
   if (!result) {
     return (
       <LoadingImplementedChart
-        title="Average album release date"
+        title={t("charts.average_album_release_date.title")}
         className={className}
       />
     );
@@ -55,7 +57,9 @@ export default function AverageAlbumReleaseDate({
   }
 
   return (
-    <ChartCard title="Average album release date" className={className}>
+    <ChartCard
+      title={t("charts.average_album_release_date.title")}
+      className={className}>
       <Line
         data={data}
         xFormat={formatX}

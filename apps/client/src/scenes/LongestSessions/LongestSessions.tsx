@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
 import { api } from "../../services/apis/api";
@@ -10,6 +11,7 @@ import s from "./index.module.css";
 import LongestSession from "./LongestSession/LongestSession";
 
 export default function LongestSessions() {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const result = useAPI(api.getLongestSessions, interval.start, interval.end);
 
@@ -22,21 +24,21 @@ export default function LongestSessions() {
   return (
     <div>
       <Header
-        title="Longest sessions"
-        subtitle="You can find here the 5 longest listening sessions you have been through"
+        title={t("sessions.title")}
+        subtitle={t("sessions.subtitle")}
       />
       <div className={s.content}>
         {!result && (
           <Loader
             className={s.loader}
-            text="Loading your longest sessions, this can take a bit of time"
+            text={t("sessions.loading")}
           />
         )}
         {result && !hasValidSessions && (
-          <Text size="normal">No longest session</Text>
+          <Text size="normal">{t("sessions.empty")}</Text>
         )}
         {hasValidSessions && (
-          <TitleCard title="5 longest sessions">
+          <TitleCard title={t("sessions.card_title")}>
             {validResults.map((r) => (
               <LongestSession
                 key={r.distanceToLast.distance.map((e) => e.info._id).join(",")}

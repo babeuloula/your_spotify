@@ -1,4 +1,5 @@
 import { Popover } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import { VirtualElement } from "../../RightClickable/RightClickable";
 import { setPlaylistContext } from "../../../services/redux/modules/playlist/reducer";
@@ -16,6 +17,7 @@ export function TrackSelectionPopup({
   onClose,
   songIds,
 }: TrackSelectionPopupProps) {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const handlePlaylist = () => {
@@ -31,8 +33,12 @@ export function TrackSelectionPopup({
       // PaperProps={{ className: s.root }}
       transformOrigin={{ horizontal: "left", vertical: "top" }}
       anchorOrigin={{ horizontal: "left", vertical: "bottom" }}>
-      <MenuTitle>{songIds.length} songs selected</MenuTitle>
-      <MenuItem onClick={handlePlaylist}>Add to playlist</MenuItem>
+      <MenuTitle>
+        {t("history.selection.count", { count: songIds.length })}
+      </MenuTitle>
+      <MenuItem onClick={handlePlaylist}>
+        {t("history.selection.add_to_playlist")}
+      </MenuItem>
     </Popover>
   );
 }

@@ -1,5 +1,6 @@
 import { MenuItem, Select } from "@mui/material";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
@@ -62,6 +63,7 @@ function getElementData(
 }
 
 export default function BestOfHour({ className }: BestOfHourProps) {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const [element, setElement] = useState<Element>(Element.ARTIST);
   const result = useAPI(elementToCall[element], interval.start, interval.end);
@@ -76,7 +78,9 @@ export default function BestOfHour({ className }: BestOfHourProps) {
   })();
 
   const tooltipTitle = ({ x }: any) =>
-    `20 most listened ${element} at ${DateFormatter.fromNumberToHour(x)}`;
+    t(`charts.best_of_hour.tooltip_title_${element}`, {
+      hour: DateFormatter.fromNumberToHour(x),
+    });
 
   const tooltipValue = (payload: any, value: any, root: any) => {
     const foundIndex = result?.findIndex((r) => r.hour === payload.x);
@@ -89,15 +93,20 @@ export default function BestOfHour({ className }: BestOfHourProps) {
     }
     return (
       <span style={{ color: root.color }}>
-        {value}% of {getElementName(found, root.dataKey.toString())}
+        {t("charts.best_of_hour.tooltip_value", {
+          value,
+          name: getElementName(found, root.dataKey.toString()),
+        })}
       </span>
     );
   };
 
+  const title = t(`charts.best_of_hour.title_${element}`);
+
   if (!result) {
     return (
       <LoadingImplementedChart
-        title={`Best ${element} for hour of day`}
+        title={title}
         className={className}
       />
     );
@@ -105,7 +114,7 @@ export default function BestOfHour({ className }: BestOfHourProps) {
 
   return (
     <ChartCard
-      title={`Best ${element} for hour of day`}
+      title={title}
       right={
         <div style={{ position: "absolute", right: 16 }}>
           <Select
@@ -114,7 +123,7 @@ export default function BestOfHour({ className }: BestOfHourProps) {
             variant="standard">
             {Object.values(Element).map((elem) => (
               <MenuItem key={elem} value={elem}>
-                {elem}
+                {t(`charts.best_of_hour.element_${elem}`)}
               </MenuItem>
             ))}
           </Select>

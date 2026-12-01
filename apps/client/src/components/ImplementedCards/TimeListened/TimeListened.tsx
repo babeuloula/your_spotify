@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import clsx from "clsx";
 import { Skeleton } from "@mui/material";
@@ -18,6 +19,7 @@ import Text from "../../Text";
 interface TimeListenedProps extends ImplementedCardProps {}
 
 export default function TimeListened({ className }: TimeListenedProps) {
+  const { t } = useTranslation();
   const { interval, unit } = useSelector(selectRawIntervalDetail);
   const result = useAPI(
     api.timePer,
@@ -35,7 +37,7 @@ export default function TimeListened({ className }: TimeListenedProps) {
 
   if (!result || !resultOld) {
     return (
-      <TitleCard title="Time listened" className={className}>
+      <TitleCard title={t("cards.time_listened.title")} className={className}>
         <div className={s.root}>
           <Text size="normal">
             <Skeleton width={50} />
@@ -54,10 +56,13 @@ export default function TimeListened({ className }: TimeListenedProps) {
   const percentMore = getPercentMore(oldCount, count);
 
   return (
-    <TitleCard title="Time listened" className={className} fade>
+    <TitleCard
+      title={t("cards.time_listened.title")}
+      className={className}
+      fade>
       <div className={s.root}>
         <Text element="span" size="huge">
-          {msToMinutes(count)} minutes
+          {t("cards.time_listened.minutes", { count: msToMinutes(count) })}
         </Text>
         <Text size="normal">
           <Text
@@ -71,7 +76,9 @@ export default function TimeListened({ className }: TimeListenedProps) {
           </Text>
           <Text element="span" size="normal">
             &nbsp;
-            {percentMore < 0 ? "less" : "more"} than last {unit}
+            {t(
+              `cards.comparison.${percentMore < 0 ? "less" : "more"}_${unit}`,
+            )}
           </Text>
         </Text>
       </div>
