@@ -518,10 +518,30 @@ export const getBest = (
     },
     { $lookup: lightTrackLookupPipeline("trackId") },
     { $unwind: "$track" },
-    { $lookup: lightAlbumLookupPipeline("albumId") },
+    {
+      $lookup: lightAlbumLookupPipeline(
+        itemType === ItemType.album ? "albumId" : "track.album",
+      ),
+    },
     { $unwind: "$album" },
     { $lookup: lightArtistLookupPipeline("primaryArtistId", false) },
     { $unwind: "$artist" },
+    {
+      $lookup: {
+        from: "artists",
+        localField: "track.artists",
+        foreignField: "id",
+        as: "track_artists",
+      },
+    },
+    {
+      $lookup: {
+        from: "artists",
+        localField: "album.artists",
+        foreignField: "id",
+        as: "album_artists",
+      },
+    },
   ]);
 
 export const getBestOfHour = async (
@@ -674,11 +694,22 @@ export const getLongestListeningSession = async (
         as: "full_tracks",
       },
     },
+    {
+      $lookup: {
+        from: "albums",
+        localField: "distanceToLast.distance.info.albumId",
+        foreignField: "id",
+        as: "full_albums",
+      },
+    },
   ]);
 
   longestSessions.forEach((longestSession) => {
     longestSession.full_tracks = Object.fromEntries(
       longestSession.full_tracks.map((track: any) => [track.id, track]),
+    );
+    longestSession.full_albums = Object.fromEntries(
+      longestSession.full_albums.map((album: any) => [album.id, album]),
     );
   });
 

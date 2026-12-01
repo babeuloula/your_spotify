@@ -117,10 +117,21 @@ export type ArtistStatsResponse = {
 
 export type TrackStatsResponse = {
   track: Track;
-  artist: Artist;
+  artists: Artist[];
   album: Album;
-  bestPeriod: { _id: DateId; count: number; total: number }[];
-  firstLast: { first: TrackInfo; last: TrackInfo };
+  listenedOn: {
+    count: number;
+    album: Album;
+  }[];
+  bestPeriod: {
+    _id: DateId;
+    count: number;
+    total: number;
+  }[];
+  firstLast: {
+    first: TrackInfo;
+    last: TrackInfo;
+  };
   recentHistory: TrackInfo[];
   total: { count: number };
 };
@@ -267,6 +278,7 @@ export const api = {
         album: Album;
         artist: Artist;
         track: Track;
+        track_artists: Artist[];
       }[]
     >("/spotify/top/songs", { start, end, nb, offset }),
   getBestArtists: (start: Date, end: Date, nb: number, offset: number) =>
@@ -289,6 +301,7 @@ export const api = {
         total_duration_ms: number;
         artist: Artist;
         album: Album;
+        album_artists: Artist[];
       }[]
     >("/spotify/top/albums", { start, end, nb, offset }),
   getImports: () => get<ImporterState[]>("/imports"),
@@ -398,7 +411,13 @@ export const api = {
       {
         sessionLength: number;
         full_tracks: Record<string, Track>;
-        distanceToLast: { distance: { subtract: number; info: TrackInfo }[] };
+        full_albums: Record<string, Album>;
+        distanceToLast: {
+          distance: {
+            subtract: number;
+            info: TrackInfo;
+          }[];
+        };
       }[]
     >("/spotify/top/sessions", { start, end }),
 };
