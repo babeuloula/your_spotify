@@ -20,6 +20,7 @@ import {
   getBestOfHour,
   getMostListenedSongOfArtist,
   getArtists,
+  deleteUserInfos,
 } from "../database";
 import {
   CollaborativeMode,
@@ -85,6 +86,26 @@ router.get("/gethistory", isLoggedOrGuest, async (req, res) => {
     start && end ? { start, end } : undefined,
   );
   res.status(200).send(tracks);
+});
+
+// Maximum number of plays that can be deleted in a single request
+const MAX_DELETED_PLAYS = 500;
+
+const deleteHistorySchema = z.object({
+  ids: z
+    .array(z.string().regex(/^[0-9a-f]{24}$/i))
+    .min(1)
+    .max(MAX_DELETED_PLAYS),
+});
+
+// `logged` only accepts the session cookie: guests using a public token can't
+// delete anything
+router.delete("/history", logged, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { ids } = validate(req.body, deleteHistorySchema);
+
+  const deleted = await deleteUserInfos(user._id.toString(), ids);
+  res.status(200).send({ deleted });
 });
 
 const interval = z.object({

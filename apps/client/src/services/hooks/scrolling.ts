@@ -38,6 +38,8 @@ export function useInfiniteScroll<T>(
   const isFetchingRef = useRef(false);
   const generationRef = useRef(0);
   const fetchedCountRef = useRef(0);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
 
   ref.current = async (isNew = false) => {
     if (!hasMore && !isNew) return;
@@ -112,5 +114,18 @@ export function useInfiniteScroll<T>(
     return () => clearTimeout(timeout);
   }, [autoFillCycle, hasMore]);
 
-  return { items, hasMore, onNext };
+  // Removes items that were deleted server side, keeping the scroll position.
+  // The offset of the next page is shifted accordingly.
+  const removeItems = (shouldRemove: (item: T) => boolean) => {
+    const current = itemsRef.current;
+    const kept = current.filter((item) => !shouldRemove(item));
+    fetchedCountRef.current -= current.length - kept.length;
+    // Ignore a page that was being fetched with the old offset
+    generationRef.current += 1;
+    isFetchingRef.current = false;
+    setItems(kept);
+    setAutoFillCycle((prev) => prev + 1);
+  };
+
+  return { items, hasMore, onNext, removeItems };
 }

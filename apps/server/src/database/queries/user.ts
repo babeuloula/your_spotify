@@ -342,6 +342,45 @@ export const getFirstInfo = async (userId: string) => {
   return infos[0];
 };
 
+// Deletes some plays of a user. Only the plays owned by the user are deleted,
+// ids of other users' plays are silently ignored.
+export const deleteUserInfos = async (userId: string, infoIds: string[]) => {
+  const owner = new Types.ObjectId(userId);
+  const infos = await InfosModel.find(
+    { owner, _id: { $in: infoIds.map((id) => new Types.ObjectId(id)) } },
+    { _id: 1, played_at: 1 },
+  );
+  if (infos.length === 0) {
+    return 0;
+  }
+  const ids = infos.map((info) => info._id);
+  const { deletedCount } = await InfosModel.deleteMany({
+    owner,
+    _id: { $in: ids },
+  });
+  await UserModel.updateOne(
+    { _id: owner },
+    { $pull: { tracks: { $in: ids } } },
+  );
+
+  // Keep firstListenedAt in sync if the first play was deleted
+  const user = await UserModel.findById(owner, { firstListenedAt: 1 });
+  const firstListenedAt = user?.firstListenedAt?.getTime();
+  if (
+    firstListenedAt === undefined ||
+    infos.some((info) => info.played_at.getTime() <= firstListenedAt)
+  ) {
+    const first = await getFirstInfo(userId);
+    await UserModel.updateOne(
+      { _id: owner },
+      first
+        ? { $set: { firstListenedAt: first.played_at } }
+        : { $unset: { firstListenedAt: 1 } },
+    );
+  }
+  return deletedCount;
+};
+
 export const getAllAdmins = () => UserModel.find({ admin: true });
 
 export const setUserAdmin = (userId: string, admin: boolean) =>

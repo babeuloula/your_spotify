@@ -353,7 +353,19 @@
     "selection": {
       "count_one": "{{count}} song selected",
       "count_other": "{{count}} songs selected",
-      "add_to_playlist": "Add to playlist"
+      "add_to_playlist": "Add to playlist",
+      "delete_one": "Delete {{count}} play from history",
+      "delete_other": "Delete {{count}} plays from history"
+    },
+    "delete": {
+      "dialog_title": "Delete plays",
+      "dialog_content_one": "{{count, number}} play will be permanently deleted from your history and your statistics. This cannot be undone.",
+      "dialog_content_other": "{{count, number}} plays will be permanently deleted from your history and your statistics. This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "success_one": "{{count, number}} play deleted",
+      "success_other": "{{count, number}} plays deleted",
+      "error": "Could not delete the selected plays"
     }
   },
   "intervals": {

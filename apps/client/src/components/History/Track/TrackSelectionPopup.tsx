@@ -10,12 +10,17 @@ interface TrackSelectionPopupProps {
   anchor: VirtualElement | undefined;
   onClose: () => void;
   songIds: string[];
+  // Number of selected plays, the delete entry is only shown when given
+  playCount?: number;
+  onDelete?: () => void;
 }
 
 export function TrackSelectionPopup({
   anchor,
   onClose,
   songIds,
+  playCount,
+  onDelete,
 }: TrackSelectionPopupProps) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -23,6 +28,11 @@ export function TrackSelectionPopup({
   const handlePlaylist = () => {
     onClose();
     dispatch(setPlaylistContext({ type: "specific", songIds }));
+  };
+
+  const handleDelete = () => {
+    onClose();
+    onDelete?.();
   };
 
   return (
@@ -39,6 +49,11 @@ export function TrackSelectionPopup({
       <MenuItem onClick={handlePlaylist}>
         {t("history.selection.add_to_playlist")}
       </MenuItem>
+      {onDelete && playCount !== undefined && playCount > 0 && (
+        <MenuItem onClick={handleDelete}>
+          {t("history.selection.delete", { count: playCount })}
+        </MenuItem>
+      )}
     </Popover>
   );
 }

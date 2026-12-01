@@ -173,6 +173,8 @@ export const api = {
       start,
       end,
     }),
+  deleteHistory: (ids: string[]) =>
+    axios.delete<{ deleted: number }>("/spotify/history", { data: { ids } }),
   mostListened: (start: Date, end: Date, timeSplit: Timesplit) =>
     get<{ tracks: TrackWithAlbum[]; counts: number[] }[]>(
       "/spotify/most_listened",
