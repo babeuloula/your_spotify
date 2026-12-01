@@ -23,7 +23,7 @@ export default function Line<
 >({ data, xFormat, yFormat, customTooltip }: LineProps<D>) {
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <LineChart data={data}>
+      <LineChart data={data} margin={{ top: 10, right: 10 }}>
         <RLine
           connectNulls
           type="monotone"

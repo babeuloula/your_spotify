@@ -116,18 +116,16 @@ export default function BestOfHour({ className }: BestOfHourProps) {
     <ChartCard
       title={title}
       right={
-        <div style={{ position: "absolute", right: 16 }}>
-          <Select
-            value={element}
-            onChange={(ev) => setElement(ev.target.value as Element)}
-            variant="standard">
-            {Object.values(Element).map((elem) => (
-              <MenuItem key={elem} value={elem}>
-                {t(`charts.best_of_hour.element_${elem}`)}
-              </MenuItem>
-            ))}
-          </Select>
-        </div>
+        <Select
+          value={element}
+          onChange={(ev) => setElement(ev.target.value as Element)}
+          variant="standard">
+          {Object.values(Element).map((elem) => (
+            <MenuItem key={elem} value={elem}>
+              {t(`charts.best_of_hour.element_${elem}`)}
+            </MenuItem>
+          ))}
+        </Select>
       }
       className={className}>
       <StackedBar

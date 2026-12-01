@@ -25,7 +25,7 @@ export default function Bar({
 }: BarProps) {
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data}>
+      <BarChart data={data} margin={{ top: 10, right: 10 }}>
         <XAxis
           dataKey="x"
           tickFormatter={xFormat}
