@@ -1,3 +1,4 @@
+import { searchNameFilter, sortBySearchRelevance } from "../../tools/search";
 import { Timesplit } from "../../tools/types";
 import { ArtistModel, InfosModel } from "../Models";
 import { User } from "../schemas/user";
@@ -6,8 +7,8 @@ import { getGroupByDateProjection, getGroupingByTimeSplit } from "./statsTools";
 export const getArtists = (artistIds: string[]) =>
   ArtistModel.find({ id: { $in: artistIds } });
 
-export const searchArtist = (str: string) =>
-  ArtistModel.find({ name: { $regex: new RegExp(str, "i") } });
+export const searchArtist = async (str: string) =>
+  sortBySearchRelevance(await ArtistModel.find(searchNameFilter(str)), str);
 
 export interface StatsInterval {
   start: Date;

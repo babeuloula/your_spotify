@@ -1,12 +1,14 @@
+import { searchNameFilter, sortBySearchRelevance } from "../../tools/search";
 import { AlbumModel, InfosModel } from "../Models";
 import { User } from "../schemas/user";
 
 export const getAlbums = (albumsId: string[]) =>
   AlbumModel.find({ id: { $in: albumsId } });
 
-export const searchAlbum = (str: string) =>
-  AlbumModel.find({ name: { $regex: new RegExp(str, "i") } }).populate(
-    "full_artists",
+export const searchAlbum = async (str: string) =>
+  sortBySearchRelevance(
+    await AlbumModel.find(searchNameFilter(str)).populate("full_artists"),
+    str,
   );
 
 export const getFirstAndLastListenedAlbum = async (

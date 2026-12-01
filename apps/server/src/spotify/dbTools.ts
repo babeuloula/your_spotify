@@ -15,6 +15,7 @@ import { longWriteDbLock } from "../tools/lock";
 import { logger } from "../tools/logger";
 import { Metrics } from "../tools/metrics";
 import { minOfArray, uniqBy } from "../tools/misc";
+import { normalizeForSearch } from "../tools/search";
 import { compact } from "../tools/utils";
 
 interface TracksAlbumsArtistsResult {
@@ -362,7 +363,9 @@ export async function storeTrackAlbumArtist({
         uniqueTracks.map((track) => ({
           updateOne: {
             filter: { id: track.id },
-            update: { $set: track },
+            update: {
+              $set: { ...track, searchName: normalizeForSearch(track.name) },
+            },
             upsert: true,
           },
         })),
@@ -379,7 +382,9 @@ export async function storeTrackAlbumArtist({
         uniqueAlbums.map((album) => ({
           updateOne: {
             filter: { id: album.id },
-            update: { $set: album },
+            update: {
+              $set: { ...album, searchName: normalizeForSearch(album.name) },
+            },
             upsert: true,
           },
         })),
@@ -393,7 +398,9 @@ export async function storeTrackAlbumArtist({
         uniqueArtists.map((artist) => ({
           updateOne: {
             filter: { id: artist.id },
-            update: { $set: artist },
+            update: {
+              $set: { ...artist, searchName: normalizeForSearch(artist.name) },
+            },
             upsert: true,
           },
         })),
