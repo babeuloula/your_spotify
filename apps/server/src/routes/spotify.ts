@@ -47,9 +47,10 @@ import { toDate, toNumber } from "../tools/zod";
 export const router = Router();
 
 // Cache the stats of the logged user (or guest). Not the history (cheap,
-// paginated), the playlists (Spotify API) nor the collaborative stats.
+// paginated, deletable, exported as a stream), the playlists (Spotify API)
+// nor the collaborative stats.
 router.get(
-  /^\/(?!gethistory|playlists|collaborative\/)/,
+  /^\/(?!gethistory|history|playlists|collaborative\/)/,
   isLoggedOrGuest,
   statsCache,
 );
