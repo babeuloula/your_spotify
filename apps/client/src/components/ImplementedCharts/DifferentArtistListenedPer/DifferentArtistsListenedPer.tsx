@@ -58,6 +58,7 @@ export default function DifferentArtistsListenedPer({
       className={className}>
       <Line
         data={data}
+        startAtZero
         xFormat={formatX}
         customTooltip={
           <Tooltip title={formatXAxisDateTooltip} value={tooltipValue} />
