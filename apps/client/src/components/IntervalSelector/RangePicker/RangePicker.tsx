@@ -6,6 +6,7 @@ import {
   PickerDayProps,
 } from "@mui/x-date-pickers";
 import clsx from "clsx";
+import { useTranslation } from "react-i18next";
 import {
   startOfDay,
   startOfWeek,
@@ -126,54 +127,64 @@ function DayWrapper({
 }
 
 const presets: Array<{
-  label: string;
+  /** Translation key, resolved at render time */
+  labelKey: string;
   create: () => [start: Date, end: Date];
 }> = [
     {
-      label: "Previous day",
+      labelKey: "intervals.range_presets.previous_day",
       create: () => {
         const startOfLastDay = startOfDay(subDays(new Date(), 1));
         return [startOfLastDay, endOfDay(startOfLastDay)];
       },
     },
     {
-      label: "Previous week",
+      labelKey: "intervals.range_presets.previous_week",
       create: () => {
         const startOfLastWeek = startOfWeek(subWeeks(new Date(), 1));
         return [startOfLastWeek, endOfWeek(startOfLastWeek)];
       },
     },
     {
-      label: "Previous month",
+      labelKey: "intervals.range_presets.previous_month",
       create: () => {
         const startOfLastMonth = startOfMonth(subMonths(new Date(), 1));
         return [startOfLastMonth, endOfMonth(startOfLastMonth)];
       },
     },
     {
-      label: "Previous year",
+      labelKey: "intervals.range_presets.previous_year",
       create: () => {
         const startOfLastYear = startOfYear(subYears(new Date(), 1));
         return [startOfLastYear, endOfYear(startOfLastYear)];
       },
     },
     {
-      label: "Last 24 hours",
+      labelKey: "intervals.range_presets.last_24_hours",
       create: () => [subHours(new Date(), 24), new Date()],
     },
-    { label: "Last 7 days", create: () => [subDays(new Date(), 7), new Date()] },
-    { label: "Last month", create: () => [subMonths(new Date(), 1), new Date()] },
     {
-      label: "Last 3 months",
+      labelKey: "intervals.range_presets.last_7_days",
+      create: () => [subDays(new Date(), 7), new Date()],
+    },
+    {
+      labelKey: "intervals.range_presets.last_month",
+      create: () => [subMonths(new Date(), 1), new Date()],
+    },
+    {
+      labelKey: "intervals.range_presets.last_3_months",
       create: () => [subMonths(new Date(), 3), new Date()],
     },
-    { label: "Last year", create: () => [subYears(new Date(), 1), new Date()] },
     {
-      label: "Last 2 years",
+      labelKey: "intervals.range_presets.last_year",
+      create: () => [subYears(new Date(), 1), new Date()],
+    },
+    {
+      labelKey: "intervals.range_presets.last_2_years",
       create: () => [subYears(new Date(), 2), new Date()],
     },
     {
-      label: "Last 10 years",
+      labelKey: "intervals.range_presets.last_10_years",
       create: () => [subYears(new Date(), 10), new Date()],
     },
   ];
@@ -184,6 +195,7 @@ interface RangePickerProps {
 }
 
 export default function RangePicker({ value, onChange }: RangePickerProps) {
+  const { t } = useTranslation();
   const [hover, setHover] = useState<Date | undefined>();
 
   const internSetValue = (date: Date) => {
@@ -206,9 +218,9 @@ export default function RangePicker({ value, onChange }: RangePickerProps) {
         <div className={s.presets}>
           {presets.map((preset) => (
             <MenuItem
-              key={preset.label}
+              key={preset.labelKey}
               onClick={() => onChange(preset.create())}>
-              {preset.label}
+              {t(preset.labelKey)}
             </MenuItem>
           ))}
         </div>

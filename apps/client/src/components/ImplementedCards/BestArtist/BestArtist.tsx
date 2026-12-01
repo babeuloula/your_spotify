@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { Skeleton } from "@mui/material";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
@@ -15,12 +16,15 @@ import s from "./index.module.css";
 interface BestArtistProps extends ImplementedCardProps {}
 
 export default function BestArtist({ className }: BestArtistProps) {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const result = useAPI(api.getBestArtists, interval.start, interval.end, 1, 0);
 
   if (!result) {
     return (
-      <TitleCard title="Best artist" className={clsx(s.root, className)}>
+      <TitleCard
+        title={t("cards.best_artist.title")}
+        className={clsx(s.root, className)}>
         <div className={s.container}>
           <div className={s.imgcontainer}>
             <Skeleton
@@ -48,13 +52,16 @@ export default function BestArtist({ className }: BestArtistProps) {
   const res = result[0];
 
   return (
-    <TitleCard title="Best artist" className={clsx(s.root, className)} fade>
+    <TitleCard
+      title={t("cards.best_artist.title")}
+      className={clsx(s.root, className)}
+      fade>
       <div className={s.container}>
         <div className={s.imgcontainer}>
           <img
             className={s.image}
             src={getImage(res?.artist)}
-            alt="Your best artist"
+            alt={t("cards.best_artist.image_alt")}
           />
         </div>
         <div className={s.stats}>
@@ -63,7 +70,7 @@ export default function BestArtist({ className }: BestArtistProps) {
           )}
           {!res && (
             <Text element="strong" size="normal">
-              No data
+              {t("common.no_data")}
             </Text>
           )}
           <div className={s.statnumbers}>
@@ -71,19 +78,25 @@ export default function BestArtist({ className }: BestArtistProps) {
               <Text element="strong" size="big">
                 {res?.count ?? 0}
               </Text>{" "}
-              songs listened
+              {t("cards.best_artist.songs_listened", {
+                count: res?.count ?? 0,
+              })}
             </Text>
             <Text size="big">
               <Text element="strong" size="big">
                 {msToMinutes(res?.duration_ms ?? 0)}
               </Text>{" "}
-              minutes listened
+              {t("cards.best_artist.minutes_listened", {
+                count: msToMinutes(res?.duration_ms ?? 0),
+              })}
             </Text>
             <Text size="big">
               <Text element="strong" size="big">
                 {res?.differents ?? 0}
               </Text>{" "}
-              different songs
+              {t("cards.best_artist.different_songs", {
+                count: res?.differents ?? 0,
+              })}
             </Text>
           </div>
         </div>

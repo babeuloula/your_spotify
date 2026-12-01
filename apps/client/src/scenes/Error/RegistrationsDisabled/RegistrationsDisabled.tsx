@@ -1,15 +1,17 @@
+import { useTranslation } from "react-i18next";
 import Text from "../../../components/Text";
 import s from "../index.module.css";
 
 export default function RegistrationsDisabled() {
+  const { t } = useTranslation();
+
   return (
     <div className={s.root}>
       <Text element="h1" size="pagetitle">
-        Registrations are disabled
+        {t("error.registrations_disabled.title")}
       </Text>
       <Text className={s.explain} size="normal">
-        Cannot register any new account for the moment. Any admin account on
-        this installation can enable the registrations back.
+        {t("error.registrations_disabled.explain")}
       </Text>
     </div>
   );

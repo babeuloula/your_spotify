@@ -1,3 +1,4 @@
+import i18n from "../../../i18n";
 import { api } from "../../../apis/api";
 import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
@@ -14,7 +15,7 @@ export const getAccounts = myAsyncThunk<AdminAccount[], void>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "Could not retrieve all the registered accounts",
+          message: i18n.t("messages.admin.get_accounts_error"),
         }),
       );
       throw e;
@@ -32,7 +33,7 @@ export const setAdmin = myAsyncThunk<void, { id: string; status: boolean }>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "Could not set this user admin status",
+          message: i18n.t("messages.admin.set_admin_error"),
         }),
       );
       throw e;
@@ -48,7 +49,10 @@ export const deleteUser = myAsyncThunk<void, { id: string }>(
     } catch (e) {
       console.error(e);
       tapi.dispatch(
-        alertMessage({ level: "error", message: "Could not delete this user" }),
+        alertMessage({
+          level: "error",
+          message: i18n.t("messages.admin.delete_user_error"),
+        }),
       );
       throw e;
     }

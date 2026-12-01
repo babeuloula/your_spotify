@@ -1,16 +1,18 @@
 import { Button } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import TitleCard from "../../../components/TitleCard";
 import { getSpotifyLogUrl } from "../../../services/tools";
 import SettingLine from "../SettingLine";
 
 export default function RelogToSpotify() {
+  const { t } = useTranslation();
   return (
-    <TitleCard title="Miscellaneous">
+    <TitleCard title={t("settings.relog.title")}>
       <SettingLine
-        left="Relog to Spotify"
+        left={t("settings.relog.label")}
         right={
           <Button>
-            <a href={getSpotifyLogUrl()}>Relog</a>
+            <a href={getSpotifyLogUrl()}>{t("settings.relog.button")}</a>
           </Button>
         }
       />

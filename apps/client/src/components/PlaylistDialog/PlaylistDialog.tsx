@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import { Box } from "@mui/system";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import {
   clearPlaylistContext,
@@ -34,6 +35,7 @@ import s from "./index.module.css";
 export const DEFAULT_PLAYLIST_NB = 50;
 
 export default function PlaylistDialog() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const playlists = useSelector(selectPlaylists);
   const context = useSelector(selectPlaylistContext);
@@ -92,37 +94,37 @@ export default function PlaylistDialog() {
   };
 
   return (
-    <Dialog onClose={reset} open={open} title="Add to a playlist">
+    <Dialog onClose={reset} open={open} title={t("playlist.dialog.title")}>
       <Text className={s.text} element="div" size="normal">
-        Either select a playlist to add the songs to, or create a new one.
+        {t("playlist.dialog.description")}
       </Text>
       <Box sx={{ borderBottom: 1, borderColor: "divider" }} className={s.tabs}>
         <Tabs value={tab} onChange={(_, value) => setTab(value)}>
-          <Tab label="Create" />
-          <Tab label="Add to existing" />
+          <Tab label={t("playlist.dialog.tab_create")} />
+          <Tab label={t("playlist.dialog.tab_existing")} />
         </Tabs>
       </Box>
       <TabPanel index={0} value={tab}>
         <Input
           fullWidth
-          placeholder="Name of the playlist..."
+          placeholder={t("playlist.dialog.name_placeholder")}
           value={playlistName}
           onChange={(ev) => setPlaylistName(ev.target.value)}
         />
       </TabPanel>
       <TabPanel index={1} value={tab}>
         <FormControl fullWidth>
-          <InputLabel id="playlist">Select a playlist</InputLabel>
+          <InputLabel id="playlist">{t("playlist.dialog.select")}</InputLabel>
           <Select
             classes={{ select: s.playlistItem }}
             labelId="playlist"
-            label="Select a playlist"
+            label={t("playlist.dialog.select")}
             value={selectedPlaylist}
             onChange={(ev) => setSelectedPlaylist(ev.target.value)}>
             {playlists?.map((playlist) => (
               <MenuItem key={playlist.id} value={playlist.id}>
                 <IdealImage
-                  alt="playlist cover"
+                  alt={t("playlist.dialog.cover")}
                   className={s.playlistCover}
                   images={playlist.images}
                   size={50}
@@ -144,7 +146,9 @@ export default function PlaylistDialog() {
           variant="contained"
           onClick={add}
           disabled={!canAdd}>
-          {selectedPlaylist ? "Add" : "Create"}
+          {selectedPlaylist
+            ? t("playlist.dialog.add")
+            : t("playlist.dialog.create")}
         </LoadingButton>
       </div>
     </Dialog>

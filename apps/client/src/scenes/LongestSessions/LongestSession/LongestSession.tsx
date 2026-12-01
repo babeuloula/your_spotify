@@ -2,6 +2,7 @@ import { ExpandMore } from "@mui/icons-material";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import clsx from "clsx";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import ImageTwoLines from "../../../components/ImageTwoLines";
 import InlineArtist from "../../../components/InlineArtist";
 import InlineTrack from "../../../components/InlineTrack";
@@ -26,6 +27,7 @@ export default function LongestSession({
   fullTracks,
   fullAlbums,
 }: LongestSessionProps) {
+  const { t } = useTranslation();
   const artistIds = [
     ...tracks.reduce((acc, track) => {
       acc.add(track.primaryArtistId);
@@ -61,8 +63,11 @@ export default function LongestSession({
       onChange={(_, value) => setExpanded(value)}>
       <AccordionSummary expandIcon={<ExpandMore />}>
         <Text size="normal">
-          {DateFormatter.listenedAt(new Date(firstTrack.played_at))} for{" "}
-          {totalDuration} ({tracks.length} songs)
+          {t("sessions.summary", {
+            date: DateFormatter.listenedAt(new Date(firstTrack.played_at)),
+            duration: totalDuration,
+            count: tracks.length,
+          })}
         </Text>
       </AccordionSummary>
       <AccordionDetails>

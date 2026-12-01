@@ -1,22 +1,26 @@
+import { Trans, useTranslation } from "react-i18next";
 import Text from "../../../components/Text";
 import s from "../index.module.css";
 import { getApiEndpoint } from "../../../services/tools";
 
 export default function ApiEndpointSetToFrontend() {
+  const { t } = useTranslation();
+
   return (
     <div className={s.root}>
       <Text element="h1" size="pagetitle">
-        API Endpoint is not set up correctly
+        {t("error.api_endpoint.title")}
       </Text>
       <Text className={s.explain} size="normal">
-        This request should have reached the backend, but was handled by the
-        frontend instead.
+        {t("error.api_endpoint.reached_frontend")}
         <p />
-        This is usually because your &nbsp;<code>API_ENDPOINT</code>&nbsp;
-        variable points to the frontend instead of the backend. Please
-        double-check your configuration.
+        <Trans
+          i18nKey="error.api_endpoint.explain"
+          values={{ variable: "API_ENDPOINT" }}
+          components={{ code: <code /> }}
+        />
         <p />
-        The current configuration is: <br />
+        {t("error.api_endpoint.current_configuration")} <br />
         <code>API_ENDPOINT={getApiEndpoint()}</code>
       </Text>
     </div>

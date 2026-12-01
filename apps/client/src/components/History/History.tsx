@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { api } from "../../services/apis/api";
@@ -22,6 +23,7 @@ import Track from "./Track";
 import { TrackSelectionPopup } from "./Track/TrackSelectionPopup";
 
 export default function History() {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const { interval: allInterval } = useSelector(selectRawAllInterval);
   const [followInterval, setFollowInterval] = useState(true);
@@ -40,13 +42,13 @@ export default function History() {
   return (
     <>
       <TitleCard
-        title="Your history"
-        info="You can select tracks by clicking them, ctrl-clicking them to add to the selection. You can also use shift-click to expand your selection"
+        title={t("history.title")}
+        info={t("history.info")}
         right={
           <CheckboxWithText
             checked={followInterval}
             onChecked={handleSetFollowInterval}
-            text="Follow interval"
+            text={t("history.follow_interval")}
           />
         }>
         <SelectableContextProvider

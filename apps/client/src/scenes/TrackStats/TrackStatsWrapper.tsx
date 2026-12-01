@@ -1,4 +1,5 @@
 import { CircularProgress } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
@@ -7,6 +8,7 @@ import Text from "../../components/Text";
 import SongStats from "./TrackStats";
 
 export default function TrackStatsWrapper() {
+  const { t } = useTranslation();
   const params = useParams();
   const stats = useAPI(api.getTrackStats, params.id || "");
 
@@ -16,7 +18,7 @@ export default function TrackStatsWrapper() {
         <CircularProgress />
         <div>
           <Text element="h3" size="big">
-            Loading your stats
+            {t("track.loading")}
           </Text>
         </div>
       </FullscreenCentered>
@@ -27,7 +29,7 @@ export default function TrackStatsWrapper() {
     return (
       <FullscreenCentered>
         <Text element="h3" size="big">
-          You never listened to this song, might be someone else registered
+          {t("track.not_found")}
         </Text>
       </FullscreenCentered>
     );

@@ -1,4 +1,5 @@
 import { CircularProgress } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import AlbumStats from "./AlbumStats";
 import { api } from "../../services/apis/api";
@@ -7,6 +8,7 @@ import FullscreenCentered from "../../components/FullscreenCentered";
 import Text from "../../components/Text";
 
 export default function AlbumStatsWrapper() {
+  const { t } = useTranslation();
   const params = useParams();
   const stats = useAPI(api.getAlbumStats, params.id || "");
 
@@ -16,7 +18,7 @@ export default function AlbumStatsWrapper() {
         <CircularProgress />
         <div>
           <Text element="h3" size="big">
-            Loading your stats
+            {t("album.loading")}
           </Text>
         </div>
       </FullscreenCentered>
@@ -27,7 +29,7 @@ export default function AlbumStatsWrapper() {
     return (
       <FullscreenCentered>
         <Text element="h3" size="big">
-          You never listened to this album, might be someone else registered
+          {t("album.not_found")}
         </Text>
       </FullscreenCentered>
     );

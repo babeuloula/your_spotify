@@ -1,4 +1,5 @@
 import { CircularProgress } from "@mui/material";
+import { Trans, useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { useParams, useSearchParams } from "react-router-dom";
 import Header from "../../../../components/Header";
@@ -17,6 +18,7 @@ import { AFFINITY_PREFIX } from "../types";
 import s from "./index.module.css";
 
 export default function Albums() {
+  const { t } = useTranslation();
   const user = useSelector(selectUser);
   const accounts = useSelector(selectAccounts);
   const { mode } = useParams();
@@ -42,7 +44,7 @@ export default function Albums() {
       <div className={s.loading}>
         <CircularProgress size={18} />
         <Text element="div" size="normal">
-          Loading your data
+          {t("affinity.loading")}
         </Text>
       </div>
     );
@@ -60,10 +62,12 @@ export default function Albums() {
   return (
     <div>
       <Header
-        title="Affinity by album"
-        subtitle={`Affinity computed between ${realIds
-          .map((id) => accountsDict[id]?.username)
-          .join(", ")} in ${mode} mode, from ${intervalToDisplay(start, end)}`}
+        title={t("affinity.results.title_album")}
+        subtitle={t("affinity.results.subtitle", {
+          users: realIds.map((id) => accountsDict[id]?.username).join(", "),
+          mode: t(`affinity.modes.${mode}`),
+          interval: intervalToDisplay(start, end),
+        })}
         hideInterval
       />
       <div className={s.content}>
@@ -101,10 +105,13 @@ export default function Albums() {
               </div>
               <div className={s.enjoyed}>
                 <Text size="normal">
-                  Most enjoyed by{" "}
-                  <Text element="strong" size="normal">
-                    {accountsDict[realIds[maxIndex] ?? -1]?.username}
-                  </Text>
+                  <Trans
+                    i18nKey="affinity.results.most_enjoyed_by"
+                    values={{
+                      name: accountsDict[realIds[maxIndex] ?? -1]?.username,
+                    }}
+                    components={{ strong: <strong /> }}
+                  />
                 </Text>
               </div>
             </div>

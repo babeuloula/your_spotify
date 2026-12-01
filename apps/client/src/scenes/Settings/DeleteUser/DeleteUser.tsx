@@ -1,5 +1,6 @@
 import { Button } from "@mui/material";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import Dialog from "../../../components/Dialog";
 import LoadingButton from "../../../components/LoadingButton";
@@ -11,6 +12,7 @@ import SettingLine from "../SettingLine";
 import s from "./index.module.css";
 
 export default function DeleteUser() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const accounts = useSelector(selectAccounts);
   const [open, setOpen] = useState(false);
@@ -33,20 +35,19 @@ export default function DeleteUser() {
   };
 
   return (
-    <TitleCard title="Delete users">
+    <TitleCard title={t("settings.delete_user.title")}>
       <Dialog
-        title="Are you sure you want to delete this user?"
+        title={t("settings.delete_user.dialog_title")}
         onClose={() => setOpen(false)}
         open={open}>
-        This will delete every data of this user, including its history. There
-        is no way to retrieve its data afterward.
+        {t("settings.delete_user.dialog_content")}
         <div className={s.button}>
           <LoadingButton
             loading={loading}
             onClick={doDelete}
             color="error"
             variant="contained">
-            Delete permanently
+            {t("settings.delete_user.confirm")}
           </LoadingButton>
         </div>
       </Dialog>
@@ -54,7 +55,11 @@ export default function DeleteUser() {
         <SettingLine
           key={user.id}
           left={user.username}
-          right={<Button onClick={() => askDelete(user.id)}>Delete</Button>}
+          right={
+            <Button onClick={() => askDelete(user.id)}>
+              {t("settings.delete_user.delete")}
+            </Button>
+          }
         />
       ))}
     </TitleCard>

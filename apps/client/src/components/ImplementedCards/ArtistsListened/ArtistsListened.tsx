@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import clsx from "clsx";
 import { Skeleton } from "@mui/material";
@@ -14,6 +15,7 @@ import Text from "../../Text";
 interface ArtistsListenedProps extends ImplementedCardProps {}
 
 export default function ArtistsListened({ className }: ArtistsListenedProps) {
+  const { t } = useTranslation();
   const { interval, unit } = useSelector(selectRawIntervalDetail);
   const result = useAPI(
     api.differentArtistsPer,
@@ -31,7 +33,10 @@ export default function ArtistsListened({ className }: ArtistsListenedProps) {
 
   if (!result || !resultOld) {
     return (
-      <TitleCard title="Artists listened" className={className} fade>
+      <TitleCard
+        title={t("cards.artists_listened.title")}
+        className={className}
+        fade>
         <div className={s.root}>
           <Text size="normal">
             <Skeleton width={50} />
@@ -50,9 +55,14 @@ export default function ArtistsListened({ className }: ArtistsListenedProps) {
   const percentMore = getPercentMore(oldCount, count);
 
   return (
-    <TitleCard title="Artists listened" className={className} fade>
+    <TitleCard
+      title={t("cards.artists_listened.title")}
+      className={className}
+      fade>
       <div className={s.root}>
-        <Text size="huge">{count} different</Text>
+        <Text size="huge">
+          {t("cards.artists_listened.count", { count })}
+        </Text>
         <Text size="normal">
           <Text
             element="strong"
@@ -65,7 +75,9 @@ export default function ArtistsListened({ className }: ArtistsListenedProps) {
           </Text>
           <Text size="normal">
             &nbsp;
-            {percentMore < 0 ? "less" : "more"} than last {unit}
+            {t(
+              `cards.comparison.${percentMore < 0 ? "less" : "more"}_${unit}`,
+            )}
           </Text>
         </Text>
       </div>

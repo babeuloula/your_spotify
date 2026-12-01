@@ -1,4 +1,5 @@
 import { Select, MenuItem } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
@@ -10,6 +11,7 @@ import { dateFormats } from "./dateFormats";
 import s from "./index.module.css";
 
 export default function DateFormat() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const currentDateFormat = useSelector(selectDateFormat);
 
@@ -18,18 +20,20 @@ export default function DateFormat() {
   };
 
   return (
-    <TitleCard title="Date format">
+    <TitleCard title={t("settings.date_format.title")}>
       <Text element="span" className={s.marginbottom} size="normal">
-        Format of dates throughout the application for this user.
+        {t("settings.date_format.description")}
       </Text>
       <SettingLine
-        left="Date format"
+        left={t("settings.date_format.label")}
         right={
           <Select
             variant="standard"
             value={currentDateFormat}
             onChange={(ev) => handleChangeDateFormat(ev.target.value)}>
-            <MenuItem value="default">Follow browser</MenuItem>
+            <MenuItem value="default">
+              {t("settings.date_format.follow_browser")}
+            </MenuItem>
             {dateFormats.map((dateFormat) => (
               <MenuItem key={dateFormat.code} value={dateFormat.code}>
                 {dateFormat.name}

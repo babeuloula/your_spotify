@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import clsx from "clsx";
 import { Skeleton } from "@mui/material";
@@ -14,6 +15,7 @@ import Text from "../../Text";
 interface SongsListenedProps extends ImplementedCardProps {}
 
 export default function SongsListened({ className }: SongsListenedProps) {
+  const { t } = useTranslation();
   const { interval, unit } = useSelector(selectRawIntervalDetail);
   const result = useAPI(
     api.songsPer,
@@ -31,7 +33,10 @@ export default function SongsListened({ className }: SongsListenedProps) {
 
   if (!result || !resultOld) {
     return (
-      <TitleCard title="Songs listened" className={className} fade>
+      <TitleCard
+        title={t("cards.songs_listened.title")}
+        className={className}
+        fade>
         <div className={s.root}>
           <Text size="big">
             <Skeleton width={50} />
@@ -52,11 +57,16 @@ export default function SongsListened({ className }: SongsListenedProps) {
   const percentMore = getPercentMore(oldCount, count);
 
   return (
-    <TitleCard title="Songs listened" className={className} fade>
+    <TitleCard
+      title={t("cards.songs_listened.title")}
+      className={className}
+      fade>
       <div className={s.root}>
         <div className={s.twonumbers}>
           <Text size="huge">{count}</Text>
-          <Text size="small">{different} diff.</Text>
+          <Text size="small">
+            {t("cards.songs_listened.different", { count: different })}
+          </Text>
         </div>
         <Text size="normal">
           <Text
@@ -70,7 +80,9 @@ export default function SongsListened({ className }: SongsListenedProps) {
           </Text>
           <Text element="span" size="normal">
             &nbsp;
-            {percentMore < 0 ? "less" : "more"} than last {unit}
+            {t(
+              `cards.comparison.${percentMore < 0 ? "less" : "more"}_${unit}`,
+            )}
           </Text>
         </Text>
       </div>

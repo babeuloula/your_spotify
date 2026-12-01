@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
@@ -19,6 +20,7 @@ interface AverageNumberArtistPerProps extends ImplementedChartProps {}
 export default function AverageNumberArtistPer({
   className,
 }: AverageNumberArtistPerProps) {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const result = useAPI(
     api.featRatio,
@@ -37,12 +39,13 @@ export default function AverageNumberArtistPer({
   );
 
   const formatX = useFormatXAxis(data);
-  const tooltipValue = (_: any, value: any) => `${value} artists`;
+  const tooltipValue = (_: any, value: any) =>
+    t("charts.average_number_artist_per.tooltip", { count: value });
 
   if (!result) {
     return (
       <LoadingImplementedChart
-        title="Average feats per song"
+        title={t("charts.average_number_artist_per.title")}
         className={className}
       />
     );
@@ -53,7 +56,9 @@ export default function AverageNumberArtistPer({
   }
 
   return (
-    <ChartCard title="Average feats per song" className={className}>
+    <ChartCard
+      title={t("charts.average_number_artist_per.title")}
+      className={className}>
       <Line
         data={data}
         xFormat={formatX}

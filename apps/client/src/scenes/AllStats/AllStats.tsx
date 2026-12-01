@@ -1,4 +1,5 @@
 import { Grid } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
 import ArtistListeningRepartition from "../../components/ImplementedCharts/ArtistListeningRepartition";
@@ -14,6 +15,7 @@ import { selectUser } from "../../services/redux/modules/user/selector";
 import s from "./index.module.css";
 
 export default function AllStats() {
+  const { t } = useTranslation();
   const user = useSelector(selectUser);
 
   if (!user) {
@@ -23,9 +25,8 @@ export default function AllStats() {
   return (
     <div className={s.root}>
       <Header
-        title="All stats"
-        subtitle="You can find here all kind of stats based on the time span on the
-          right"
+        title={t("all_stats.title")}
+        subtitle={t("all_stats.subtitle")}
       />
       <div className={s.content}>
         <Grid container spacing={2}>

@@ -7,6 +7,7 @@ import {
   MenuItem,
   Select,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { getImports } from "../../../services/redux/modules/import/thunk";
 import { selectImportStates } from "../../../services/redux/modules/import/selector";
@@ -19,17 +20,18 @@ import s from "./index.module.css";
 import Privacy from "./Privacy";
 import FullPrivacy from "./FullPrivacy";
 
-const ImportTypeToComponent: Record<ImporterStateType, any> = {
-  privacy: { label: "Account data", component: Privacy },
+const ImportTypeToComponent = {
+  privacy: { labelKey: "settings.importer.types.privacy", component: Privacy },
   "full-privacy": {
-    label: "Extended streaming history",
+    labelKey: "settings.importer.types.full_privacy",
     component: FullPrivacy,
   },
-};
+} as const satisfies Record<ImporterStateType, unknown>;
 
 const REFRESH_IF_RUNNING_INTERVAL = 2000;
 
 export default function Importer() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const imports = useSelector(selectImportStates);
   const [importType, setImportType] = useState<ImporterStateType>(
@@ -76,12 +78,15 @@ export default function Importer() {
   }
 
   return (
-    <TitleCard title="Import data">
+    <TitleCard title={t("settings.importer.title")}>
       <div>
         {running && (
           <div>
             <Text className={s.progress} size="normal">
-              Importing {running.current} of {running.total}
+              {t("settings.importer.progress", {
+                current: running.current,
+                total: running.total,
+              })}
             </Text>
             <LinearProgress
               style={{ width: "100%" }}
@@ -94,17 +99,19 @@ export default function Importer() {
       {!running && (
         <div>
           <FormControl className={s.selectimport}>
-            <InputLabel id="import-type-select">Import type</InputLabel>
+            <InputLabel id="import-type-select">
+              {t("settings.importer.type_label")}
+            </InputLabel>
             <Select
               labelId="import-type-select"
               value={importType}
-              label="Import type"
+              label={t("settings.importer.type_label")}
               onChange={(ev) =>
                 setImportType(ev.target.value as ImporterStateType)
               }>
               {Object.values(ImporterStateType).map((typ) => (
                 <MenuItem value={typ} key={typ}>
-                  {ImportTypeToComponent[typ].label}
+                  {t(ImportTypeToComponent[typ].labelKey)}
                 </MenuItem>
               ))}
             </Select>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { Button } from "@mui/material";
 import SettingLine from "../SettingLine";
@@ -8,6 +9,7 @@ import TitleCard from "../../../components/TitleCard";
 import { alertMessage } from "../../../services/redux/modules/message/reducer";
 
 export default function SetAdmin() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const accounts = useSelector(selectAccounts);
 
@@ -19,7 +21,7 @@ export default function SetAdmin() {
         dispatch(
           alertMessage({
             level: "error",
-            message: "Cannot have less than one administrator of the platform",
+            message: t("settings.set_admin.zero_admin"),
           }),
         );
       }
@@ -28,14 +30,16 @@ export default function SetAdmin() {
   };
 
   return (
-    <TitleCard title="Set admin status">
+    <TitleCard title={t("settings.set_admin.title")}>
       {accounts.map((user) => (
         <SettingLine
           key={user.id}
           left={user.username}
           right={
             <Button onClick={() => doAdmin(user.id, !user.admin)}>
-              {user.admin ? "Unset admin" : "Set admin"}
+              {user.admin
+                ? t("settings.set_admin.unset")
+                : t("settings.set_admin.set")}
             </Button>
           }
         />

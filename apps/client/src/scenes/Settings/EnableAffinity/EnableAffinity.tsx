@@ -1,4 +1,5 @@
 import { Button } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
 import { enableAffinity } from "../../../services/redux/modules/settings/thunk";
@@ -11,6 +12,7 @@ interface EnableAffinityProps {
 }
 
 export default function EnableAffinity({ settings }: EnableAffinityProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
 
   console.log("affiinity", settings);
@@ -23,12 +25,14 @@ export default function EnableAffinity({ settings }: EnableAffinityProps) {
   };
 
   return (
-    <TitleCard title="Affinity">
+    <TitleCard title={t("settings.affinity.title")}>
       <SettingLine
-        left={<Text size="normal">Enable affinity feature</Text>}
+        left={<Text size="normal">{t("settings.affinity.label")}</Text>}
         right={
           <Button onClick={handleEnable}>
-            {settings.allowAffinity ? "YES" : "NO"}
+            {settings.allowAffinity
+              ? t("settings.common.yes")
+              : t("settings.common.no")}
           </Button>
         }
       />

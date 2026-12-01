@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { CircularProgress, Grid } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
 import TitleCard from "../../components/TitleCard";
 import { TrackStatsResponse } from "../../services/apis/api";
@@ -20,6 +21,7 @@ interface TrackStatsProps {
 }
 
 export default function TrackStats({ trackId, stats }: TrackStatsProps) {
+  const { t } = useTranslation();
   if (!stats) {
     return <CircularProgress />;
   }
@@ -37,7 +39,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             className={s.headerimage}
             images={stats.album.images}
             size={60}
-            alt="Album"
+            alt={t("track.image_alt")}
           />
         }
         title={stats.track.name}
@@ -64,33 +66,37 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             sx={{ justifyContent: "flex-start", alignItems: "flex-start" }}
             spacing={2}>
             <Grid size={{ xs: 12 }}>
-              <TitleCard title="Artists">
+              <TitleCard title={t("track.artists")}>
                 {stats.artists.map((artist, index) => (
                   <ImageTwoLines
                     key={artist.id}
                     className={s.recentitem}
                     image={<IdealImage images={artist.images} size={48} />}
                     first={<InlineArtist artist={artist} size="normal" />}
-                    second={index === 0 ? "Main artist" : "Featured artist"}
+                    second={
+                      index === 0
+                        ? t("track.main_artist")
+                        : t("track.featured_artist")
+                    }
                   />
                 ))}
               </TitleCard>
             </Grid>
             <Grid size={{ xs: 12 }}>
-              <TitleCard title="Listened on">
+              <TitleCard title={t("track.listened_on")}>
                 {stats.listenedOn.map(({ album, count }) => (
                   <ImageTwoLines
                     key={album.id}
                     className={s.recentitem}
                     image={<IdealImage images={album.images} size={48} />}
                     first={<InlineAlbum album={album} size="normal" />}
-                    second={`${count} ${count === 1 ? "time" : "times"}`}
+                    second={t("track.times", { count })}
                   />
                 ))}
               </TitleCard>
             </Grid>
             <Grid size={{ xs: 12 }}>
-              <TitleCard title="Times listened">
+              <TitleCard title={t("track.times_listened")}>
                 <Text element="strong" size="big">
                   {stats.total.count}
                 </Text>
@@ -104,7 +110,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             </Grid>
             <Grid size={{ xs: 12 }}>
               <TitleCard
-                title={`Top two months you listened to ${stats.track.name}`}>
+                title={t("track.top_two_months", { name: stats.track.name })}>
                 {bestPeriod && (
                   <div className={s.bestperiod}>
                     <Text element="strong" size="normal">
@@ -113,9 +119,12 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
                       )}
                     </Text>
                     <Text size="normal">
-                      {bestPeriod.count} times (
-                      {Math.floor((bestPeriod.count / bestPeriod.total) * 100)}%
-                      of total time)
+                      {t("track.period_count", {
+                        count: bestPeriod.count,
+                        percent: Math.floor(
+                          (bestPeriod.count / bestPeriod.total) * 100,
+                        ),
+                      })}
                     </Text>
                   </div>
                 )}
@@ -127,11 +136,13 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
                       )}
                     </Text>
                     <Text size="normal">
-                      {secondBestPeriod.count} times (
-                      {Math.floor(
-                        (secondBestPeriod.count / secondBestPeriod.total) * 100,
-                      )}
-                      % of total time)
+                      {t("track.period_count", {
+                        count: secondBestPeriod.count,
+                        percent: Math.floor(
+                          (secondBestPeriod.count / secondBestPeriod.total) *
+                            100,
+                        ),
+                      })}
                     </Text>
                   </div>
                 )}
@@ -139,7 +150,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             </Grid>
           </Grid>
           <Grid size={{ lg: 6, xs: 12 }}>
-            <TitleCard title="Recently played on">
+            <TitleCard title={t("track.recently_played_on")}>
               {stats.recentHistory.map((info) => {
                 const album = albumById[info.albumId] ?? stats.album;
                 return (

@@ -1,4 +1,5 @@
 import { MenuItem, Select } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
@@ -9,11 +10,12 @@ import SettingLine from "../SettingLine";
 import s from "./index.module.css";
 
 const units = [
-  { name: "Count", value: "number" },
-  { name: "Duration", value: "duration" },
-];
+  { nameKey: "settings.stat_measurement.units.number", value: "number" },
+  { nameKey: "settings.stat_measurement.units.duration", value: "duration" },
+] as const;
 
 export function StatMeasurement() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const statMeasurement = useSelector(selectStatMeasurement);
 
@@ -27,12 +29,12 @@ export function StatMeasurement() {
   };
 
   return (
-    <TitleCard title="Stat measurement used">
+    <TitleCard title={t("settings.stat_measurement.title")}>
       <Text element="span" className={s.marginbottom} size="normal">
-        Measurement used to compute most listened elements.
+        {t("settings.stat_measurement.description")}
       </Text>
       <SettingLine
-        left="Stat measurement"
+        left={t("settings.stat_measurement.label")}
         right={
           <Select
             variant="standard"
@@ -40,7 +42,7 @@ export function StatMeasurement() {
             onChange={(ev) => handleChangeStatMeasurement(ev.target.value)}>
             {units.map((unit) => (
               <MenuItem key={unit.value} value={unit.value}>
-                {unit.name}
+                {t(unit.nameKey)}
               </MenuItem>
             ))}
           </Select>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
@@ -17,6 +18,7 @@ import { ImplementedChartProps } from "../types";
 interface SongsListenedPerProps extends ImplementedChartProps {}
 
 export default function SongsListenedPer({ className }: SongsListenedPerProps) {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const result = useAPI(
     api.songsPer,
@@ -32,11 +34,15 @@ export default function SongsListenedPer({ className }: SongsListenedPerProps) {
   );
 
   const formatX = useFormatXAxis(data);
-  const tooltipValue = (_: any, value: any) => `${value} songs`;
+  const tooltipValue = (_: any, value: any) =>
+    t("charts.songs_listened.tooltip", { count: value });
 
   if (!result) {
     return (
-      <LoadingImplementedChart title="Songs listened" className={className} />
+      <LoadingImplementedChart
+        title={t("charts.songs_listened.title")}
+        className={className}
+      />
     );
   }
 
@@ -45,7 +51,7 @@ export default function SongsListenedPer({ className }: SongsListenedPerProps) {
   }
 
   return (
-    <ChartCard title="Songs listened" className={className}>
+    <ChartCard title={t("charts.songs_listened.title")} className={className}>
       <Line
         data={data}
         xFormat={formatX}

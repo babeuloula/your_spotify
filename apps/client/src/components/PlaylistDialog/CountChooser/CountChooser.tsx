@@ -6,6 +6,7 @@ import {
   Input,
 } from "@mui/material";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import s from "./index.module.css";
 
 interface CountChooserProps {
@@ -16,6 +17,7 @@ interface CountChooserProps {
 const DEFAULT_CHOICES = [10, 25, 50, 100];
 
 export default function CountChooser({ value, setValue }: CountChooserProps) {
+  const { t } = useTranslation();
   const [inputType, setInputType] = useState<"default" | "custom">("default");
 
   const internSetValue = (newValue: string | number, fromSelect = false) => {
@@ -36,10 +38,10 @@ export default function CountChooser({ value, setValue }: CountChooserProps) {
   return (
     <>
       <FormControl fullWidth className={s.numberSelect}>
-        <InputLabel id="number">Number of items</InputLabel>
+        <InputLabel id="number">{t("playlist.count.label")}</InputLabel>
         <Select
           labelId="number"
-          label="Number of items"
+          label={t("playlist.count.label")}
           displayEmpty
           value={inputType === "default" ? value.toString() : "custom"}
           onChange={(ev) => internSetValue(ev.target.value, true)}>
@@ -48,14 +50,14 @@ export default function CountChooser({ value, setValue }: CountChooserProps) {
               {choice}
             </MenuItem>
           ))}
-          <MenuItem value="custom">Custom</MenuItem>
+          <MenuItem value="custom">{t("playlist.count.custom")}</MenuItem>
         </Select>
       </FormControl>
       {inputType === "custom" && (
         <Input
           className={s.input}
           datatype="number"
-          placeholder="Custom amount"
+          placeholder={t("playlist.count.custom_placeholder")}
           fullWidth
           value={value.toString()}
           onChange={(ev) => internSetValue(ev.target.value)}

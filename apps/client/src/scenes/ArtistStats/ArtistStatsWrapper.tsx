@@ -1,4 +1,5 @@
 import { CircularProgress } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
@@ -7,6 +8,7 @@ import Text from "../../components/Text";
 import ArtistStats from "./ArtistStats";
 
 export default function ArtistStatsWrapper() {
+  const { t } = useTranslation();
   const params = useParams();
   const stats = useAPI(api.getArtistStats, params.id || "");
 
@@ -16,7 +18,7 @@ export default function ArtistStatsWrapper() {
         <CircularProgress />
         <div>
           <Text element="h3" size="normal">
-            Loading your stats
+            {t("artist.loading")}
           </Text>
         </div>
       </FullscreenCentered>
@@ -27,7 +29,7 @@ export default function ArtistStatsWrapper() {
     return (
       <FullscreenCentered>
         <Text element="h3" size="normal">
-          You never listened to this artist, might be someone else registered
+          {t("artist.not_found")}
         </Text>
       </FullscreenCentered>
     );

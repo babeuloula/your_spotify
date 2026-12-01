@@ -6,6 +6,139 @@
       "label": "Langue",
       "follow_browser": "Suivre le navigateur",
       "error": "Impossible de modifier la langue"
+    },
+    "common": {
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "page": {
+      "loading": "Chargement de vos paramètres",
+      "title": "Paramètres",
+      "subtitle": "Voici les paramètres de Your Spotify, toute personne disposant d'un compte peut accéder à cette page",
+      "tabs": {
+        "account": "Compte",
+        "statistics": "Statistiques",
+        "admin": "Administration"
+      }
+    },
+    "account_infos": {
+      "title": "Informations du compte",
+      "account_id": "Identifiant du compte",
+      "account_name": "Nom du compte",
+      "allow_registrations": "Autoriser les nouvelles inscriptions",
+      "rename_placeholder": "Renommer le compte...",
+      "change": "Modifier"
+    },
+    "spotify_account": {
+      "title": "Compte Spotify associé",
+      "id": "Identifiant",
+      "mail": "E-mail",
+      "product_type": "Type d'abonnement"
+    },
+    "dark_mode": {
+      "title": "Mode sombre",
+      "label": "Thème",
+      "follow": "Suivre le thème du système",
+      "dark": "Utiliser le thème sombre",
+      "light": "Utiliser le thème clair"
+    },
+    "relog": {
+      "title": "Divers",
+      "label": "Se reconnecter à Spotify",
+      "button": "Se reconnecter"
+    },
+    "importer": {
+      "title": "Importer des données",
+      "progress": "Import en cours : {{current}} sur {{total}}",
+      "type_label": "Type d'import",
+      "types": {
+        "privacy": "Données du compte",
+        "full_privacy": "Historique d'écoute étendu"
+      },
+      "privacy": {
+        "description": "Vous pouvez importer ici vos écoutes passées à partir de vos données personnelles Spotify. Vous pouvez les demander <link>ici</link>. Spotify met généralement une semaine à vous répondre. Une fois les fichiers reçus, importez ici ceux qui commencent par <code>StreamingHistory</code>.",
+        "select_files": "Sélectionnez vos fichiers StreamingHistoryX.json",
+        "wrong_files": "Certains fichiers ne commencent pas par <code>StreamingHistory</code>, l'import risque de ne pas fonctionner"
+      },
+      "full_privacy": {
+        "description": "Vous pouvez importer ici vos écoutes passées à partir de vos données personnelles Spotify. Il s'agit des données demandées par e-mail en précisant vouloir l'historique étendu. Spotify met généralement quelques semaines à vous répondre. Une fois les fichiers reçus, importez ici ceux qui commencent par <code>Streaming_History_Audio</code>.<br/>En savoir plus <link>ici</link>",
+        "select_files": "Sélectionnez vos fichiers Streaming_History_Audio.json",
+        "wrong_files": "Certains fichiers ne commencent pas par <code>Streaming_History_Audio</code>, l'import risque de ne pas fonctionner"
+      },
+      "files_ok": "Tout semble correct pour l'import",
+      "import": "Importer",
+      "history": {
+        "title": "Historique des imports",
+        "import_of": "Import du {{date}}",
+        "from": "depuis {{type}}",
+        "progress": "{{status}} ({{current}}/{{total}})",
+        "status": {
+          "failure_removed": "Échoué et nettoyé",
+          "failure": "Échoué",
+          "progress": "En cours",
+          "success": "Réussi"
+        },
+        "retry": "Réessayer",
+        "clean_up": "Nettoyer"
+      }
+    },
+    "public_token": {
+      "title": "Jeton public",
+      "disclaimer": "L'URL générée permet à toute personne qui la possède de consulter vos statistiques sans limite de durée. Elle ne pourra effectuer aucune action modifiant votre compte. La régénérer rend immédiatement l'ancien lien invalide. Vous pouvez aussi partager la page que vous consultez avec le bouton <code>Partager cette page</code> du menu latéral.",
+      "your_token": "Votre jeton public",
+      "none": "Aucun jeton généré",
+      "regenerate": "Régénérer",
+      "generate": "Générer",
+      "delete": "Supprimer le jeton",
+      "copied": "URL publique copiée dans le presse-papiers"
+    },
+    "set_admin": {
+      "title": "Statut administrateur",
+      "set": "Rendre administrateur",
+      "unset": "Retirer administrateur",
+      "zero_admin": "La plateforme doit avoir au moins un administrateur"
+    },
+    "delete_user": {
+      "title": "Supprimer des utilisateurs",
+      "dialog_title": "Voulez-vous vraiment supprimer cet utilisateur ?",
+      "dialog_content": "Toutes les données de cet utilisateur seront supprimées, y compris son historique. Il sera impossible de les récupérer par la suite.",
+      "confirm": "Supprimer définitivement",
+      "delete": "Supprimer"
+    },
+    "allow_registration": {
+      "title": "Inscriptions",
+      "label": "Autoriser les nouvelles inscriptions"
+    },
+    "affinity": {
+      "title": "Affinité",
+      "label": "Activer la fonctionnalité d'affinité"
+    },
+    "blacklist": {
+      "title": "Artistes exclus",
+      "description": "Excluez des artistes pour qu'ils n'apparaissent jamais dans les statistiques. Exclure un artiste supprime ses écoutes déjà enregistrées et empêche d'en enregistrer de nouvelles.",
+      "none": "Vous n'avez exclu aucun artiste",
+      "artist_alt": "artiste"
+    },
+    "timezone": {
+      "title": "Fuseau horaire",
+      "description": "Les statistiques calculées par le serveur ont besoin de connaître votre fuseau horaire. Modifiez-le si votre historique ne correspond pas aux statistiques calculées.",
+      "label": "Fuseau horaire",
+      "default": "Fuseau horaire par défaut"
+    },
+    "date_format": {
+      "title": "Format de date",
+      "description": "Format des dates dans toute l'application pour cet utilisateur.",
+      "label": "Format de date",
+      "follow_browser": "Suivre le navigateur"
+    },
+    "stat_measurement": {
+      "title": "Mesure des statistiques",
+      "description": "Mesure utilisée pour calculer les éléments les plus écoutés.",
+      "label": "Mesure utilisée",
+      "units": {
+        "number": "Nombre d'écoutes",
+        "duration": "Durée d'écoute"
+      }
     }
   },
   "sider": {
@@ -58,5 +191,437 @@
     "old_other": "Vous avez autorisé Spotify il y a {{count}} jours. Spotify fait expirer les autorisations six mois après la connexion, ce qui interromprait le suivi de votre historique d'écoute. La renouveler maintenant ne prend qu'une seconde.",
     "later": "Me le rappeler plus tard",
     "refresh": "Renouveler l'autorisation"
+  },
+  "common": {
+    "no_data": "Aucune donnée"
+  },
+  "home": {
+    "welcome": "Bienvenue, {{username}} 🎉",
+    "welcome_short": "Bienvenue",
+    "subtitle": "Voici ce qui s'est passé sur la période choisie à droite"
+  },
+  "all_stats": {
+    "title": "Toutes les stats",
+    "subtitle": "Retrouvez ici toutes sortes de statistiques sur la période choisie à droite"
+  },
+  "sessions": {
+    "title": "Sessions les plus longues",
+    "subtitle": "Retrouvez ici vos 5 sessions d'écoute les plus longues",
+    "loading": "Chargement de vos sessions les plus longues, cela peut prendre un peu de temps",
+    "empty": "Aucune session",
+    "card_title": "Les 5 sessions les plus longues",
+    "summary_one": "{{date}} pendant {{duration}} ({{count}} titre)",
+    "summary_other": "{{date}} pendant {{duration}} ({{count}} titres)"
+  },
+  "benchmarks": {
+    "title": "Benchmarks",
+    "subtitle": "Analysez le temps de réponse des requêtes du serveur",
+    "run_all": "Tout lancer",
+    "request": "Requête",
+    "elapsed_time": "Temps écoulé",
+    "actions": "Actions",
+    "loading": "Chargement…",
+    "failed": "Échec",
+    "elapsed_ms": "{{ms}} ms",
+    "requests": {
+      "tracks": "Titres",
+      "most_listened": "Les plus écoutés",
+      "most_listened_artists": "Artistes les plus écoutés",
+      "songs_per": "Titres par période",
+      "time_per": "Temps d'écoute par période",
+      "feat_ratio": "Ratio de featurings",
+      "album_date_ratio": "Date de sortie moyenne des albums",
+      "different_artists_per": "Artistes différents par période",
+      "time_per_hour_of_day": "Temps d'écoute par heure de la journée",
+      "best_songs": "Meilleurs titres",
+      "best_artists": "Meilleurs artistes",
+      "best_albums": "Meilleurs albums",
+      "best_songs_of_hour": "Meilleurs titres par heure",
+      "best_albums_of_hour": "Meilleurs albums par heure",
+      "best_artists_of_hour": "Meilleurs artistes par heure",
+      "longest_sessions": "Sessions les plus longues",
+      "artist_page": "Page artiste",
+      "album_page": "Page album",
+      "track_page": "Page titre"
+    }
+  },
+  "cards": {
+    "comparison": {
+      "more_day": "de plus que la veille",
+      "less_day": "de moins que la veille",
+      "more_week": "de plus que la semaine dernière",
+      "less_week": "de moins que la semaine dernière",
+      "more_month": "de plus que le mois dernier",
+      "less_month": "de moins que le mois dernier",
+      "more_year": "de plus que l'année dernière",
+      "less_year": "de moins que l'année dernière",
+      "more_period": "de plus que la période précédente",
+      "less_period": "de moins que la période précédente"
+    },
+    "artists_listened": {
+      "title": "Artistes écoutés",
+      "count_one": "{{count}} différent",
+      "count_other": "{{count}} différents"
+    },
+    "songs_listened": {
+      "title": "Titres écoutés",
+      "different": "{{count}} diff."
+    },
+    "time_listened": {
+      "title": "Temps d'écoute",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
+    },
+    "best_artist": {
+      "title": "Artiste préféré",
+      "image_alt": "Votre artiste préféré",
+      "songs_listened_one": "titre écouté",
+      "songs_listened_other": "titres écoutés",
+      "minutes_listened_one": "minute d'écoute",
+      "minutes_listened_other": "minutes d'écoute",
+      "different_songs_one": "titre différent",
+      "different_songs_other": "titres différents"
+    },
+    "best_song": {
+      "title": "Titre préféré",
+      "image_alt": "Votre titre préféré",
+      "times_listened_one": "écoute",
+      "times_listened_other": "écoutes",
+      "minutes_listened_one": "minute d'écoute",
+      "minutes_listened_other": "minutes d'écoute"
+    }
+  },
+  "charts": {
+    "artist_listening_repartition": {
+      "title": "Répartition des écoutes par artiste"
+    },
+    "average_album_release_date": {
+      "title": "Date de sortie moyenne des albums"
+    },
+    "average_number_artist_per": {
+      "title": "Nombre moyen d'artistes par titre",
+      "tooltip_one": "{{count}} artiste",
+      "tooltip_other": "{{count}} artistes"
+    },
+    "best_artists_bar": {
+      "title": "Meilleurs artistes",
+      "rank": "Rang {{rank}}",
+      "tooltip_one": "Vous avez écouté {{name}} {{count}} fois",
+      "tooltip_other": "Vous avez écouté {{name}} {{count}} fois"
+    },
+    "best_of_hour": {
+      "title_artists": "Meilleurs artistes par heure de la journée",
+      "title_albums": "Meilleurs albums par heure de la journée",
+      "title_tracks": "Meilleurs titres par heure de la journée",
+      "element_artists": "artistes",
+      "element_albums": "albums",
+      "element_tracks": "titres",
+      "tooltip_title_artists": "Les 20 artistes les plus écoutés à {{hour}}",
+      "tooltip_title_albums": "Les 20 albums les plus écoutés à {{hour}}",
+      "tooltip_title_tracks": "Les 20 titres les plus écoutés à {{hour}}",
+      "tooltip_value": "{{name}} : {{value}} %"
+    },
+    "different_artists_listened": {
+      "title": "Artistes différents écoutés",
+      "tooltip_one": "{{count}} artiste différent",
+      "tooltip_other": "{{count}} artistes différents"
+    },
+    "listening_repartition": {
+      "title": "Répartition des écoutes sur la journée",
+      "share_of_day": "{{value}} % de vos écoutes de la journée",
+      "songs_out_of_one": "{{count}} titre sur {{total}}",
+      "songs_out_of_other": "{{count}} titres sur {{total}}",
+      "minutes_out_of_one": "{{count}} minute sur {{total}}",
+      "minutes_out_of_other": "{{count}} minutes sur {{total}}"
+    },
+    "songs_listened": {
+      "title": "Titres écoutés",
+      "tooltip_one": "{{count}} titre",
+      "tooltip_other": "{{count}} titres"
+    },
+    "time_listened": {
+      "title": "Temps d'écoute",
+      "axis": "{{minutes}} min",
+      "tooltip_one": "{{count}} minute d'écoute",
+      "tooltip_other": "{{count}} minutes d'écoute"
+    }
+  },
+  "history": {
+    "title": "Votre historique",
+    "info": "Cliquez sur des titres pour les sélectionner, ou faites Ctrl+clic pour les ajouter à la sélection. Vous pouvez aussi utiliser Maj+clic pour étendre votre sélection",
+    "follow_interval": "Suivre la période",
+    "columns": {
+      "title": "Titre",
+      "album": "Album",
+      "duration": "Durée",
+      "listened_at": "Écouté le"
+    },
+    "selection": {
+      "count_one": "{{count}} titre sélectionné",
+      "count_other": "{{count}} titres sélectionnés",
+      "add_to_playlist": "Ajouter à une playlist"
+    }
+  },
+  "intervals": {
+    "presets": {
+      "today": "Aujourd'hui",
+      "this_week": "Cette semaine",
+      "this_month": "Ce mois-ci",
+      "this_year": "Cette année",
+      "all": "Depuis le début"
+    },
+    "custom": "Personnalisé",
+    "custom_dialog": {
+      "title": "Période personnalisée",
+      "apply": "Appliquer"
+    },
+    "range_presets": {
+      "previous_day": "Hier",
+      "previous_week": "Semaine précédente",
+      "previous_month": "Mois précédent",
+      "previous_year": "Année précédente",
+      "last_24_hours": "24 dernières heures",
+      "last_7_days": "7 derniers jours",
+      "last_month": "Dernier mois",
+      "last_3_months": "3 derniers mois",
+      "last_year": "Dernière année",
+      "last_2_years": "2 dernières années",
+      "last_10_years": "10 dernières années"
+    }
+  },
+  "messages": {
+    "admin": {
+      "get_accounts_error": "Impossible de récupérer la liste des comptes enregistrés",
+      "set_admin_error": "Impossible de modifier le statut administrateur de cet utilisateur",
+      "delete_user_error": "Impossible de supprimer cet utilisateur"
+    },
+    "import": {
+      "started": "Import démarré avec succès",
+      "already_importing": "Un import est déjà en cours sur ce compte",
+      "init_failed": "L'initialisation a échoué, vos fichiers sont peut-être mal formatés",
+      "cleaned_up": "Import nettoyé avec succès",
+      "cleanup_error": "Impossible de nettoyer votre import"
+    },
+    "settings": {
+      "server_unreachable": "L'application web ne parvient pas à communiquer avec le serveur",
+      "registrations_enabled": "Inscriptions activées",
+      "registrations_disabled": "Inscriptions désactivées",
+      "registrations_enable_error": "Impossible d'activer les inscriptions",
+      "registrations_disable_error": "Impossible de désactiver les inscriptions",
+      "affinity_enabled": "Fonctionnalité d'affinité activée",
+      "affinity_disabled": "Fonctionnalité d'affinité désactivée",
+      "affinity_enable_error": "Impossible d'activer l'affinité",
+      "affinity_disable_error": "Impossible de désactiver l'affinité",
+      "backend_timezone": "fuseau horaire du serveur",
+      "timezone_updated": "Fuseau horaire modifié : {{timezone}}",
+      "timezone_error": "Impossible de changer le fuseau horaire en {{timezone}}",
+      "date_format_updated": "Format de date modifié : {{format}}",
+      "date_format_error": "Impossible de changer le format de date en {{format}}",
+      "stat_measurement_updated": "Mesure des statistiques modifiée : {{measurement}}",
+      "stat_measurement_error": "Impossible de changer la mesure des statistiques en {{measurement}}"
+    },
+    "user": {
+      "renamed": "Nom d'utilisateur modifié : {{name}}",
+      "rename_error": "Impossible de changer le nom d'utilisateur en {{name}}",
+      "generate_token_error": "Impossible de générer un nouveau jeton public",
+      "delete_token_error": "Impossible de supprimer le jeton public",
+      "dark_mode_error": "Impossible d'enregistrer le mode sombre dans votre profil",
+      "play_no_active_device": "Impossible de lire le titre, aucun lecteur actif détecté",
+      "play_premium_required": "Vous ne pouvez pas lancer de titre depuis la plateforme sans compte Premium",
+      "play_error": "Impossible de lire le titre",
+      "blacklist_error": "Impossible de mettre cet artiste sur liste noire",
+      "unblacklist_error": "Impossible de retirer cet artiste de la liste noire"
+    }
+  },
+  "affinity": {
+    "title": "Affinité",
+    "subtitle": "Calculez votre affinité avec d'autres personnes utilisant YourSpotify",
+    "help": {
+      "intro": "L'affinité représente la probabilité que les utilisateurs aiment les mêmes titres. La fonctionnalité d'affinité propose deux <strong>modes</strong> :",
+      "average": "<strong>Moyenne</strong> : le classement repose sur la moyenne des proportions d'écoute de chaque personne pour un élément donné. Si A écoute un titre 50 % de son temps, B 25 % et C 0 %, la moyenne sera de 25 %, ce qui le classe au-dessus d'un titre écouté à 12 % par A, B et C.",
+      "minima": "<strong>Minimum</strong> : le classement repose sur la plus faible proportion d'écoute parmi les personnes pour un élément donné. Si A écoute un titre 50 % de son temps, B 25 % et C 0 %, le minimum sera de 0 %, ce qui le classe en dessous d'un titre écouté à 100 % par A, 5 % par B et 1 % par C.",
+      "conclusion": "Avec la moyenne, les titres du classement peuvent beaucoup plaire à certaines personnes, tandis qu'avec le minimum, ils seront connus de tous, mais pas forcément autant appréciés par chacun."
+    },
+    "users": "Utilisateurs",
+    "mode": "Mode",
+    "modes": {
+      "minima": "Minimum",
+      "average": "Moyenne"
+    },
+    "type": "Type",
+    "types": {
+      "songs": "Titres",
+      "albums": "Albums",
+      "artists": "Artistes"
+    },
+    "interval": "Période",
+    "compute": "Calculer l'affinité",
+    "loading": "Chargement de vos données",
+    "results": {
+      "title_song": "Affinité par titre",
+      "title_album": "Affinité par album",
+      "title_artist": "Affinité par artiste",
+      "subtitle": "Affinité calculée entre {{users}} en mode {{mode}}, sur la période {{interval}}",
+      "most_enjoyed_by": "Le plus apprécié par <strong>{{name}}</strong>"
+    }
+  },
+  "error": {
+    "registrations_disabled": {
+      "title": "Les inscriptions sont désactivées",
+      "explain": "Impossible de créer un nouveau compte pour le moment. N'importe quel compte administrateur de cette installation peut réactiver les inscriptions."
+    },
+    "api_endpoint": {
+      "title": "Le point d'accès de l'API est mal configuré",
+      "reached_frontend": "Cette requête aurait dû atteindre le backend, mais elle a été traitée par le frontend.",
+      "explain": "C'est généralement dû au fait que votre variable <code>{{variable}}</code> pointe vers le frontend au lieu du backend. Vérifiez votre configuration.",
+      "current_configuration": "La configuration actuelle est :"
+    }
+  },
+  "components": {
+    "three_points": {
+      "no_action": "Aucune action disponible"
+    }
+  },
+  "tops": {
+    "songs": {
+      "title": "Top titres",
+      "subtitle": "Voici les titres que vous avez le plus écoutés"
+    },
+    "artists": {
+      "title": "Top artistes",
+      "subtitle": "Voici les artistes que vous avez le plus écoutés"
+    },
+    "albums": {
+      "title": "Top albums",
+      "subtitle": "Voici les albums que vous avez le plus écoutés"
+    },
+    "columns": {
+      "title": "Titre",
+      "album_name": "Nom de l'album",
+      "artist_name": "Nom de l'artiste",
+      "genres": "Genres",
+      "duration": "Durée",
+      "count": "Écoutes",
+      "total": "Total"
+    },
+    "album_cover": "Pochette de l'album",
+    "artist_cover": "Photo de l'artiste"
+  },
+  "artist": {
+    "loading": "Chargement de vos statistiques",
+    "not_found": "Vous n'avez jamais écouté cet artiste, il s'agit peut-être de quelqu'un d'autre inscrit sur cette instance",
+    "image_alt": "Artiste",
+    "songs_listened": "Titres écoutés",
+    "top_two_months": "Les deux mois où vous avez le plus écouté {{name}}",
+    "period_count_one": "{{count}} écoute ({{percent}} % du total)",
+    "period_count_other": "{{count}} écoutes ({{percent}} % du total)",
+    "most_listened_tracks": "Titres les plus écoutés",
+    "most_listened_albums": "Albums les plus écoutés",
+    "album_cover": "Pochette de l'album",
+    "times_one": "{{count}} écoute",
+    "times_other": "{{count}} écoutes",
+    "rank_loading": "Chargement du classement de l'artiste",
+    "first_and_last": {
+      "title": "Première et dernière écoute",
+      "last_listened_on": "Dernière écoute : {{date}}",
+      "first_listened_on": "Première écoute : {{date}}",
+      "cover": "Pochette"
+    },
+    "day_repartition": {
+      "title": "Répartition de vos écoutes dans la journée",
+      "hour": "{{hour}} h",
+      "percent": "{{value}} % de vos écoutes",
+      "songs_one": "{{count}} titre sur {{total}}",
+      "songs_other": "{{count}} titres sur {{total}}",
+      "minutes_one": "{{count}} minute sur {{total}}",
+      "minutes_other": "{{count}} minutes sur {{total}}"
+    }
+  },
+  "album": {
+    "loading": "Chargement de vos statistiques",
+    "not_found": "Vous n'avez jamais écouté cet album, il s'agit peut-être de quelqu'un d'autre inscrit sur cette instance",
+    "image_alt": "Album",
+    "context": "Contexte",
+    "artist": "Artiste",
+    "duration_tracks_one": "{{duration}} ({{count}} titre)",
+    "duration_tracks_other": "{{duration}} ({{count}} titres)",
+    "total_duration": "Durée totale",
+    "most_listened_tracks": "Titres les plus écoutés",
+    "cover": "Pochette de l'album",
+    "times_one": "{{count}} écoute",
+    "times_other": "{{count}} écoutes",
+    "rank_loading": "Chargement du classement de l'album"
+  },
+  "track": {
+    "loading": "Chargement de vos statistiques",
+    "not_found": "Vous n'avez jamais écouté ce titre, il s'agit peut-être de quelqu'un d'autre inscrit sur cette instance",
+    "image_alt": "Album",
+    "artists": "Artistes",
+    "main_artist": "Artiste principal",
+    "featured_artist": "Artiste invité",
+    "listened_on": "Écouté sur",
+    "times_one": "{{count}} écoute",
+    "times_other": "{{count}} écoutes",
+    "times_listened": "Nombre d'écoutes",
+    "top_two_months": "Les deux mois où vous avez le plus écouté {{name}}",
+    "period_count_one": "{{count}} écoute ({{percent}} % du total)",
+    "period_count_other": "{{count}} écoutes ({{percent}} % du total)",
+    "recently_played_on": "Écouté récemment sur",
+    "rank_loading": "Chargement du classement du titre",
+    "first_and_last": {
+      "title": "Première et dernière écoute",
+      "last_listened": "Dernière écoute",
+      "first_listened": "Première écoute",
+      "on": ": {{date}}"
+    }
+  },
+  "playlist": {
+    "create": "Créer une playlist",
+    "dialog": {
+      "title": "Ajouter à une playlist",
+      "description": "Sélectionnez une playlist à laquelle ajouter les titres, ou créez-en une nouvelle.",
+      "tab_create": "Créer",
+      "tab_existing": "Ajouter à une playlist existante",
+      "name_placeholder": "Nom de la playlist...",
+      "select": "Sélectionnez une playlist",
+      "cover": "Image de la playlist",
+      "add": "Ajouter",
+      "create": "Créer"
+    },
+    "count": {
+      "label": "Nombre de titres",
+      "custom": "Personnalisé",
+      "custom_placeholder": "Nombre personnalisé"
+    }
+  },
+  "search": {
+    "button": "Rechercher...",
+    "placeholder": "Rechercher : {{types}}...",
+    "types": {
+      "artist": "artiste",
+      "track": "titre",
+      "album": "album"
+    },
+    "results_one": "{{count}} résultat",
+    "results_other": "{{count}} résultats",
+    "sections": {
+      "tracks": "Titres",
+      "artists": "Artistes",
+      "albums": "Albums"
+    }
+  },
+  "track_options": {
+    "play": "Lire",
+    "add_to_playlist": "Ajouter à une playlist"
+  },
+  "blacklist": {
+    "action": "Mettre en liste noire",
+    "unaction": "Retirer de la liste noire",
+    "confirm_title": "Voulez-vous vraiment mettre {{name}} en liste noire ?",
+    "confirm_message": "Cet artiste sera masqué de toutes les statistiques calculées et de l'historique d'écoute.",
+    "confirm_button": "J'ai compris, mettre {{name}} en liste noire",
+    "unconfirm_title": "Voulez-vous vraiment retirer {{name}} de la liste noire ?",
+    "unconfirm_message": "L'artiste réapparaîtra dans les statistiques calculées et dans l'historique d'écoute.",
+    "unconfirm_button": "J'ai compris, retirer {{name}} de la liste noire"
   }
 }

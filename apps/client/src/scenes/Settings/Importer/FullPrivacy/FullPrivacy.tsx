@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Button, CircularProgress } from "@mui/material";
+import { Trans, useTranslation } from "react-i18next";
 import { startImportFullPrivacy } from "../../../../services/redux/modules/import/thunk";
 import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import s from "./index.module.css";
 
 export default function FullPrivacy() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [files, setFiles] = useState<FileList | null>(null);
   const [loading, setLoading] = useState(false);
@@ -31,20 +33,20 @@ export default function FullPrivacy() {
   return (
     <div>
       <Text className={s.import} size="normal">
-        Here you can import previous data from Spotify privacy data. This is the
-        data you requested by mail specifically asking for extended data. It
-        usually takes a few weeks for them to get back to you. Once received,
-        upload here your files beginning with&nbsp;
-        <code>Streaming_History_Audio</code>
-        .
-        <br />
-        Read more&nbsp;
-        <a
-          target="_blank"
-          href="https://www.spotify.com/account/privacy/"
-          rel="noreferrer">
-          here
-        </a>
+        <Trans
+          i18nKey="settings.importer.full_privacy.description"
+          components={{
+            code: <code />,
+            br: <br />,
+            link: (
+              <a
+                target="_blank"
+                href="https://www.spotify.com/account/privacy/"
+                rel="noreferrer"
+              />
+            ),
+          }}
+        />
       </Text>
       <label htmlFor="contained-button-file">
         <input
@@ -56,7 +58,7 @@ export default function FullPrivacy() {
           onChange={(ev) => setFiles(ev.target.files)}
         />
         <Button component="span">
-          Select your Streaming_History_Audio.json files
+          {t("settings.importer.full_privacy.select_files")}
         </Button>
       </label>
       {files &&
@@ -67,20 +69,22 @@ export default function FullPrivacy() {
         ))}
       {wrongFiles && (
         <Text className={s.alert} size="normal">
-          Some file do not being with <code>Streaming_History_Audio</code>,
-          import might not work
+          <Trans
+            i18nKey="settings.importer.full_privacy.wrong_files"
+            components={{ code: <code /> }}
+          />
         </Text>
       )}
       {files && !wrongFiles && (
         <Text className={s.noalert} size="normal">
-          Everything looks fine for the import to work
+          {t("settings.importer.files_ok")}
         </Text>
       )}
       {files && (
         <div className={s.importButton}>
           {!loading && (
             <Button variant="contained" onClick={() => onImport()}>
-              Import
+              {t("settings.importer.import")}
             </Button>
           )}
           {loading && <CircularProgress size={16} />}

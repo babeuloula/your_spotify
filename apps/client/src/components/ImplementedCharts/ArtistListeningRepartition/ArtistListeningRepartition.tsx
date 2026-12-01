@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import {
   ResponsiveContainer,
@@ -31,6 +32,7 @@ type DataItem = { [otherkeys: string]: number } & { x: number; _id: DateId };
 export default function ArtistListeningRepartition({
   className,
 }: ArtistListeningRepartitionProps) {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const results = useAPI(
     api.mostListenedArtist,
@@ -97,14 +99,16 @@ export default function ArtistListeningRepartition({
   if (!results) {
     return (
       <LoadingImplementedChart
-        title="Artist listening distribution"
+        title={t("charts.artist_listening_repartition.title")}
         className={className}
       />
     );
   }
 
   return (
-    <ChartCard title="Artist listening distribution" className={className}>
+    <ChartCard
+      title={t("charts.artist_listening_repartition.title")}
+      className={className}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data}>
           <XAxis

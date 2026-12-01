@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
@@ -19,6 +20,7 @@ interface DifferentArtistsListenedPerProps extends ImplementedChartProps {}
 export default function DifferentArtistsListenedPer({
   className,
 }: DifferentArtistsListenedPerProps) {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const result = useAPI(
     api.differentArtistsPer,
@@ -34,12 +36,13 @@ export default function DifferentArtistsListenedPer({
   );
 
   const formatX = useFormatXAxis(data);
-  const tooltipValue = (_: any, value: any) => `${value} different artists`;
+  const tooltipValue = (_: any, value: any) =>
+    t("charts.different_artists_listened.tooltip", { count: value });
 
   if (!result) {
     return (
       <LoadingImplementedChart
-        title="Different artists listened"
+        title={t("charts.different_artists_listened.title")}
         className={className}
       />
     );
@@ -50,7 +53,9 @@ export default function DifferentArtistsListenedPer({
   }
 
   return (
-    <ChartCard title="Different artists listened" className={className}>
+    <ChartCard
+      title={t("charts.different_artists_listened.title")}
+      className={className}>
       <Line
         data={data}
         xFormat={formatX}

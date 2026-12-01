@@ -1,5 +1,6 @@
 import { Button, Checkbox, MenuItem, Select } from "@mui/material";
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { AdminAccount } from "../../../services/redux/modules/admin/reducer";
 import { selectAccounts } from "../../../services/redux/modules/admin/selector";
@@ -19,6 +20,7 @@ import s from "./index.module.css";
 import { ITooltip } from "../../../components/iTooltip/iTooltip";
 
 export default function Affinity() {
+  const { t } = useTranslation();
   const navigate = useNavigateAndSearch();
   const user = useSelector(selectUser);
   const [ids, setIds] = useState<Set<string>>(new Set());
@@ -49,28 +51,26 @@ export default function Affinity() {
   const content = (
     <div>
       <p>
-        The affinity represents the probability the user like the same songs.
-        The affinity feature comes with two <strong>modes</strong>:
+        <Trans
+          i18nKey="affinity.help.intro"
+          components={{ strong: <strong /> }}
+        />
       </p>
       <ul>
         <li>
-          <strong>Average</strong>: bases the ranking on the average of the
-          proportion each people listening to a specific element. If A listens
-          to a song 50% of his time, B 25% and C 0%, the average will be 25%,
-          thus ranking higher than A 12%, B 12% and C 12%.
+          <Trans
+            i18nKey="affinity.help.average"
+            components={{ strong: <strong /> }}
+          />
         </li>
         <li>
-          <strong>Minima</strong>: bases the ranking on the minimal proportion
-          of each people listening to a specific element. If A listens to a song
-          50% of his time, B 25% and C 0%, the minima will be 0%, thus ranking
-          lower than A 100% B 5% and C 1%.
+          <Trans
+            i18nKey="affinity.help.minima"
+            components={{ strong: <strong /> }}
+          />
         </li>
       </ul>
-      <p>
-        Average can mean that the top songs will satisfy a lot some people while
-        minima means that the top songs will be known by everyone but not
-        enjoyed as much for everyone.
-      </p>
+      <p>{t("affinity.help.conclusion")}</p>
     </div>
   );
 
@@ -80,16 +80,16 @@ export default function Affinity() {
         hideInterval
         title={
           <div className={s.title}>
-            Affinity <ITooltip content={content} />
+            {t("affinity.title")} <ITooltip content={content} />
           </div>
         }
-        subtitle="Compute the affinity you have with somebody using YourSpotify"
+        subtitle={t("affinity.subtitle")}
       />
       <div className={s.content}>
         <div>
           <div className={s.accountselection}>
             <Text element="h2" className={s.section} size="big">
-              Users
+              {t("affinity.users")}
             </Text>
             {accounts.map((account) => (
               <button
@@ -110,32 +110,38 @@ export default function Affinity() {
           </div>
           <div className={s.modeselection}>
             <Text element="h2" className={s.section} size="big">
-              Mode
+              {t("affinity.mode")}
             </Text>
             <Select
               variant="standard"
               value={mode}
               onChange={(ev) => setMode(ev.target.value as CollaborativeMode)}>
-              <MenuItem value={CollaborativeMode.MINIMA}>Minima</MenuItem>
-              <MenuItem value={CollaborativeMode.AVERAGE}>Average</MenuItem>
+              <MenuItem value={CollaborativeMode.MINIMA}>
+                {t("affinity.modes.minima")}
+              </MenuItem>
+              <MenuItem value={CollaborativeMode.AVERAGE}>
+                {t("affinity.modes.average")}
+              </MenuItem>
             </Select>
           </div>
           <div className={s.typeselection}>
             <Text element="h2" className={s.section} size="big">
-              Type
+              {t("affinity.type")}
             </Text>
             <Select
               variant="standard"
               value={statType}
               onChange={(ev) => setStatType(ev.target.value)}>
-              <MenuItem value="songs">Songs</MenuItem>
-              <MenuItem value="albums">Albums</MenuItem>
-              <MenuItem value="artists">Artists</MenuItem>
+              <MenuItem value="songs">{t("affinity.types.songs")}</MenuItem>
+              <MenuItem value="albums">{t("affinity.types.albums")}</MenuItem>
+              <MenuItem value="artists">
+                {t("affinity.types.artists")}
+              </MenuItem>
             </Select>
           </div>
           <div className={s.timeselection}>
             <Text element="h2" className={s.section} size="big">
-              Interval
+              {t("affinity.interval")}
             </Text>
             <IntervalSelector
               forceTiny
@@ -148,7 +154,7 @@ export default function Affinity() {
             onClick={compute}
             variant="contained"
             disabled={ids.size === 0}>
-            Calculate affinity
+            {t("affinity.compute")}
           </Button>
         </div>
       </div>

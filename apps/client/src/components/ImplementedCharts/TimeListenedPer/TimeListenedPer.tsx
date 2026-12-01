@@ -1,4 +1,5 @@
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
 import {
@@ -18,6 +19,7 @@ import Tooltip from "../../Tooltip";
 interface TimeListenedPerProps extends ImplementedChartProps {}
 
 export default function TimeListenedPer({ className }: TimeListenedPerProps) {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const result = useAPI(
     api.timePer,
@@ -33,13 +35,17 @@ export default function TimeListenedPer({ className }: TimeListenedPerProps) {
   );
 
   const formatX = useFormatXAxis(data);
-  const formatY = (value: number) => `${msToMinutes(value)}m`;
+  const formatY = (value: number) =>
+    t("charts.time_listened.axis", { minutes: msToMinutes(value) });
   const tooltipValue = (_: any, value: any) =>
-    `${msToMinutes(value)} minutes listened`;
+    t("charts.time_listened.tooltip", { count: msToMinutes(value) });
 
   if (!result) {
     return (
-      <LoadingImplementedChart title="Time listened" className={className} />
+      <LoadingImplementedChart
+        title={t("charts.time_listened.title")}
+        className={className}
+      />
     );
   }
 
@@ -48,7 +54,7 @@ export default function TimeListenedPer({ className }: TimeListenedPerProps) {
   }
 
   return (
-    <ChartCard title="Time listened" className={className}>
+    <ChartCard title={t("charts.time_listened.title")} className={className}>
       <Line
         data={data}
         xFormat={formatX}

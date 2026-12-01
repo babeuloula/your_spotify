@@ -1,4 +1,5 @@
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import ThreePoints from "../../../components/ThreePoints";
 import { setPlaylistContext } from "../../../services/redux/modules/playlist/reducer";
 
@@ -9,6 +10,7 @@ interface MostListenedTracksContextMenuButtonProps {
 export function MostListenedTracksContextMenuButton({
   artistId,
 }: MostListenedTracksContextMenuButtonProps) {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   function handleCreatePlaylist() {
@@ -17,7 +19,7 @@ export function MostListenedTracksContextMenuButton({
 
   return (
     <ThreePoints
-      items={[{ label: "Create playlist", onClick: handleCreatePlaylist }]}
+      items={[{ label: t("playlist.create"), onClick: handleCreatePlaylist }]}
     />
   );
 }

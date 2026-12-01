@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Button, CircularProgress } from "@mui/material";
+import { Trans, useTranslation } from "react-i18next";
 import { startImportPrivacy } from "../../../../services/redux/modules/import/thunk";
 import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import s from "./index.module.css";
 
 export default function Privacy() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [files, setFiles] = useState<FileList | null>(null);
   const [loading, setLoading] = useState(false);
@@ -31,16 +33,19 @@ export default function Privacy() {
   return (
     <div>
       <Text className={s.import} size="normal">
-        Here you can import previous data from Spotify privacy data. You can
-        request them{" "}
-        <a
-          target="_blank"
-          href="https://www.spotify.com/us/account/privacy/"
-          rel="noreferrer">
-          here
-        </a>
-        . It usually takes a week for them to get back to you. Once received,
-        upload here your files beginning with <code>StreamingHistory</code>.
+        <Trans
+          i18nKey="settings.importer.privacy.description"
+          components={{
+            code: <code />,
+            link: (
+              <a
+                target="_blank"
+                href="https://www.spotify.com/us/account/privacy/"
+                rel="noreferrer"
+              />
+            ),
+          }}
+        />
       </Text>
       <label htmlFor="contained-button-file">
         <input
@@ -52,7 +57,7 @@ export default function Privacy() {
           onChange={(ev) => setFiles(ev.target.files)}
         />
         <Button component="span">
-          Select your StreamingHistoryX.json files
+          {t("settings.importer.privacy.select_files")}
         </Button>
       </label>
       {files &&
@@ -63,20 +68,22 @@ export default function Privacy() {
         ))}
       {wrongFiles && (
         <Text className={s.alert} size="normal">
-          Some file do not being with <code>StreamingHistory</code>, import
-          might not work
+          <Trans
+            i18nKey="settings.importer.privacy.wrong_files"
+            components={{ code: <code /> }}
+          />
         </Text>
       )}
       {files && !wrongFiles && (
         <Text className={s.noalert} size="normal">
-          Everything looks fine for the import to work
+          {t("settings.importer.files_ok")}
         </Text>
       )}
       {files && (
         <div className={s.importButton}>
           {!loading && (
             <Button variant="contained" onClick={() => onImport()}>
-              Import
+              {t("settings.importer.import")}
             </Button>
           )}
           {loading && <CircularProgress size={16} />}

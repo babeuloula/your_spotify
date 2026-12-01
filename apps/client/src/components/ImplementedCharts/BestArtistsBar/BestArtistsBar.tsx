@@ -1,4 +1,5 @@
 import { PureComponent, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { Tooltip as MuiTooltip } from "@mui/material";
 import { Link } from "react-router-dom";
@@ -15,8 +16,6 @@ import Tooltip from "../../Tooltip";
 import { TitleFormatter } from "../../Tooltip/Tooltip";
 
 interface BestArtistsBarProps extends ImplementedChartProps {}
-
-const tooltipTitle: TitleFormatter<unknown[]> = ({ x }) => `Rank ${x + 1}`;
 
 const svgImgSize = 32;
 class ImageAxisTick extends PureComponent<{
@@ -59,6 +58,7 @@ class ImageAxisTick extends PureComponent<{
 }
 
 export default function BestArtistsBar({ className }: BestArtistsBarProps) {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const ref = useRef<HTMLDivElement>(null);
   const [displayNb, setDisplayNb] = useState(10);
@@ -84,17 +84,29 @@ export default function BestArtistsBar({ className }: BestArtistsBarProps) {
     if (!dataValue) {
       return "";
     }
-    return `You listened to ${dataValue.artist.name} ${dataValue.count} times`;
+    return t("charts.best_artists_bar.tooltip", {
+      name: dataValue.artist.name,
+      count: dataValue.count,
+    });
   };
+
+  const tooltipTitle: TitleFormatter<unknown[]> = ({ x }) =>
+    t("charts.best_artists_bar.rank", { rank: x + 1 });
 
   if (!result) {
     return (
-      <LoadingImplementedChart title="Best artists" className={className} />
+      <LoadingImplementedChart
+        title={t("charts.best_artists_bar.title")}
+        className={className}
+      />
     );
   }
 
   return (
-    <ChartCard ref={ref} title="Best artists" className={className}>
+    <ChartCard
+      ref={ref}
+      title={t("charts.best_artists_bar.title")}
+      className={className}>
       <Bar
         data={data}
         customTooltip={<Tooltip title={tooltipTitle} value={tooltipValue} />}

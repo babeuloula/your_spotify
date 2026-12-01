@@ -1,6 +1,6 @@
 import { api } from "../../../apis/api";
 import { DateFormatter } from "../../../date";
-import { applyLanguage } from "../../../i18n";
+import i18n, { applyLanguage } from "../../../i18n";
 import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
 import { selectIsPublic } from "./selector";
@@ -38,7 +38,7 @@ export const changeUsername = myAsyncThunk<void, string>(
       tapi.dispatch(
         alertMessage({
           level: "success",
-          message: `Successfully renamed to ${newName}`,
+          message: i18n.t("messages.user.renamed", { name: newName }),
         }),
       );
     } catch (e) {
@@ -46,7 +46,7 @@ export const changeUsername = myAsyncThunk<void, string>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: `Could not rename to ${newName}`,
+          message: i18n.t("messages.user.rename_error", { name: newName }),
         }),
       );
       throw e;
@@ -65,7 +65,7 @@ export const generateNewPublicToken = myAsyncThunk<string, void>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "Could not generate a new public token",
+          message: i18n.t("messages.user.generate_token_error"),
         }),
       );
       throw e;
@@ -84,7 +84,7 @@ export const deletePublicToken = myAsyncThunk<string, void>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "Could not delete the public token",
+          message: i18n.t("messages.user.delete_token_error"),
         }),
       );
       throw e;
@@ -106,7 +106,7 @@ export const setDarkMode = myAsyncThunk<void, DarkModeType>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "Could not sync the dark mode to your profile",
+          message: i18n.t("messages.user.dark_mode_error"),
         }),
       );
       throw e;
@@ -125,21 +125,23 @@ export const playTrack = myAsyncThunk<void, string>(
         tapi.dispatch(
           alertMessage({
             level: "info",
-            message: "Could not play the song, no active player detected",
+            message: i18n.t("messages.user.play_no_active_device"),
           }),
         );
       } else if (reason === "PREMIUM_REQUIRED") {
         tapi.dispatch(
           alertMessage({
             level: "error",
-            message:
-              "You cannot play song from the platform without a premium account",
+            message: i18n.t("messages.user.play_premium_required"),
           }),
         );
       } else {
         console.error(e);
         tapi.dispatch(
-          alertMessage({ level: "error", message: "Could not play song" }),
+          alertMessage({
+            level: "error",
+            message: i18n.t("messages.user.play_error"),
+          }),
         );
       }
     }
@@ -157,7 +159,7 @@ export const blacklistArtist = myAsyncThunk<void, string>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "Could not blacklist this artist",
+          message: i18n.t("messages.user.blacklist_error"),
         }),
       );
     }
@@ -175,7 +177,7 @@ export const unblacklistArtist = myAsyncThunk<void, string>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "Could not unblacklist this artist",
+          message: i18n.t("messages.user.unblacklist_error"),
         }),
       );
     }
