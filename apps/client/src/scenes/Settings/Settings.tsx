@@ -27,6 +27,7 @@ import SetAdmin from "./SetAdmin";
 import SpotifyAccountInfos from "./SpotifyAccountInfos";
 import Timezone from "./Timezone";
 import DateFormat from "./DateFormat";
+import Language from "./Language";
 import { StatMeasurement } from "./StatMeasurement";
 import EnableAffinity from "./EnableAffinity";
 
@@ -88,6 +89,7 @@ export default function Settings() {
                   <SpotifyAccountInfos spotifyAccount={sme} />
                 )}
                 <DarkMode />
+                {!isPublic && <Language />}
                 {!isPublic && <RelogToSpotify />}
                 {!isPublic && <Importer />}
                 {!isPublic && <PublicToken />}

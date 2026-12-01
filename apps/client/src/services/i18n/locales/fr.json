@@ -1,0 +1,11 @@
+{
+  "settings": {
+    "language": {
+      "title": "Langue",
+      "description": "Langue de l'application pour cet utilisateur.",
+      "label": "Langue",
+      "follow_browser": "Suivre le navigateur",
+      "error": "Impossible de modifier la langue"
+    }
+  }
+}

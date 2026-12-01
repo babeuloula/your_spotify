@@ -64,6 +64,7 @@ const settingsSchema = z.object({
     .nullable()
     .transform((e) => e ?? undefined)
     .optional(),
+  language: z.enum(["default", "en", "fr"]).optional(),
 });
 
 router.post("/settings", logged, async (req, res) => {

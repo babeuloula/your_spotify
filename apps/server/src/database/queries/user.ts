@@ -54,6 +54,7 @@ export const createUser = (
       nbElements: 10,
       metricUsed: "number",
       dateFormat: "default",
+      language: "default",
     },
   });
 

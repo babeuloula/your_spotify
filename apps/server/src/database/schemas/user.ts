@@ -22,6 +22,7 @@ export interface User {
     darkMode: DarkModeType;
     timezone: string | undefined;
     dateFormat: string;
+    language: string;
     blacklistedArtists: string[];
   };
   lastImport: string | null;
@@ -63,6 +64,8 @@ export const UserSchema = new Schema<User>(
       blacklistedArtists: [{ type: String }],
       timezone: { type: String, default: undefined, required: false },
       dateFormat: { type: String, required: true },
+      // "default" follows the browser language
+      language: { type: String, default: "default" },
     },
     lastImport: { type: String, default: null },
     publicToken: { type: String, default: null, index: true },

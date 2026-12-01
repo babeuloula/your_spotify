@@ -22,6 +22,7 @@ export interface User {
     darkMode: DarkModeType;
     timezone: string | null | undefined;
     dateFormat: string;
+    language?: string;
     blacklistedArtists: string[] | undefined;
   };
   publicToken: string | null;

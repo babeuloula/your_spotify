@@ -59,6 +59,10 @@ export const selectDateFormat = createSelector(
   selectUser,
   (user) => user?.settings.dateFormat ?? "default",
 );
+export const selectLanguage = createSelector(
+  selectUser,
+  (user) => user?.settings.language ?? "default",
+);
 export const selectStatMeasurement = createSelector(
   selectUser,
   (user) => user?.settings.metricUsed ?? "number",
