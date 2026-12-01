@@ -68,7 +68,12 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
 
   storeItems = async (userId: string, items: RecentlyPlayedTrack[]) => {
     const { tracks, albums, artists, tracksBySpotifyId } = await retryPromise(
-      () => getTracksAlbumsArtists(userId, items.map((it) => it.track)),
+      () =>
+        getTracksAlbumsArtists(
+          userId,
+          items.map((it) => it.track),
+          true,
+        ),
       10,
       30,
     );
