@@ -12,7 +12,7 @@ import {
 import {
   getAdminUser,
   getTracksWithoutAlbum,
-  getAlbumsWithoutArtist,
+  getMissingArtistIds,
   getInfosWithoutTracks,
 } from "../database/queries/tools";
 import {
@@ -25,7 +25,6 @@ import { getWithDefault } from "./env";
 import { longWriteDbLock } from "./lock";
 import { logger } from "./logger";
 import { uniq } from "./misc";
-import { compact } from "./utils";
 
 export class Database {
   static async detectUpgrade() {
@@ -81,17 +80,14 @@ export class Database {
       const albums = await getAlbums(user._id.toString(), albumIds);
       await storeTrackAlbumArtist({ albums });
     }
-    const allAlbums = await getAlbumsWithoutArtist();
-    if (allAlbums.length > 0) {
-      const artistIds = uniq(compact(allAlbums.map((t) => t.artists[t.index])));
-      logger.info(
-        `Fixing missing artists for albums ${allAlbums.map((track) => track.id).join(",")} (${artistIds.join(",")})`,
-      );
+    const artistIds = await getMissingArtistIds();
+    if (artistIds.length > 0) {
+      logger.info(`Fixing missing artists (${artistIds.join(",")})`);
       const artists = await getArtists(user._id.toString(), artistIds);
       await storeTrackAlbumArtist({ artists });
     }
-    if (allInfos.length > 0 || allTracks.length > 0 || allAlbums.length > 0) {
-      const total = allInfos.length + allTracks.length + allAlbums.length;
+    if (allInfos.length > 0 || allTracks.length > 0 || artistIds.length > 0) {
+      const total = allInfos.length + allTracks.length + artistIds.length;
       logger.info(`Database fixed ${total} missing entries`);
     }
     longWriteDbLock.unlock();
