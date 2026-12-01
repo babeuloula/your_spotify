@@ -166,14 +166,11 @@ export const getMostListenedAlbumOfArtist = async (
   const res = await InfosModel.aggregate([
     { $match: { owner: user._id, primaryArtistId: artistId } },
     {
-      $lookup: {
-        from: "tracks",
-        localField: "id",
-        foreignField: "id",
-        as: "track",
+      $group: {
+        _id: "$albumId",
+        count: { $sum: 1 },
       },
     },
-    { $group: { _id: "$track.album", count: { $sum: 1 } } },
     { $sort: { count: -1 } },
     {
       $lookup: {
