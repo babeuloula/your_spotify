@@ -464,3 +464,34 @@ export const deleteInfos = (infoIds: string[]) =>
   InfosModel.deleteMany({
     _id: { $in: infoIds.map((id) => new Types.ObjectId(id)) },
   });
+
+// Users whose stats `viewer` is allowed to see: users who made their profile
+// public, or everyone for an admin. Only non-sensitive fields are returned.
+export const getViewableProfiles = async (viewer: User) => {
+  const users = await UserModel.find(
+    {
+      _id: { $ne: viewer._id },
+      ...(viewer.admin ? {} : { "settings.profilePublic": true }),
+    },
+    "username firstListenedAt settings.profilePublic",
+  ).lean();
+  const counts = await InfosModel.aggregate<{
+    _id: Types.ObjectId;
+    count: number;
+  }>([
+    {
+      $match: {
+        owner: { $in: users.map((user) => user._id) },
+        blacklistedBy: { $exists: 0 },
+      },
+    },
+    { $group: { _id: "$owner", count: { $sum: 1 } } },
+  ]);
+  return users.map((user) => ({
+    id: user._id.toString(),
+    username: user.username,
+    firstListenedAt: user.firstListenedAt,
+    profilePublic: user.settings?.profilePublic ?? false,
+    plays: counts.find((count) => count._id.equals(user._id))?.count ?? 0,
+  }));
+};

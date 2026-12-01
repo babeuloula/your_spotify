@@ -10,7 +10,10 @@ import {
 import { getAppropriateTimesplitFromRange } from "./date";
 import i18n from "./i18n";
 import { selectAccounts } from "./redux/modules/admin/selector";
-import { selectUser } from "./redux/modules/user/selector";
+import {
+  selectStatsUser,
+  selectUser,
+} from "./redux/modules/user/selector";
 import type { SavedInterval } from "./redux/modules/user/types";
 import { LocalStorage } from "./storage";
 import { getMinOfArray } from "./tools";
@@ -230,7 +233,7 @@ export function queryToIntervalDetail(
 
 export function useQueryToRawIntervalDetail(prefix: string) {
   const [query] = useSearchParams();
-  const user = useSelector(selectUser);
+  const user = useSelector(selectStatsUser);
   return getRawIntervalDetail(
     queryToIntervalDetail(query, prefix),
     user ?? undefined,

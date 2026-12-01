@@ -178,6 +178,25 @@
   "layout": {
     "viewing_as_guest": "You are viewing as guest"
   },
+  "community": {
+    "sider": "Community",
+    "title": "Community",
+    "subtitle": "Stats of the other users of this instance",
+    "users": "Users",
+    "empty": "No other user shares their stats yet",
+    "plays_one": "{{count, number}} play",
+    "plays_other": "{{count, number}} plays",
+    "since": "since {{date}}",
+    "private_admin": "Private (admin access)",
+    "viewing_as": "You are viewing the stats of {{username}} (read-only)",
+    "back_to_mine": "Back to my stats",
+    "settings": {
+      "title": "Community",
+      "label": "Share my stats with the other users",
+      "help": "When enabled, the other logged-in users of this instance can browse your stats (read-only) from the Community page. Administrators can always view every user's stats.",
+      "error": "Could not change the visibility of your stats"
+    }
+  },
   "logout": {
     "in_progress": "You are being logged out"
   },

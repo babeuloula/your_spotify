@@ -1,5 +1,5 @@
 import { createAction, createReducer } from "@reduxjs/toolkit";
-import { api } from "../../../apis/api";
+import { api, CommunityProfile } from "../../../apis/api";
 import {
   getPersistedIntervalDetail,
   presetIntervals,
@@ -11,6 +11,7 @@ import {
   generateNewPublicToken,
   setDarkMode,
   setSavedIntervals,
+  setProfilePublic,
 } from "./thunk";
 import { ReduxIntervalDetail, User } from "./types";
 import { intervalDetailToRedux } from "./utils";
@@ -20,6 +21,8 @@ interface UserReducer {
   user: User | null;
   intervalDetail: ReduxIntervalDetail;
   publicToken: string | null;
+  // Other user whose stats are being viewed, read-only
+  viewAs: CommunityProfile | null;
 }
 
 const initialState: UserReducer = {
@@ -30,6 +33,7 @@ const initialState: UserReducer = {
     getPersistedIntervalDetail() ?? presetIntervals[0],
   ),
   publicToken: null,
+  viewAs: null,
 };
 
 export const logout = createAction("@user/logout");
@@ -38,11 +42,21 @@ export const setDataInterval =
 export const setPublicToken = createAction<string | null>(
   "@user/set-public-token",
 );
+export const setViewAs = createAction<CommunityProfile | null>(
+  "@user/set-view-as",
+);
 export default createReducer(initialState, (builder) => {
   builder.addCase(logout, (state) => {
     state.user = null;
     state.publicToken = null;
     api.publicToken = null;
+    state.viewAs = null;
+    api.viewAs = null;
+  });
+
+  builder.addCase(setViewAs, (state, { payload }) => {
+    state.viewAs = payload;
+    api.viewAs = payload?.id ?? null;
   });
 
   builder.addCase(setPublicToken, (state, { payload }) => {
@@ -94,5 +108,17 @@ export default createReducer(initialState, (builder) => {
       return;
     }
     state.user.settings.savedIntervals = arg;
+  });
+
+  builder.addCase(setProfilePublic.pending, (state, { meta: { arg } }) => {
+    if (state.user) {
+      state.user.settings.profilePublic = arg;
+    }
+  });
+
+  builder.addCase(setProfilePublic.rejected, (state, { meta: { arg } }) => {
+    if (state.user) {
+      state.user.settings.profilePublic = !arg;
+    }
   });
 });

@@ -178,6 +178,25 @@
   "layout": {
     "viewing_as_guest": "Vous consultez en tant qu'invité"
   },
+  "community": {
+    "sider": "Communauté",
+    "title": "Communauté",
+    "subtitle": "Les statistiques des autres utilisateurs de cette instance",
+    "users": "Utilisateurs",
+    "empty": "Aucun autre utilisateur ne partage encore ses statistiques",
+    "plays_one": "{{count, number}} écoute",
+    "plays_other": "{{count, number}} écoutes",
+    "since": "depuis le {{date}}",
+    "private_admin": "Privé (accès administrateur)",
+    "viewing_as": "Vous consultez les statistiques de {{username}} (lecture seule)",
+    "back_to_mine": "Revenir à mes statistiques",
+    "settings": {
+      "title": "Communauté",
+      "label": "Partager mes statistiques avec les autres utilisateurs",
+      "help": "Une fois activé, les autres utilisateurs connectés de cette instance peuvent consulter vos statistiques (en lecture seule) depuis la page Communauté. Les administrateurs peuvent toujours consulter les statistiques de tous les utilisateurs.",
+      "error": "Impossible de modifier la visibilité de vos statistiques"
+    }
+  },
   "logout": {
     "in_progress": "Déconnexion en cours"
   },

@@ -20,16 +20,32 @@ import {
   CategoryOutlined,
   AutoAwesome,
   AutoAwesomeOutlined,
+  People,
+  PeopleOutlined,
 } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
+import { api } from "../../../services/apis/api";
+import { useConditionalAPI } from "../../../services/hooks/hooks";
 import { selectAffinityEnabled } from "../../../services/redux/modules/settings/selector";
+import {
+  selectUser,
+  selectViewAs,
+} from "../../../services/redux/modules/user/selector";
 import { compact } from "../../../services/tools";
 import { SiderCategory } from "./types";
 
 export function useLinks() {
   const { t } = useTranslation();
   const affinityEnabled = useSelector(selectAffinityEnabled);
+  const user = useSelector(selectUser);
+  const viewAs = useSelector(selectViewAs);
+  // Guests cannot browse the other users of the instance
+  const [profiles] = useConditionalAPI(
+    Boolean(user && !user.isGuest),
+    api.community,
+  );
+  const communityEnabled = (profiles?.length ?? 0) > 0;
 
   const result: Array<SiderCategory> = compact([
     {
@@ -90,29 +106,43 @@ export function useLinks() {
         },
       ],
     },
-    affinityEnabled
+    affinityEnabled || communityEnabled
       ? {
           label: t("sider.with_people"),
-          items: [
-            {
-              label: t("sider.affinity"),
-              link: "/collaborative/affinity",
-              icon: <MusicNoteOutlined />,
-              iconOn: <MusicNote />,
-              restrict: "guest",
-            },
-          ],
+          items: compact([
+            affinityEnabled
+              ? {
+                  label: t("sider.affinity"),
+                  link: "/collaborative/affinity",
+                  icon: <MusicNoteOutlined />,
+                  iconOn: <MusicNote />,
+                  restrict: "guest" as const,
+                }
+              : undefined,
+            communityEnabled
+              ? {
+                  label: t("community.sider"),
+                  link: "/community",
+                  icon: <PeopleOutlined />,
+                  iconOn: <People />,
+                  restrict: "guest" as const,
+                }
+              : undefined,
+          ]),
         }
       : undefined,
     {
       label: t("sider.settings_category"),
-      items: [
-        {
-          label: t("sider.share"),
-          link: "/share",
-          icon: <ShareOutlined />,
-          iconOn: <Share />,
-        },
+      items: compact([
+        // The share link would point to the logged user's own stats
+        viewAs
+          ? undefined
+          : {
+              label: t("sider.share"),
+              link: "/share",
+              icon: <ShareOutlined />,
+              iconOn: <Share />,
+            },
         {
           label: t("sider.settings"),
           link: "/settings/account",
@@ -125,7 +155,7 @@ export function useLinks() {
           icon: <ExitToApp />,
           iconOn: <ExitToApp />,
         },
-      ],
+      ]),
     },
   ]);
   return result;

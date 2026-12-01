@@ -6,6 +6,7 @@ import { detailIntervalToQuery } from "../intervals";
 import {
   selectIntervalDetail,
   selectUser,
+  selectViewAs,
 } from "../redux/modules/user/selector";
 import { UnboxPromise } from "../types";
 import { useNavigate } from "./useNavigate";
@@ -113,10 +114,13 @@ export function useSheetState() {
   return [open, onOpen, onClose] as const;
 }
 
+// Also true when viewing another user's stats: hides the actions that would
+// apply to the logged user (blacklist, playlists...)
 export function useIsGuest() {
   const user = useSelector(selectUser);
+  const viewAs = useSelector(selectViewAs);
 
-  return !!user?.isGuest;
+  return !!user?.isGuest || !!viewAs;
 }
 
 export function useResizeDebounce(

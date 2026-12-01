@@ -36,6 +36,7 @@ export interface User {
     language?: string;
     blacklistedArtists: string[] | undefined;
     savedIntervals?: SavedInterval[];
+    profilePublic?: boolean;
   };
   publicToken: string | null;
   firstListenedAt: string;
