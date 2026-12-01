@@ -19,12 +19,13 @@ interface ExportedInfo {
   durationMs?: number;
 }
 
-const BATCH_SIZE = 1000;
+export const EXPORT_BATCH_SIZE = 1000;
+const BATCH_SIZE = EXPORT_BATCH_SIZE;
 // Names are cached during an export, the cache is reset past this size so
 // that the memory used stays bounded whatever the size of the library
 const MAX_CACHE_SIZE = 50_000;
 
-class NameCache<T> {
+export class NameCache<T> {
   private cache = new Map<string, T | null>();
 
   constructor(private fetch: (ids: string[]) => Promise<[string, T][]>) {}
