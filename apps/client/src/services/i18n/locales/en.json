@@ -1,0 +1,11 @@
+{
+  "settings": {
+    "language": {
+      "title": "Language",
+      "description": "Language of the application for this user.",
+      "label": "Language",
+      "follow_browser": "Follow browser",
+      "error": "Could not update the language"
+    }
+  }
+}

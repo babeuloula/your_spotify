@@ -1,5 +1,6 @@
 import { api } from "../../../apis/api";
 import { DateFormatter } from "../../../date";
+import { applyLanguage } from "../../../i18n";
 import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
 import { selectIsPublic } from "./selector";
@@ -13,8 +14,10 @@ export const checkLogged = myAsyncThunk<User | null, void>(
       if (data.status) {
         if (data.user.isGuest) {
           DateFormatter.setCurrentUsedDateFormat("default");
+          applyLanguage("default");
         } else {
           DateFormatter.setCurrentUsedDateFormat(data.user.settings.dateFormat);
+          applyLanguage(data.user.settings.language ?? "default");
         }
         return data.user;
       } else {

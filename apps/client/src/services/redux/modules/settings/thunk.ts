@@ -1,3 +1,4 @@
+import i18n from "../../../i18n";
 import { api } from "../../../apis/api";
 import { GlobalPreferences } from "../../../types";
 import { myAsyncThunk } from "../../tools";
@@ -167,3 +168,22 @@ export const changeStatUnit = myAsyncThunk<
     throw e;
   }
 });
+
+export const changeLanguage = myAsyncThunk<void, string>(
+  "@settings/change-language",
+  async (newLanguage, tapi) => {
+    try {
+      await api.setSetting("language", newLanguage);
+      await tapi.dispatch(checkLogged());
+    } catch (e) {
+      console.error(e);
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: i18n.t("settings.language.error"),
+        }),
+      );
+      throw e;
+    }
+  },
+);
