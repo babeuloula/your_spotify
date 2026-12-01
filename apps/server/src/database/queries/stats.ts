@@ -470,6 +470,7 @@ export const getBest = (
   end: Date,
   nb: number,
   offset: number,
+  order: "asc" | "desc" = "desc",
 ) =>
   InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
@@ -488,7 +489,12 @@ export const getBest = (
     {
       $facet: {
         infos: [
-          { $sort: { [getTrackSortType(user)]: -1, _id: 1 } },
+          {
+            $sort: {
+              [getTrackSortType(user)]: order === "asc" ? 1 : -1,
+              _id: 1,
+            },
+          },
           { $skip: offset },
           { $limit: nb },
         ],

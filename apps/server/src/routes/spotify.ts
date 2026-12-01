@@ -297,36 +297,55 @@ const intervalPerSchemaNbOffset = z.object({
   offset: z.preprocess(toNumber, z.number().min(0).default(0)),
 });
 
+const topSchema = intervalPerSchemaNbOffset.extend({
+  order: z.enum(["asc", "desc"]).default("desc"),
+});
+
 router.get("/top/songs", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const { start, end, nb, offset } = validate(
-    req.query,
-    intervalPerSchemaNbOffset,
-  );
+  const { start, end, nb, offset, order } = validate(req.query, topSchema);
 
-  const result = await getBest(ItemType.track, user, start, end, nb, offset);
+  const result = await getBest(
+    ItemType.track,
+    user,
+    start,
+    end,
+    nb,
+    offset,
+    order,
+  );
   res.status(200).send(result);
 });
 
 router.get("/top/artists", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const { start, end, nb, offset } = validate(
-    req.query,
-    intervalPerSchemaNbOffset,
-  );
+  const { start, end, nb, offset, order } = validate(req.query, topSchema);
 
-  const result = await getBest(ItemType.artist, user, start, end, nb, offset);
+  const result = await getBest(
+    ItemType.artist,
+    user,
+    start,
+    end,
+    nb,
+    offset,
+    order,
+  );
   res.status(200).send(result);
 });
 
 router.get("/top/albums", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const { start, end, nb, offset } = validate(
-    req.query,
-    intervalPerSchemaNbOffset,
-  );
+  const { start, end, nb, offset, order } = validate(req.query, topSchema);
 
-  const result = await getBest(ItemType.album, user, start, end, nb, offset);
+  const result = await getBest(
+    ItemType.album,
+    user,
+    start,
+    end,
+    nb,
+    offset,
+    order,
+  );
   res.status(200).send(result);
 });
 

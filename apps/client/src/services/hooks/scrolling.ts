@@ -29,6 +29,8 @@ export function useInfiniteScroll<T>(
     offset: number,
   ) => Promise<{ data: T[] }>,
   filter?: (item: T) => boolean,
+  // Any other value the list depends on: changing it reloads from scratch
+  resetKey?: unknown,
 ) {
   const [items, setItems] = useState<T[]>([]);
   const [hasMore, setHasMore] = useState(true);
@@ -99,7 +101,7 @@ export function useInfiniteScroll<T>(
     }, 0);
 
     return () => clearTimeout(timeout);
-  }, [interval]);
+  }, [interval, resetKey]);
 
   useEffect(() => {
     if (autoFillCycle === 0 || !hasMore) return;

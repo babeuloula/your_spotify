@@ -19,6 +19,7 @@ import { RightClickable } from "../../../components/RightClickable/RightClickabl
 import { TrackSelectionPopup } from "../../../components/History/Track/TrackSelectionPopup";
 import Track from "./Track";
 import TrackHeader from "./Track/TrackHeader";
+import { TopOrderToggle, useTopOrder } from "../TopOrder";
 import s from "./index.module.css";
 import { PlaylistContext } from "../../../services/redux/modules/playlist/types";
 
@@ -26,9 +27,13 @@ export default function Songs() {
   const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
 
+  const [order, setOrder] = useTopOrder();
   const { items, hasMore, onNext } = useInfiniteScroll(
     interval,
-    api.getBestSongs,
+    (start, end, nb, offset) =>
+      api.getBestSongs(start, end, nb, offset, order),
+    undefined,
+    order,
   );
 
   const context: PlaylistContext = {
@@ -45,13 +50,21 @@ export default function Songs() {
       <div>
         <Header
           title={t("tops.songs.title")}
-          subtitle={t("tops.songs.subtitle")}
+          subtitle={t(
+            order === "asc" ? "tops.songs.subtitle_asc" : "tops.songs.subtitle",
+          )}
         />
         <div className={s.content}>
           <TitleCard
             noBorder
             title={t("tops.songs.title")}
-            right={<AddToPlaylist context={context} />}>
+            right={
+              <div className={s.actions}>
+                <TopOrderToggle value={order} onChange={setOrder} />
+                {/* The "top" playlist is built from the most listened songs */}
+                {order === "desc" && <AddToPlaylist context={context} />}
+              </div>
+            }>
             <SelectableContextProvider
               selected={selectedTracks}
               setSelected={setSelectedTracks}>
