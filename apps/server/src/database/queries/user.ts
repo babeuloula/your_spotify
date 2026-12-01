@@ -381,6 +381,67 @@ export const deleteUserInfos = async (userId: string, infoIds: string[]) => {
   return deletedCount;
 };
 
+export interface HistoryExportItem {
+  played_at: Date;
+  durationMs?: number;
+  id: string;
+  primaryArtistId?: string;
+  artistIds?: string[];
+  track?: { name: string; uri: string };
+  album?: { name: string; uri: string };
+  artists: { id: string; name: string; uri: string }[];
+}
+
+// Every play of a user, oldest first, with the names needed by the export.
+// Returns a cursor so that a large history is never loaded at once.
+export const getHistoryExportCursor = (userId: string) =>
+  InfosModel.aggregate<HistoryExportItem>([
+    { $match: { owner: new Types.ObjectId(userId) } },
+    { $sort: { played_at: 1 } },
+    {
+      $lookup: {
+        from: "tracks",
+        localField: "id",
+        foreignField: "id",
+        as: "track",
+        pipeline: [{ $project: { _id: 0, name: 1, uri: 1 } }],
+      },
+    },
+    {
+      $lookup: {
+        from: "albums",
+        localField: "albumId",
+        foreignField: "id",
+        as: "album",
+        pipeline: [{ $project: { _id: 0, name: 1, uri: 1 } }],
+      },
+    },
+    {
+      $lookup: {
+        from: "artists",
+        localField: "artistIds",
+        foreignField: "id",
+        as: "artists",
+        pipeline: [{ $project: { _id: 0, id: 1, name: 1, uri: 1 } }],
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        played_at: 1,
+        durationMs: 1,
+        id: 1,
+        primaryArtistId: 1,
+        artistIds: 1,
+        track: { $first: "$track" },
+        album: { $first: "$album" },
+        artists: 1,
+      },
+    },
+  ])
+    .allowDiskUse(true)
+    .cursor({ batchSize: 500 });
+
 export const getAllAdmins = () => UserModel.find({ admin: true });
 
 export const setUserAdmin = (userId: string, admin: boolean) =>

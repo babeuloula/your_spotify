@@ -82,6 +82,12 @@
         "clean_up": "Nettoyer"
       }
     },
+    "export_history": {
+      "title": "Exporter l'historique",
+      "description": "Téléchargez toutes vos écoutes dans un fichier JSON, dans un format proche de l'historique d'écoute étendu de Spotify. Le fichier peut être réimporté avec l'import « Historique d'écoute étendu ».",
+      "label": "Votre historique d'écoute",
+      "button": "Exporter mon historique (JSON)"
+    },
     "public_token": {
       "title": "Jeton public",
       "disclaimer": "L'URL générée permet à toute personne qui la possède de consulter vos statistiques sans limite de durée. Elle ne pourra effectuer aucune action modifiant votre compte. La régénérer rend immédiatement l'ancien lien invalide. Vous pouvez aussi partager la page que vous consultez avec le bouton <code>Partager cette page</code> du menu latéral.",

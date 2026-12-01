@@ -173,6 +173,7 @@ export const api = {
       start,
       end,
     }),
+  historyExportUrl: () => `${axios.defaults.baseURL}/spotify/history/export`,
   deleteHistory: (ids: string[]) =>
     axios.delete<{ deleted: number }>("/spotify/history", { data: { ids } }),
   mostListened: (start: Date, end: Date, timeSplit: Timesplit) =>
