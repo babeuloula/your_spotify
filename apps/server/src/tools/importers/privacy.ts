@@ -67,8 +67,11 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
   };
 
   storeItems = async (userId: string, items: RecentlyPlayedTrack[]) => {
-    const { tracks, albums, artists, tracksBySpotifyId } =
-      await getTracksAlbumsArtists(userId, items.map((it) => it.track));
+    const { tracks, albums, artists, tracksBySpotifyId } = await retryPromise(
+      () => getTracksAlbumsArtists(userId, items.map((it) => it.track)),
+      10,
+      30,
+    );
     await storeTrackAlbumArtist({ tracks, albums, artists });
     const finalInfos: Omit<Infos, "owner">[] = [];
     for (let i = 0; i < items.length; i += 1) {
