@@ -191,6 +191,10 @@
       "unknown": "Logging in with Spotify failed. Please try again later."
     }
   },
+  "spotify_attribution": {
+    "open_in_spotify": "Open in Spotify",
+    "provided_by": "Content provided by Spotify"
+  },
   "spotify_auth_refresh": {
     "title": "Refresh your Spotify authorization",
     "expired": "Your Spotify authorization has expired or was revoked, and the tracking of your listening history has stopped. Refresh it to resume tracking.",

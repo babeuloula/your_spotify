@@ -191,6 +191,10 @@
       "unknown": "La connexion avec Spotify a échoué. Réessayez plus tard."
     }
   },
+  "spotify_attribution": {
+    "open_in_spotify": "Ouvrir dans Spotify",
+    "provided_by": "Contenu fourni par Spotify"
+  },
   "spotify_auth_refresh": {
     "title": "Renouvelez votre autorisation Spotify",
     "expired": "Votre autorisation Spotify a expiré ou a été révoquée, et le suivi de votre historique d'écoute est arrêté. Renouvelez-la pour le reprendre.",

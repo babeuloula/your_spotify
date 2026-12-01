@@ -6,6 +6,7 @@ import { useSearchParams } from "react-router-dom";
 import { Checkbox } from "@mui/material";
 import clsx from "clsx";
 import Text from "../../../components/Text";
+import { SpotifyAttribution } from "../../../components/SpotifyLink";
 import { selectUser } from "../../../services/redux/modules/user/selector";
 import { getSpotifyLogUrl } from "../../../services/tools";
 import s from "../index.module.css";
@@ -117,6 +118,7 @@ export default function Login() {
           <Text size="normal">{t("login.remember_me")}</Text>
         </button>
       </div>
+      <SpotifyAttribution className={s.attribution} />
     </div>
   );
 }

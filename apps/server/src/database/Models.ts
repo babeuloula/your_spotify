@@ -1,5 +1,6 @@
 import { Schema, model } from "mongoose";
 
+import { registerStatsCacheInvalidation } from "../tools/statsCache";
 import { AlbumSchema } from "./schemas/album";
 import { ArtistSchema } from "./schemas/artist";
 import { GlobalPreferencesSchema } from "./schemas/globalPreference";
@@ -30,6 +31,11 @@ const allowDiskUseForAggregations = (schema: Schema<any>) => {
   ImporterStateSchema,
   PrivateDataSchema,
 ].forEach(allowDiskUseForAggregations);
+
+// Stats are computed from these collections
+[InfosSchema, TrackSchema, AlbumSchema, ArtistSchema].forEach(
+  registerStatsCacheInvalidation,
+);
 
 export const UserModel = model("User", UserSchema);
 export const InfosModel = model("Infos", InfosSchema);

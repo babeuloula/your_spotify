@@ -2,6 +2,7 @@ import { CircularProgress, Grid } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { TimelapseOutlined } from "@mui/icons-material";
 import Header from "../../components/Header";
+import SpotifyLink from "../../components/SpotifyLink";
 import { AlbumStatsResponse } from "../../services/apis/api";
 import InlineArtist from "../../components/InlineArtist";
 import IdealImage from "../../components/IdealImage";
@@ -35,6 +36,7 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
             alt={t("album.image_alt")}
           />
         }
+        right={<SpotifyLink type="album" id={stats.album.id} />}
         title={stats.album.name}
         subtitle={stats.artists.map((artist, k) => (
           <>
