@@ -1,0 +1,144 @@
+{
+  "tops": {
+    "songs": {
+      "title": "Top titres",
+      "subtitle": "Voici les titres que vous avez le plus écoutés"
+    },
+    "artists": {
+      "title": "Top artistes",
+      "subtitle": "Voici les artistes que vous avez le plus écoutés"
+    },
+    "albums": {
+      "title": "Top albums",
+      "subtitle": "Voici les albums que vous avez le plus écoutés"
+    },
+    "columns": {
+      "title": "Titre",
+      "album_name": "Nom de l'album",
+      "artist_name": "Nom de l'artiste",
+      "genres": "Genres",
+      "duration": "Durée",
+      "count": "Écoutes",
+      "total": "Total"
+    },
+    "album_cover": "Pochette de l'album",
+    "artist_cover": "Photo de l'artiste"
+  },
+  "artist": {
+    "loading": "Chargement de vos statistiques",
+    "not_found": "Vous n'avez jamais écouté cet artiste, il s'agit peut-être de quelqu'un d'autre inscrit sur cette instance",
+    "image_alt": "Artiste",
+    "songs_listened": "Titres écoutés",
+    "top_two_months": "Les deux mois où vous avez le plus écouté {{name}}",
+    "period_count_one": "{{count}} écoute ({{percent}} % du total)",
+    "period_count_other": "{{count}} écoutes ({{percent}} % du total)",
+    "most_listened_tracks": "Titres les plus écoutés",
+    "most_listened_albums": "Albums les plus écoutés",
+    "album_cover": "Pochette de l'album",
+    "times_one": "{{count}} écoute",
+    "times_other": "{{count}} écoutes",
+    "rank_loading": "Chargement du classement de l'artiste",
+    "first_and_last": {
+      "title": "Première et dernière écoute",
+      "last_listened_on": "Dernière écoute : {{date}}",
+      "first_listened_on": "Première écoute : {{date}}",
+      "cover": "Pochette"
+    },
+    "day_repartition": {
+      "title": "Répartition de vos écoutes dans la journée",
+      "hour": "{{hour}} h",
+      "percent": "{{value}} % de vos écoutes",
+      "songs_one": "{{count}} titre sur {{total}}",
+      "songs_other": "{{count}} titres sur {{total}}",
+      "minutes_one": "{{count}} minute sur {{total}}",
+      "minutes_other": "{{count}} minutes sur {{total}}"
+    }
+  },
+  "album": {
+    "loading": "Chargement de vos statistiques",
+    "not_found": "Vous n'avez jamais écouté cet album, il s'agit peut-être de quelqu'un d'autre inscrit sur cette instance",
+    "image_alt": "Album",
+    "context": "Contexte",
+    "artist": "Artiste",
+    "duration_tracks_one": "{{duration}} ({{count}} titre)",
+    "duration_tracks_other": "{{duration}} ({{count}} titres)",
+    "total_duration": "Durée totale",
+    "most_listened_tracks": "Titres les plus écoutés",
+    "cover": "Pochette de l'album",
+    "times_one": "{{count}} écoute",
+    "times_other": "{{count}} écoutes",
+    "rank_loading": "Chargement du classement de l'album"
+  },
+  "track": {
+    "loading": "Chargement de vos statistiques",
+    "not_found": "Vous n'avez jamais écouté ce titre, il s'agit peut-être de quelqu'un d'autre inscrit sur cette instance",
+    "image_alt": "Album",
+    "artists": "Artistes",
+    "main_artist": "Artiste principal",
+    "featured_artist": "Artiste invité",
+    "listened_on": "Écouté sur",
+    "times_one": "{{count}} écoute",
+    "times_other": "{{count}} écoutes",
+    "times_listened": "Nombre d'écoutes",
+    "top_two_months": "Les deux mois où vous avez le plus écouté {{name}}",
+    "period_count_one": "{{count}} écoute ({{percent}} % du total)",
+    "period_count_other": "{{count}} écoutes ({{percent}} % du total)",
+    "recently_played_on": "Écouté récemment sur",
+    "rank_loading": "Chargement du classement du titre",
+    "first_and_last": {
+      "title": "Première et dernière écoute",
+      "last_listened": "Dernière écoute",
+      "first_listened": "Première écoute",
+      "on": ": {{date}}"
+    }
+  },
+  "playlist": {
+    "create": "Créer une playlist",
+    "dialog": {
+      "title": "Ajouter à une playlist",
+      "description": "Sélectionnez une playlist à laquelle ajouter les titres, ou créez-en une nouvelle.",
+      "tab_create": "Créer",
+      "tab_existing": "Ajouter à une playlist existante",
+      "name_placeholder": "Nom de la playlist...",
+      "select": "Sélectionnez une playlist",
+      "cover": "Image de la playlist",
+      "add": "Ajouter",
+      "create": "Créer"
+    },
+    "count": {
+      "label": "Nombre de titres",
+      "custom": "Personnalisé",
+      "custom_placeholder": "Nombre personnalisé"
+    }
+  },
+  "search": {
+    "button": "Rechercher...",
+    "placeholder": "Rechercher : {{types}}...",
+    "types": {
+      "artist": "artiste",
+      "track": "titre",
+      "album": "album"
+    },
+    "results_one": "{{count}} résultat",
+    "results_other": "{{count}} résultats",
+    "sections": {
+      "tracks": "Titres",
+      "artists": "Artistes",
+      "albums": "Albums"
+    }
+  },
+  "track_options": {
+    "play": "Lire",
+    "add_to_playlist": "Ajouter à une playlist"
+  },
+  "blacklist": {
+    "action": "Mettre en liste noire",
+    "unaction": "Retirer de la liste noire",
+    "confirm_title": "Voulez-vous vraiment mettre {{name}} en liste noire ?",
+    "confirm_message": "Cet artiste sera masqué de toutes les statistiques calculées et de l'historique d'écoute.",
+    "confirm_button": "J'ai compris, mettre {{name}} en liste noire",
+    "unconfirm_title": "Voulez-vous vraiment retirer {{name}} de la liste noire ?",
+    "unconfirm_message": "L'artiste réapparaîtra dans les statistiques calculées et dans l'historique d'écoute.",
+    "unconfirm_button": "J'ai compris, retirer {{name}} de la liste noire"
+  }
+}

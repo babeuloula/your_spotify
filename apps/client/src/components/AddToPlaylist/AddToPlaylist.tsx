@@ -1,4 +1,5 @@
 import { Button } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useIsGuest } from "../../services/hooks/hooks";
 import { setPlaylistContext } from "../../services/redux/modules/playlist/reducer";
 import { PlaylistContext } from "../../services/redux/modules/playlist/types";
@@ -9,6 +10,7 @@ interface AddToPlaylistProps {
 }
 
 export default function AddToPlaylist({ context }: AddToPlaylistProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const isGuest = useIsGuest();
 
@@ -20,5 +22,5 @@ export default function AddToPlaylist({ context }: AddToPlaylistProps) {
     return null;
   }
 
-  return <Button onClick={add}>Create playlist</Button>;
+  return <Button onClick={add}>{t("playlist.create")}</Button>;
 }

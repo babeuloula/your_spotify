@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ReactNode } from "react";
 import { SpotifyImage } from "../../../services/types";
 import TitleCard from "../../../components/TitleCard";
@@ -23,8 +24,9 @@ export default function FirstAndLast({
   firstElement,
   lastElement,
 }: FirstAndLastProps) {
+  const { t } = useTranslation();
   return (
-    <TitleCard title="First and last time listened">
+    <TitleCard title={t("artist.first_and_last.title")}>
       <div className={s.item}>
         <ImageTwoLines
           image={
@@ -32,11 +34,13 @@ export default function FirstAndLast({
               className={s.cover}
               images={lastImages}
               size={48}
-              alt="album cover"
+              alt={t("artist.album_cover")}
             />
           }
           first={lastElement}
-          second={`Last listened on ${DateFormatter.listenedAt(new Date(lastDate))}`}
+          second={t("artist.first_and_last.last_listened_on", {
+            date: DateFormatter.listenedAt(new Date(lastDate)),
+          })}
         />
       </div>
       <div className={s.item}>
@@ -46,11 +50,13 @@ export default function FirstAndLast({
               className={s.cover}
               images={firstImages}
               size={48}
-              alt="cover"
+              alt={t("artist.first_and_last.cover")}
             />
           }
           first={firstElement}
-          second={`First listened on ${DateFormatter.listenedAt(new Date(firstDate))}`}
+          second={t("artist.first_and_last.first_listened_on", {
+            date: DateFormatter.listenedAt(new Date(firstDate)),
+          })}
         />
       </div>
     </TitleCard>

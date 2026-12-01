@@ -1,6 +1,7 @@
 import { Popover } from "@mui/material";
 import clsx from "clsx";
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../../services/apis/api";
 import { useConditionalAPI } from "../../services/hooks/hooks";
 import { Album, Artist, Track } from "../../services/types";
@@ -25,6 +26,7 @@ export default function SiderSearch({
   inputClassname,
   showShortcut,
 }: SiderSearchProps) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [results, loading] = useConditionalAPI(
     search.length >= 3,
@@ -70,7 +72,7 @@ export default function SiderSearch({
         className={clsx(s.input, inputClassname)}
         role="button"
         onClick={() => setOpen(true)}>
-        Search...
+        {t("search.button")}
         {showShortcut && (
           <AbsoluteShortcut sequence="Meta+k" right={8} top={8} />
         )}

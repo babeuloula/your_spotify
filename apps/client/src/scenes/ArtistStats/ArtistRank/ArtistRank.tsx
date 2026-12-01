@@ -1,5 +1,6 @@
 import { CircularProgress } from "@mui/material";
 import clsx from "clsx";
+import { useTranslation } from "react-i18next";
 import InlineArtist from "../../../components/InlineArtist";
 import Text from "../../../components/Text";
 import { api } from "../../../services/apis/api";
@@ -12,6 +13,7 @@ interface ArtistRankProps {
 }
 
 export default function ArtistRank({ artistId }: ArtistRankProps) {
+  const { t } = useTranslation();
   const artistRank = useAPI(api.getArtistRank, artistId);
 
   const ids = artistRank?.results.map((r) => r.id) ?? [];
@@ -23,7 +25,7 @@ export default function ArtistRank({ artistId }: ArtistRankProps) {
     return (
       <div className={s.loading}>
         <CircularProgress size={24} />
-        <Text size="normal">Artist rank is loading</Text>
+        <Text size="normal">{t("artist.rank_loading")}</Text>
       </div>
     );
   }

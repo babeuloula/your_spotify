@@ -13,6 +13,7 @@ import { AutoHeight } from "../../autoHeight/autoHeight";
 import { CircularProgress } from "@mui/material";
 import { useKeyNavigation } from "../../../services/hooks/useKeyNavigation";
 import { useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useMobile } from "../../../services/hooks/hooks";
 
 interface SearchPaperProps {
@@ -44,6 +45,7 @@ export function SearchPaper({
   onArtistClick,
   displays,
 }: SearchPaperProps) {
+  const { t } = useTranslation();
   const contentRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [isMobile] = useMobile();
@@ -63,13 +65,17 @@ export function SearchPaper({
           className={s.search}
           value={text}
           onChange={(ev) => onChangeText(ev.target.value)}
-          placeholder={`Search for an ${displays.join(", ")}...`}
+          placeholder={t("search.placeholder", {
+            types: displays
+              .map((display) => t(`search.types.${display}`))
+              .join(", "),
+          })}
         />
         {loading ? (
           <CircularProgress size={20} style={{ color: "var(--text-grey)" }} />
         ) : isMobile ? null : (
           <Text size="big" greyed className={s.resultcount}>
-            {resultCount} results
+            {t("search.results", { count: resultCount })}
           </Text>
         )}
       </div>
@@ -77,7 +83,7 @@ export function SearchPaper({
         <AutoHeight maxHeight={400}>
           <div className={s.innercontent}>
             <Section
-              title="Tracks"
+              title={t("search.sections.tracks")}
               items={tracks}
               getContent={(item) => [
                 item.name,
@@ -87,14 +93,14 @@ export function SearchPaper({
               onClick={onTrackClick}
             />
             <Section
-              title="Artists"
+              title={t("search.sections.artists")}
               items={artists}
               getContent={(item) => [item.name]}
               getImages={(item) => item.images}
               onClick={onArtistClick}
             />
             <Section
-              title="Albums"
+              title={t("search.sections.albums")}
               items={albums}
               getContent={(item) => [
                 item.name,

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import BlacklistArtistDialog from "../../../components/BlacklistArtistDialog";
 import ThreePoints from "../../../components/ThreePoints";
 import { ThreePointItem } from "../../../components/ThreePoints/ThreePoints";
@@ -15,15 +16,20 @@ export default function ArtistContextMenu({
   artistName,
   blacklisted,
 }: ArtistContextMenuProps) {
+  const { t } = useTranslation();
   const [open, setOpen, setClosed] = useSheetState();
 
   const items: Array<ThreePointItem> = compact([
     conditionalEntry(
-      { label: "Blacklist", onClick: setOpen, style: "destructive" },
+      { label: t("blacklist.action"), onClick: setOpen, style: "destructive" },
       !blacklisted,
     ),
     conditionalEntry(
-      { label: "Unblacklist", onClick: setOpen, style: "destructive" },
+      {
+        label: t("blacklist.unaction"),
+        onClick: setOpen,
+        style: "destructive",
+      },
       blacklisted,
     ),
   ]);

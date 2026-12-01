@@ -1,5 +1,6 @@
 import { CircularProgress } from "@mui/material";
 import clsx from "clsx";
+import { useTranslation } from "react-i18next";
 import InlineAlbum from "../../../components/InlineAlbum";
 import Text from "../../../components/Text";
 import { api } from "../../../services/apis/api";
@@ -12,6 +13,7 @@ interface AlbumRankProps {
 }
 
 export default function AlbumRank({ albumId }: AlbumRankProps) {
+  const { t } = useTranslation();
   const albumRank = useAPI(api.getAlbumRank, albumId);
 
   const ids = albumRank?.results.map((r) => r.id) ?? [];
@@ -22,7 +24,7 @@ export default function AlbumRank({ albumId }: AlbumRankProps) {
     return (
       <div className={s.loading}>
         <CircularProgress size={24} />
-        <Text size="normal">Album rank is loading</Text>
+        <Text size="normal">{t("album.rank_loading")}</Text>
       </div>
     );
   }

@@ -1,4 +1,5 @@
 import InfiniteScroll from "react-infinite-scroll-component";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import AddToPlaylist from "../../../components/AddToPlaylist";
 import { GridWrapper } from "../../../components/Grid";
@@ -22,6 +23,7 @@ import s from "./index.module.css";
 import { PlaylistContext } from "../../../services/redux/modules/playlist/types";
 
 export default function Songs() {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
 
   const { items, hasMore, onNext } = useInfiniteScroll(
@@ -42,13 +44,13 @@ export default function Songs() {
     <>
       <div>
         <Header
-          title="Top songs"
-          subtitle="Here are the songs you listened to the most"
+          title={t("tops.songs.title")}
+          subtitle={t("tops.songs.subtitle")}
         />
         <div className={s.content}>
           <TitleCard
             noBorder
-            title="Top songs"
+            title={t("tops.songs.title")}
             right={<AddToPlaylist context={context} />}>
             <SelectableContextProvider
               selected={selectedTracks}

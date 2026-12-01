@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { msToDuration } from "../../../../services/stats";
 import { Artist as ArtistType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
@@ -25,6 +26,7 @@ export default function Artist({
   totalCount,
   rank,
 }: ArtistProps) {
+  const { t } = useTranslation();
   const [isMobile, isTablet, isDesktop] = useMobile();
   const artistGrid = useArtistGrid();
 
@@ -45,7 +47,7 @@ export default function Artist({
         <IdealImage
           images={artist.images}
           size={48}
-          alt="Artist cover"
+          alt={t("tops.artist_cover")}
           className={s.cover}
           width={48}
           height={48}

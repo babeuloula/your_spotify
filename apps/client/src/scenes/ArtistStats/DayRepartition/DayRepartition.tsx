@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import ChartCard from "../../../components/ChartCard";
 import Bar from "../../../components/charts/Bar";
 import Tooltip from "../../../components/Tooltip";
@@ -14,6 +15,7 @@ export default function DayRepartition({
   stats,
   className,
 }: DayRepartitionProps) {
+  const { t } = useTranslation();
   const total = stats.reduce((acc, curr) => acc + curr.count, 0);
   const totalDuration = stats.reduce((acc, curr) => acc + curr.duration, 0);
   const data = Array.from(Array(24).keys()).map((idx) => {
@@ -27,22 +29,26 @@ export default function DayRepartition({
     };
   });
 
-  const tooltipTitle = ({ x }: any) => `${x}h`;
+  const tooltipTitle = ({ x }: any) =>
+    t("artist.day_repartition.hour", { hour: x });
   const tooltipValue = (payload: any, value: any) => (
     <div>
-      {`${value}% of your listening`}
+      {t("artist.day_repartition.percent", { value })}
       <br />
-      {`${payload.count} out of ${total} songs`}
+      {t("artist.day_repartition.songs", { count: payload.count, total })}
       <br />
-      {`${msToMinutes(payload.duration ?? 0)} out of ${msToMinutes(
-        totalDuration,
-      )} minutes`}
+      {t("artist.day_repartition.minutes", {
+        count: msToMinutes(payload.duration ?? 0),
+        total: msToMinutes(totalDuration),
+      })}
       <br />
     </div>
   );
 
   return (
-    <ChartCard title="Day repartition of your listening" className={className}>
+    <ChartCard
+      title={t("artist.day_repartition.title")}
+      className={className}>
       <Bar
         data={data}
         customTooltip={

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMobile } from "../../services/hooks/hooks";
 import { setPlaylistContext } from "../../services/redux/modules/playlist/reducer";
 import { playTrack } from "../../services/redux/modules/user/thunk";
@@ -14,6 +15,7 @@ export default function TrackOptionsContent({
   onClose,
   track,
 }: TrackOptionsContentProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [isMobile] = useMobile();
 
@@ -28,8 +30,10 @@ export default function TrackOptionsContent({
 
   return (
     <>
-      {isMobile && <MenuItem onClick={play}>Play</MenuItem>}
-      <MenuItem onClick={add}>Add to playlist</MenuItem>
+      {isMobile && (
+        <MenuItem onClick={play}>{t("track_options.play")}</MenuItem>
+      )}
+      <MenuItem onClick={add}>{t("track_options.add_to_playlist")}</MenuItem>
     </>
   );
 }

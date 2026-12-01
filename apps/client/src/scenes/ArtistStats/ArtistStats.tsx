@@ -1,4 +1,5 @@
 import { CircularProgress, Grid } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
 import TitleCard from "../../components/TitleCard";
@@ -24,6 +25,7 @@ interface ArtistStatsProps {
 }
 
 export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
+  const { t } = useTranslation();
   const blacklisted = useSelector(selectBlacklistedArtist(artistId));
 
   if (!stats) {
@@ -40,7 +42,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             className={s.headerimage}
             images={stats.artist.images}
             size={60}
-            alt="Artist"
+            alt={t("artist.image_alt")}
           />
         }
         right={
@@ -69,7 +71,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             spacing={2}
             sx={{ justifyContent: "flex-start", alignItems: "flex-start" }}>
             <Grid size={{ xs: 12 }}>
-              <TitleCard title="Songs listened">
+              <TitleCard title={t("artist.songs_listened")}>
                 <Text element="strong" size="big">
                   {stats.total.count}
                 </Text>
@@ -97,7 +99,9 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             </Grid>
             <Grid size={{ xs: 12 }}>
               <TitleCard
-                title={`Top two months you listened to ${stats.artist.name}`}>
+                title={t("artist.top_two_months", {
+                  name: stats.artist.name,
+                })}>
                 {bestPeriod && (
                   <div className={s.bestperiod}>
                     <Text element="strong" size="normal">
@@ -106,9 +110,12 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                       )}
                     </Text>
                     <Text size="normal">
-                      {bestPeriod.count} times (
-                      {Math.floor((bestPeriod.count / bestPeriod.total) * 100)}%
-                      of total time)
+                      {t("artist.period_count", {
+                        count: bestPeriod.count,
+                        percent: Math.floor(
+                          (bestPeriod.count / bestPeriod.total) * 100,
+                        ),
+                      })}
                     </Text>
                   </div>
                 )}
@@ -120,11 +127,13 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                       )}
                     </Text>
                     <Text size="normal">
-                      {secondBestPeriod.count} times (
-                      {Math.floor(
-                        (secondBestPeriod.count / secondBestPeriod.total) * 100,
-                      )}
-                      % of total time)
+                      {t("artist.period_count", {
+                        count: secondBestPeriod.count,
+                        percent: Math.floor(
+                          (secondBestPeriod.count / secondBestPeriod.total) *
+                            100,
+                        ),
+                      })}
                     </Text>
                   </div>
                 )}
@@ -140,7 +149,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
           <Grid container size={{ xs: 12, lg: 6 }} spacing={2}>
             <Grid size={{ xs: 12 }}>
               <TitleCard
-                title="Most listened tracks"
+                title={t("artist.most_listened_tracks")}
                 right={
                   <MostListenedTracksContextMenuButton artistId={artistId} />
                 }>
@@ -155,18 +164,18 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                           className={s.cardimg}
                           images={ml.track.album.images}
                           size={48}
-                          alt="album cover"
+                          alt={t("artist.album_cover")}
                         />
                       }
                       first={<InlineTrack track={ml.track} size="normal" />}
-                      second={`${ml.count} times`}
+                      second={t("artist.times", { count: ml.count })}
                     />
                   </div>
                 ))}
               </TitleCard>
             </Grid>
             <Grid size={{ xs: 12 }}>
-              <TitleCard title="Most listened albums">
+              <TitleCard title={t("artist.most_listened_albums")}>
                 {stats.albumMostListened.map((ml, k) => (
                   <div key={ml.album.id} className={s.ml}>
                     <Text element="strong" className={s.mlrank} size="big">
@@ -178,11 +187,11 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                           className={s.cardimg}
                           images={ml.album.images}
                           size={48}
-                          alt="album cover"
+                          alt={t("artist.album_cover")}
                         />
                       }
                       first={<InlineAlbum album={ml.album} size="normal" />}
-                      second={`${ml.count} times`}
+                      second={t("artist.times", { count: ml.count })}
                     />
                   </div>
                 ))}

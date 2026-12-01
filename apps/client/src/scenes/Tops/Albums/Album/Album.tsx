@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Fragment } from "react";
 import s from "./index.module.css";
 import { msToDuration } from "../../../../services/stats";
@@ -29,6 +30,7 @@ export default function Album({
   totalCount,
   rank,
 }: AlbumProps) {
+  const { t } = useTranslation();
   const [isMobile, _, isDesktop] = useMobile();
   const albumGrid = useAlbumGrid();
 
@@ -47,7 +49,7 @@ export default function Album({
         <IdealImage
           className={s.cover}
           images={album.images}
-          alt="Album cover"
+          alt={t("tops.album_cover")}
           size={48}
           width={48}
           height={48}

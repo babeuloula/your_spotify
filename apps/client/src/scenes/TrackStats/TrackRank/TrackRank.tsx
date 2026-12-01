@@ -1,5 +1,6 @@
 import { CircularProgress } from "@mui/material";
 import clsx from "clsx";
+import { useTranslation } from "react-i18next";
 import InlineTrack from "../../../components/InlineTrack";
 import Text from "../../../components/Text";
 import { api } from "../../../services/apis/api";
@@ -12,6 +13,7 @@ interface TrackRankProps {
 }
 
 export default function TrackRank({ trackId }: TrackRankProps) {
+  const { t } = useTranslation();
   const trackRank = useAPI(api.getTrackRank, trackId);
 
   const ids = trackRank?.results.map((r) => r.id) ?? [];
@@ -23,7 +25,7 @@ export default function TrackRank({ trackId }: TrackRankProps) {
     return (
       <div className={s.loading}>
         <CircularProgress size={24} />
-        <Text size="normal">Song rank is loading</Text>
+        <Text size="normal">{t("track.rank_loading")}</Text>
       </div>
     );
   }

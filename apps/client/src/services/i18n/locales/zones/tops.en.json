@@ -1,0 +1,144 @@
+{
+  "tops": {
+    "songs": {
+      "title": "Top songs",
+      "subtitle": "Here are the songs you listened to the most"
+    },
+    "artists": {
+      "title": "Top artists",
+      "subtitle": "Here are the artists you listened to the most"
+    },
+    "albums": {
+      "title": "Top albums",
+      "subtitle": "Here are the albums you listened to the most"
+    },
+    "columns": {
+      "title": "Title",
+      "album_name": "Album name",
+      "artist_name": "Artist name",
+      "genres": "Genres",
+      "duration": "Duration",
+      "count": "Count",
+      "total": "Total"
+    },
+    "album_cover": "Album cover",
+    "artist_cover": "Artist cover"
+  },
+  "artist": {
+    "loading": "Loading your stats",
+    "not_found": "You never listened to this artist, might be someone else registered",
+    "image_alt": "Artist",
+    "songs_listened": "Songs listened",
+    "top_two_months": "Top two months you listened to {{name}}",
+    "period_count_one": "{{count}} time ({{percent}}% of total time)",
+    "period_count_other": "{{count}} times ({{percent}}% of total time)",
+    "most_listened_tracks": "Most listened tracks",
+    "most_listened_albums": "Most listened albums",
+    "album_cover": "Album cover",
+    "times_one": "{{count}} time",
+    "times_other": "{{count}} times",
+    "rank_loading": "Artist rank is loading",
+    "first_and_last": {
+      "title": "First and last time listened",
+      "last_listened_on": "Last listened on {{date}}",
+      "first_listened_on": "First listened on {{date}}",
+      "cover": "Cover"
+    },
+    "day_repartition": {
+      "title": "Day repartition of your listening",
+      "hour": "{{hour}}h",
+      "percent": "{{value}}% of your listening",
+      "songs_one": "{{count}} out of {{total}} songs",
+      "songs_other": "{{count}} out of {{total}} songs",
+      "minutes_one": "{{count}} out of {{total}} minutes",
+      "minutes_other": "{{count}} out of {{total}} minutes"
+    }
+  },
+  "album": {
+    "loading": "Loading your stats",
+    "not_found": "You never listened to this album, might be someone else registered",
+    "image_alt": "Album",
+    "context": "Context",
+    "artist": "Artist",
+    "duration_tracks_one": "{{duration}} ({{count}} track)",
+    "duration_tracks_other": "{{duration}} ({{count}} tracks)",
+    "total_duration": "Total duration",
+    "most_listened_tracks": "Most listened tracks",
+    "cover": "Album cover",
+    "times_one": "{{count}} time",
+    "times_other": "{{count}} times",
+    "rank_loading": "Album rank is loading"
+  },
+  "track": {
+    "loading": "Loading your stats",
+    "not_found": "You never listened to this song, might be someone else registered",
+    "image_alt": "Album",
+    "artists": "Artists",
+    "main_artist": "Main artist",
+    "featured_artist": "Featured artist",
+    "listened_on": "Listened on",
+    "times_one": "{{count}} time",
+    "times_other": "{{count}} times",
+    "times_listened": "Times listened",
+    "top_two_months": "Top two months you listened to {{name}}",
+    "period_count_one": "{{count}} time ({{percent}}% of total time)",
+    "period_count_other": "{{count}} times ({{percent}}% of total time)",
+    "recently_played_on": "Recently played on",
+    "rank_loading": "Song rank is loading",
+    "first_and_last": {
+      "title": "First and last time listened",
+      "last_listened": "Last listened",
+      "first_listened": "First listened",
+      "on": "on {{date}}"
+    }
+  },
+  "playlist": {
+    "create": "Create playlist",
+    "dialog": {
+      "title": "Add to a playlist",
+      "description": "Either select a playlist to add the songs to, or create a new one.",
+      "tab_create": "Create",
+      "tab_existing": "Add to existing",
+      "name_placeholder": "Name of the playlist...",
+      "select": "Select a playlist",
+      "cover": "Playlist cover",
+      "add": "Add",
+      "create": "Create"
+    },
+    "count": {
+      "label": "Number of items",
+      "custom": "Custom",
+      "custom_placeholder": "Custom amount"
+    }
+  },
+  "search": {
+    "button": "Search...",
+    "placeholder": "Search for an {{types}}...",
+    "types": {
+      "artist": "artist",
+      "track": "track",
+      "album": "album"
+    },
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "sections": {
+      "tracks": "Tracks",
+      "artists": "Artists",
+      "albums": "Albums"
+    }
+  },
+  "track_options": {
+    "play": "Play",
+    "add_to_playlist": "Add to playlist"
+  },
+  "blacklist": {
+    "action": "Blacklist",
+    "unaction": "Unblacklist",
+    "confirm_title": "Do you really want to blacklist {{name}}?",
+    "confirm_message": "Doing this will hide this artist from every computed statistics and song history.",
+    "confirm_button": "I understand, blacklist {{name}}",
+    "unconfirm_title": "Do you really want to unblacklist {{name}}?",
+    "unconfirm_message": "Unblacklisting will result in having the artist back in the computed statistics and song history.",
+    "unconfirm_button": "I understand, unblacklist {{name}}"
+  }
+}

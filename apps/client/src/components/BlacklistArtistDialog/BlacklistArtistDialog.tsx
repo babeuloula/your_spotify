@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent, Button } from "@mui/material";
 import {
   blacklistArtist,
@@ -19,6 +20,7 @@ export default function BlacklistArtistDialog({
   blacklisted,
   onClose,
 }: BlacklistArtistDialogProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
 
   const doBlacklist = async () => {
@@ -40,30 +42,30 @@ export default function BlacklistArtistDialog({
   return (
     <>
       <Dialog
-        title={`Do you really want to blacklist ${artistName}`}
+        title={t("blacklist.confirm_title", { name: artistName })}
         open={Boolean(artistId) && !blacklisted}
         onClose={onClose}>
         <DialogContent>
           <SimpleDialogContent
-            message="Doing this will hide this artist from every computed statistics and song history."
+            message={t("blacklist.confirm_message")}
             actions={
               <Button variant="contained" color="error" onClick={doBlacklist}>
-                I understand, blacklist {artistName}
+                {t("blacklist.confirm_button", { name: artistName })}
               </Button>
             }
           />
         </DialogContent>
       </Dialog>
       <Dialog
-        title={`Do you really want to unblacklist ${artistName}`}
+        title={t("blacklist.unconfirm_title", { name: artistName })}
         open={Boolean(artistId) && blacklisted}
         onClose={onClose}>
         <DialogContent>
           <SimpleDialogContent
-            message="Unblacklisting will result in having the artist back in the computed statistics and song history."
+            message={t("blacklist.unconfirm_message")}
             actions={
               <Button variant="contained" color="error" onClick={doUnblacklist}>
-                I understand, unblacklist {artistName}
+                {t("blacklist.unconfirm_button", { name: artistName })}
               </Button>
             }
           />

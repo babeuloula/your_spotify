@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import InfiniteScroll from "react-infinite-scroll-component";
 import Header from "../../../components/Header";
@@ -12,6 +13,7 @@ import Album from "./Album";
 import s from "./index.module.css";
 
 export default function Albums() {
+  const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
   const { items, hasMore, onNext } = useInfiniteScroll(
     interval,
@@ -21,11 +23,11 @@ export default function Albums() {
   return (
     <div>
       <Header
-        title="Top albums"
-        subtitle="Here are the albums you listened to the most"
+        title={t("tops.albums.title")}
+        subtitle={t("tops.albums.subtitle")}
       />
       <div className={s.content}>
-        <TitleCard title="Top albums" noBorder>
+        <TitleCard title={t("tops.albums.title")} noBorder>
           <InfiniteScroll
             next={onNext}
             hasMore={hasMore}
