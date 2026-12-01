@@ -117,7 +117,7 @@ export const cleanupImport = myAsyncThunk<void, string>(
     } catch {
       tapi.dispatch(
         alertMessage({
-          level: "success",
+          level: "error",
           message: i18n.t("messages.import.cleanup_error"),
         }),
       );
