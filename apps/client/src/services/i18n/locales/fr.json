@@ -568,6 +568,14 @@
       "songs_other": "{{count}} titres sur {{total}}",
       "duration": "{{value}} sur {{total}}"
     },
+    "rank_timeline": {
+      "title": "Classement parmi vos artistes au fil du temps",
+      "rank": "Rang {{rank, number}} sur {{total, number}} artistes",
+      "not_ranked": "Pas d'écoute, non classé",
+      "songs_one": "{{count, number}} titre",
+      "songs_other": "{{count, number}} titres",
+      "empty": "Aucune écoute de cet artiste sur la période sélectionnée"
+    },
     "no_listening_in_period": "Vous n'avez pas écouté cet artiste sur la période sélectionnée"
   },
   "album": {

@@ -2,7 +2,11 @@ import { searchNameFilter, sortBySearchRelevance } from "../../tools/search";
 import { Timesplit } from "../../tools/types";
 import { ArtistModel, InfosModel } from "../Models";
 import { User } from "../schemas/user";
-import { getGroupByDateProjection, getGroupingByTimeSplit } from "./statsTools";
+import {
+  getGroupByDateProjection,
+  getGroupingByTimeSplit,
+  sortByTimeSplit,
+} from "./statsTools";
 
 export const getArtists = (artistIds: string[]) =>
   ArtistModel.find({ id: { $in: artistIds } });
@@ -260,3 +264,80 @@ export const getDayRepartitionOfArtist = (
     },
     { $sort: { _id: 1 } },
   ]);
+
+/**
+ * Rank of an artist among all the artists the user listened to, for each
+ * time bucket. The rank uses the user's metric (play count or duration) and
+ * is computed among the artists played in that bucket: rank 1 is the most
+ * listened artist, ties share the same rank. Buckets where the artist was
+ * not listened to are not returned.
+ */
+export const getRankTimelineOfArtist = (
+  user: User,
+  artistId: string,
+  timeSplit: Timesplit,
+  interval?: StatsInterval,
+) => {
+  const grouping = getGroupingByTimeSplit(timeSplit);
+  const byDuration = user.settings.metricUsed === "duration";
+
+  return InfosModel.aggregate<{
+    _id: Record<string, number> | null;
+    rank: number;
+    artists: number;
+    count: number;
+    duration: number;
+  }>([
+    {
+      $match: {
+        owner: user._id,
+        ...intervalMatch(interval),
+        // Blacklisted artists are left out of the ranking, except the one
+        // we are looking at
+        $or: [
+          { blacklistedBy: { $exists: false } },
+          { primaryArtistId: artistId },
+        ],
+      },
+    },
+    {
+      $project: {
+        ...getGroupByDateProjection(user.settings.timezone),
+        primaryArtistId: 1,
+        durationMs: 1,
+      },
+    },
+    {
+      $group: {
+        _id: { ...grouping, art: "$primaryArtistId" },
+        count: { $sum: 1 },
+        duration: { $sum: "$durationMs" },
+      },
+    },
+    {
+      $setWindowFields: {
+        ...(grouping
+          ? { partitionBy: getGroupingByTimeSplit(timeSplit, "_id") }
+          : {}),
+        sortBy: byDuration ? { duration: -1 } : { count: -1 },
+        output: {
+          rank: { $rank: {} },
+          artists: { $count: {} },
+        },
+      },
+    },
+    { $match: { "_id.art": artistId } },
+    {
+      $project: {
+        _id: grouping
+          ? getGroupingByTimeSplit(timeSplit, "_id")
+          : { $literal: null },
+        rank: 1,
+        artists: 1,
+        count: 1,
+        duration: 1,
+      },
+    },
+    ...sortByTimeSplit(timeSplit, "_id"),
+  ]);
+};

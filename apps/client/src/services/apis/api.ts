@@ -266,6 +266,21 @@ export const api = {
       isMin: boolean;
       results: { id: string; count: number }[];
     }>(`/artist/${id}/rank`, { start, end }),
+  getArtistRankTimeline: (
+    id: string,
+    start: Date,
+    end: Date,
+    timeSplit: Timesplit,
+  ) =>
+    get<
+      {
+        _id: DateId | null;
+        rank: number;
+        artists: number;
+        count: number;
+        duration: number;
+      }[]
+    >(`/artist/${id}/rank_timeline`, { start, end, timeSplit }),
   search: (str: string) =>
     get<{
       artists: Artist[];

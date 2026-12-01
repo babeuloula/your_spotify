@@ -15,10 +15,11 @@ import {
   unblacklistByArtist,
   getMostListenedAlbumOfArtist,
   getRankOf,
+  getRankTimelineOfArtist,
   ItemType,
 } from "../database";
 import { isLoggedOrGuest, logged, validate } from "../tools/middleware";
-import { LoggedRequest } from "../tools/types";
+import { LoggedRequest, Timesplit } from "../tools/types";
 import { toDate } from "../tools/zod";
 
 export const router = Router();
@@ -105,6 +106,25 @@ router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
   res
     .status(200)
     .send(rank ?? { index: -1, isMax: false, isMin: false, results: [] });
+});
+
+const rankTimelineSchema = z.object({
+  timeSplit: z.nativeEnum(Timesplit).default(Timesplit.month),
+});
+
+router.get("/:id/rank_timeline", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { id } = validate(req.params, getArtistStats);
+  const interval = getInterval(req.query);
+  const { timeSplit } = validate(req.query, rankTimelineSchema);
+
+  const timeline = await getRankTimelineOfArtist(
+    user,
+    id,
+    timeSplit,
+    interval,
+  );
+  res.status(200).send(timeline);
 });
 
 const search = z.object({ query: z.string().min(3).max(64) });
