@@ -305,6 +305,23 @@ export const api = {
         album_artists: Artist[];
       }[]
     >("/spotify/top/albums", { start, end, nb, offset }),
+  getBestGenres: (start: Date, end: Date, nb: number, offset: number) =>
+    get<
+      {
+        genre: string;
+        count: number;
+        duration_ms: number;
+        total_count: number;
+        total_duration_ms: number;
+        differents: number;
+        artists: {
+          id: string;
+          name: string;
+          count: number;
+          duration_ms: number;
+        }[];
+      }[]
+    >("/spotify/top/genres", { start, end, nb, offset }),
   getImports: () => get<ImporterState[]>("/imports"),
   doImportPrivacy: (files: File[]) => {
     const formData = new FormData();

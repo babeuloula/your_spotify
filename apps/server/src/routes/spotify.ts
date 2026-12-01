@@ -15,6 +15,7 @@ import {
   getBestArtistsPer,
   getLongestListeningSession,
   getBest,
+  getBestGenres,
   ItemType,
   getBestOfHour,
   getMostListenedSongOfArtist,
@@ -227,6 +228,17 @@ router.get("/top/albums", isLoggedOrGuest, async (req, res) => {
   );
 
   const result = await getBest(ItemType.album, user, start, end, nb, offset);
+  res.status(200).send(result);
+});
+
+router.get("/top/genres", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, nb, offset } = validate(
+    req.query,
+    intervalPerSchemaNbOffset,
+  );
+
+  const result = await getBestGenres(user, start, end, nb, offset);
   res.status(200).send(result);
 });
 

@@ -544,6 +544,103 @@ export const getBest = (
     },
   ]);
 
+// Genres are only known at the artist level: every play counts for each genre
+// of its primary artist. Plays are grouped by primary artist first so that the
+// artist lookup runs once per artist instead of once per play. Artists without
+// genres still count in the totals, so percentages are relative to all plays.
+export const getBestGenres = (
+  user: User,
+  start: Date,
+  end: Date,
+  nb: number,
+  offset: number,
+) => {
+  const sortField = getTrackSortType(user);
+
+  return InfosModel.aggregate([
+    ...basicMatch(user._id, start, end),
+    {
+      $group: {
+        _id: "$primaryArtistId",
+        duration_ms: { $sum: "$durationMs" },
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $facet: {
+        infos: [
+          {
+            $lookup: {
+              from: "artists",
+              localField: "_id",
+              foreignField: "id",
+              as: "artist",
+              pipeline: [{ $project: { _id: 0, id: 1, name: 1, genres: 1 } }],
+            },
+          },
+          { $unwind: "$artist" },
+          { $unwind: "$artist.genres" },
+          // Sorted first so that each genre's artists are pushed in rank order
+          { $sort: { [sortField]: -1, _id: 1 } },
+          {
+            $group: {
+              _id: "$artist.genres",
+              duration_ms: { $sum: "$duration_ms" },
+              count: { $sum: "$count" },
+              differents: { $sum: 1 },
+              artists: {
+                $push: {
+                  id: "$artist.id",
+                  name: "$artist.name",
+                  count: "$count",
+                  duration_ms: "$duration_ms",
+                },
+              },
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              genre: "$_id",
+              duration_ms: 1,
+              count: 1,
+              differents: 1,
+              artists: { $slice: ["$artists", 3] },
+            },
+          },
+          { $sort: { [sortField]: -1, genre: 1 } },
+          { $skip: offset },
+          { $limit: nb },
+        ],
+        computations: [
+          {
+            $group: {
+              _id: null,
+              total_duration_ms: { $sum: "$duration_ms" },
+              total_count: { $sum: "$count" },
+            },
+          },
+        ],
+      },
+    },
+    { $unwind: "$infos" },
+    { $unwind: "$computations" },
+    {
+      $replaceRoot: {
+        newRoot: {
+          $mergeObjects: [
+            "$infos",
+            {
+              total_count: "$computations.total_count",
+              total_duration_ms: "$computations.total_duration_ms",
+            },
+          ],
+        },
+      },
+    },
+  ]);
+};
+
 export const getBestOfHour = async (
   itemType: ItemType,
   user: User,
