@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 
 import { NoResult } from "../../tools/errors/Database";
+import { compact } from "../../tools/utils";
 import {
   AlbumModel,
   ArtistModel,
@@ -10,6 +11,7 @@ import {
 } from "../Models";
 import { Infos } from "../schemas/info";
 import { User } from "../schemas/user";
+import { EXPORT_BATCH_SIZE, NameCache } from "./lastfm";
 
 export const getUserFromField = async <F extends keyof User>(
   field: F,
@@ -393,54 +395,91 @@ export interface HistoryExportItem {
 }
 
 // Every play of a user, oldest first, with the names needed by the export.
-// Returns a cursor so that a large history is never loaded at once.
-export const getHistoryExportCursor = (userId: string) =>
-  InfosModel.aggregate<HistoryExportItem>([
-    { $match: { owner: new Types.ObjectId(userId) } },
-    { $sort: { played_at: 1 } },
+// Plays are read with a cursor and names are resolved by batches (like the
+// Last.fm export), so that a large history is never loaded at once; $lookup
+// stages per play were several times slower.
+export async function* getHistoryExport(
+  userId: string,
+): AsyncGenerator<HistoryExportItem> {
+  const tracks = new NameCache<{ name: string; uri: string }>(async (ids) =>
+    (
+      await TrackModel.find(
+        { id: { $in: ids } },
+        { _id: 0, id: 1, name: 1, uri: 1 },
+      ).lean()
+    ).map((t) => [t.id, { name: t.name, uri: t.uri }]),
+  );
+  const albums = new NameCache<{ name: string; uri: string }>(async (ids) =>
+    (
+      await AlbumModel.find(
+        { id: { $in: ids } },
+        { _id: 0, id: 1, name: 1, uri: 1 },
+      ).lean()
+    ).map((a) => [a.id, { name: a.name, uri: a.uri }]),
+  );
+  const artists = new NameCache<{ id: string; name: string; uri: string }>(
+    async (ids) =>
+      (
+        await ArtistModel.find(
+          { id: { $in: ids } },
+          { _id: 0, id: 1, name: 1, uri: 1 },
+        ).lean()
+      ).map((a) => [a.id, { id: a.id, name: a.name, uri: a.uri }]),
+  );
+
+  type ExportedInfo = Pick<
+    HistoryExportItem,
+    "played_at" | "durationMs" | "id" | "primaryArtistId" | "artistIds"
+  > & { albumId?: string };
+
+  const cursor = InfosModel.find(
+    { owner: new Types.ObjectId(userId) },
     {
-      $lookup: {
-        from: "tracks",
-        localField: "id",
-        foreignField: "id",
-        as: "track",
-        pipeline: [{ $project: { _id: 0, name: 1, uri: 1 } }],
-      },
+      _id: 0,
+      played_at: 1,
+      durationMs: 1,
+      id: 1,
+      albumId: 1,
+      primaryArtistId: 1,
+      artistIds: 1,
     },
-    {
-      $lookup: {
-        from: "albums",
-        localField: "albumId",
-        foreignField: "id",
-        as: "album",
-        pipeline: [{ $project: { _id: 0, name: 1, uri: 1 } }],
-      },
-    },
-    {
-      $lookup: {
-        from: "artists",
-        localField: "artistIds",
-        foreignField: "id",
-        as: "artists",
-        pipeline: [{ $project: { _id: 0, id: 1, name: 1, uri: 1 } }],
-      },
-    },
-    {
-      $project: {
-        _id: 0,
-        played_at: 1,
-        durationMs: 1,
-        id: 1,
-        primaryArtistId: 1,
-        artistIds: 1,
-        track: { $first: "$track" },
-        album: { $first: "$album" },
-        artists: 1,
-      },
-    },
-  ])
-    .allowDiskUse(true)
-    .cursor({ batchSize: 500 });
+  )
+    .sort({ played_at: 1 })
+    .lean<ExportedInfo[]>()
+    .cursor({ batchSize: EXPORT_BATCH_SIZE });
+
+  const resolve = async function* (batch: ExportedInfo[]) {
+    await tracks.load(batch.map((i) => i.id));
+    await albums.load(compact(batch.map((i) => i.albumId)));
+    await artists.load(batch.flatMap((i) => i.artistIds ?? []));
+    for (const info of batch) {
+      yield {
+        played_at: info.played_at,
+        durationMs: info.durationMs,
+        id: info.id,
+        primaryArtistId: info.primaryArtistId,
+        artistIds: info.artistIds,
+        track: tracks.get(info.id),
+        album: albums.get(info.albumId),
+        artists: compact((info.artistIds ?? []).map((id) => artists.get(id))),
+      };
+    }
+  };
+
+  try {
+    let batch: ExportedInfo[] = [];
+    for await (const info of cursor) {
+      batch.push(info);
+      if (batch.length >= EXPORT_BATCH_SIZE) {
+        yield* resolve(batch);
+        batch = [];
+      }
+    }
+    yield* resolve(batch);
+  } finally {
+    await cursor.close();
+  }
+}
 
 export const getAllAdmins = () => UserModel.find({ admin: true });
 

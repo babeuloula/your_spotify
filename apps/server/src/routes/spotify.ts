@@ -21,7 +21,7 @@ import {
   getMostListenedSongOfArtist,
   getArtists,
   deleteUserInfos,
-  getHistoryExportCursor,
+  getHistoryExport,
   HistoryExportItem,
 } from "../database";
 import {
@@ -160,7 +160,7 @@ const waitForDrain = (res: Response) =>
 // Streams the whole history of the logged user as a JSON array
 router.get("/history/export", logged, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const cursor = getHistoryExportCursor(user._id.toString());
+  const items = getHistoryExport(user._id.toString());
   const date = new Date().toISOString().slice(0, 10);
 
   res.status(200);
@@ -174,7 +174,7 @@ router.get("/history/export", logged, async (req, res) => {
   try {
     res.write("[");
     let first = true;
-    for await (const info of cursor) {
+    for await (const info of items) {
       if (res.destroyed) {
         break;
       }
@@ -193,7 +193,8 @@ router.get("/history/export", logged, async (req, res) => {
     // a truncated file that looks valid
     res.destroy();
   } finally {
-    await cursor.close();
+    // Stops the generator, which closes its database cursor
+    await items.return(undefined);
   }
 });
 
