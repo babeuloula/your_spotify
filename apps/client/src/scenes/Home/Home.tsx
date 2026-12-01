@@ -10,12 +10,16 @@ import SongsListened from "../../components/ImplementedCards/SongsListened";
 import TimeListened from "../../components/ImplementedCards/TimeListened";
 import ListeningRepartition from "../../components/ImplementedCharts/ListeningRepartition";
 import TimeListenedPer from "../../components/ImplementedCharts/TimeListenedPer";
-import { selectUser } from "../../services/redux/modules/user/selector";
+import {
+  selectUser,
+  selectViewAs,
+} from "../../services/redux/modules/user/selector";
 import s from "./index.module.css";
 
 export default function Home() {
   const { t } = useTranslation();
   const user = useSelector(selectUser);
+  const viewAs = useSelector(selectViewAs);
 
   if (!user) {
     return null;
@@ -24,7 +28,9 @@ export default function Home() {
   return (
     <div>
       <Header
-        title={t("home.welcome", { username: user.username })}
+        title={t("home.welcome", {
+          username: viewAs?.username ?? user.username,
+        })}
         tinyTitle={t("home.welcome_short")}
         subtitle={t("home.subtitle")}
       />

@@ -22,21 +22,39 @@ export const selectIntervalDetail = createSelector(selectUserState, (state) =>
   fromReduxIntervalDetail(state.intervalDetail),
 );
 
+export const selectViewAs = createSelector(
+  selectUserState,
+  (state) => state.viewAs,
+);
+
+// User whose stats are displayed: user-based intervals (e.g. "All") start at
+// the first listening of the viewed user
+export const selectStatsUser = createSelector(selectUserState, (state) =>
+  state.user && state.viewAs
+    ? {
+        ...state.user,
+        firstListenedAt:
+          state.viewAs.firstListenedAt ?? state.user.firstListenedAt,
+      }
+    : state.user,
+);
+
 export const selectRawIntervalDetail = createSelector(
   selectUserState,
-  (state): RawIntervalDetail =>
+  selectStatsUser,
+  (state, user): RawIntervalDetail =>
     getRawIntervalDetail(
       fromReduxIntervalDetail(state.intervalDetail),
-      state.user ?? undefined,
+      user ?? undefined,
     ),
 );
 
 export const selectRawAllInterval = createSelector(
-  selectUserState,
-  (state): RawIntervalDetail =>
+  selectStatsUser,
+  (user): RawIntervalDetail =>
     getRawIntervalDetail(
       fromReduxIntervalDetail({ type: "userbased", index: 0 }),
-      state.user ?? undefined,
+      user ?? undefined,
     ),
 );
 

@@ -64,7 +64,9 @@ const get = <T>(
   url: string,
   params: Record<string, any> = {},
 ): Promise<{ data: T }> =>
-  axios.get(url, { params: { ...params, token: api.publicToken } });
+  axios.get(url, {
+    params: { ...params, token: api.publicToken, viewAs: api.viewAs },
+  });
 
 const post = <T>(
   url: string,
@@ -152,14 +154,25 @@ export type AlbumStatsResponse = {
   total: { count: number };
 };
 
+export interface CommunityProfile {
+  id: string;
+  username: string;
+  firstListenedAt?: string;
+  profilePublic: boolean;
+  plays: number;
+}
+
 export const api = {
   publicToken: null as string | null,
+  // Id of the user whose stats are being viewed (read-only GET requests only)
+  viewAs: null as string | null,
 
   version: () => get<{ update: boolean; version: string }>("/version"),
   spotify: () => get("/oauth/spotify"),
   logout: () => axios.post("/logout"),
 
   me: () => get<{ status: true; user: User } | { status: false }>("/me"),
+  community: () => get<CommunityProfile[]>("/community"),
   sme: () => get<SpotifyMe>("/oauth/spotify/me"),
   globalPreferences: () => get<GlobalPreferences>("/global/preferences"),
   rename: (newName: string) => put("/rename", { newName }),

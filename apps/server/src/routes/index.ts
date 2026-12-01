@@ -8,6 +8,7 @@ import {
   getAllAdmins,
   getAllUsers,
   getUserFromField,
+  getViewableProfiles,
   setUserAdmin,
   setUserPublicToken,
   storeInUser,
@@ -92,6 +93,7 @@ const settingsSchema = z.object({
     .optional(),
   language: z.enum(["default", "en", "fr"]).optional(),
   savedIntervals: savedIntervalsSchema.optional(),
+  profilePublic: z.preprocess(toBoolean, z.boolean()).optional(),
 });
 
 router.post("/settings", logged, async (req, res) => {
@@ -138,6 +140,12 @@ router.get("/accounts", isLoggedOrGuest, async (_, res) => {
         firstListenedAt: user.firstListenedAt,
       })),
     );
+});
+
+// Not available to guests: only logged users can browse other profiles
+router.get("/community", logged, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  res.status(200).send(await getViewableProfiles(user));
 });
 
 const setAdmin = z.object({ id: z.string() });

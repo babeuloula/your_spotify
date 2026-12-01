@@ -1,9 +1,14 @@
 import React, { useState } from "react";
-import { Drawer } from "@mui/material";
+import { Button, Drawer } from "@mui/material";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
-import { selectPublicToken } from "../../services/redux/modules/user/selector";
+import { setViewAs } from "../../services/redux/modules/user/reducer";
+import {
+  selectPublicToken,
+  selectViewAs,
+} from "../../services/redux/modules/user/selector";
+import { useAppDispatch } from "../../services/redux/tools";
 import Text from "../Text";
 import s from "./index.module.css";
 import Sider from "./Sider";
@@ -20,6 +25,8 @@ export default function Layout({ children }: LayoutProps) {
   const { siderAllowed, siderIsDrawer } = useSider();
 
   const publicToken = useSelector(selectPublicToken);
+  const viewAs = useSelector(selectViewAs);
+  const dispatch = useAppDispatch();
 
   const layoutContextValue = {
     openDrawer: () => setOpen(true),
@@ -47,7 +54,20 @@ export default function Layout({ children }: LayoutProps) {
               <Text size="normal">{t("layout.viewing_as_guest")}</Text>
             </div>
           )}
-          {children}
+          {viewAs && (
+            <div className={s.viewas}>
+              <Text size="normal">
+                {t("community.viewing_as", { username: viewAs.username })}
+              </Text>
+              <Button size="small" onClick={() => dispatch(setViewAs(null))}>
+                {t("community.back_to_mine")}
+              </Button>
+            </div>
+          )}
+          {/* Remount the page so its data is fetched again for the new user */}
+          <React.Fragment key={viewAs?.id ?? "self"}>
+            {children}
+          </React.Fragment>
         </section>
       </div>
     </LayoutContext.Provider>

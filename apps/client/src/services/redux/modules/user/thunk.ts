@@ -204,3 +204,21 @@ export const unblacklistArtist = myAsyncThunk<void, string>(
     }
   },
 );
+
+export const setProfilePublic = myAsyncThunk<void, boolean>(
+  "@user/set-profile-public",
+  async (payload, tapi) => {
+    try {
+      await api.setSetting("profilePublic", payload);
+    } catch (e) {
+      console.error(e);
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: i18n.t("community.settings.error"),
+        }),
+      );
+      throw e;
+    }
+  },
+);

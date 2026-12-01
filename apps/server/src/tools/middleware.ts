@@ -40,6 +40,11 @@ class NotAdminError extends YourSpotifyError {
   code = "NOT_ADMIN";
 }
 
+class ViewNotAllowedError extends YourSpotifyError {
+  type = "FORBIDDEN" as const;
+  code = "VIEW_NOT_ALLOWED";
+}
+
 export const validate = <
   Z extends z.ZodObject | z.ZodDiscriminatedUnion<any, any>,
 >(
@@ -118,12 +123,41 @@ export const logged = async (
   next();
 };
 
+// A logged user can view the stats of another user (read-only routes only)
+// with `?viewAs=<userId>`, if that user made their profile public or if the
+// viewer is an admin. Guests (public token) cannot use it.
+const viewAsUser = async (req: Request, viewAs: unknown) => {
+  const viewer = await baselogged(req, false);
+  if (!viewer) {
+    throw new NotLoggedError();
+  }
+  if (typeof viewAs !== "string" || !/^[0-9a-f]{24}$/i.test(viewAs)) {
+    throw new ViewNotAllowedError();
+  }
+  if (viewer._id.toString() === viewAs) {
+    return viewer;
+  }
+  const target = await getUserFromField(
+    "_id",
+    new Types.ObjectId(viewAs),
+    false,
+  );
+  if (!target || (!target.settings.profilePublic && !viewer.admin)) {
+    throw new ViewNotAllowedError();
+  }
+  return target;
+};
+
 export const isLoggedOrGuest = async (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
-  const user = await baselogged(req, true);
+  const { viewAs } = req.query;
+  const user =
+    viewAs !== undefined
+      ? await viewAsUser(req, viewAs)
+      : await baselogged(req, true);
   if (!user) {
     throw new NotLoggedError();
   }

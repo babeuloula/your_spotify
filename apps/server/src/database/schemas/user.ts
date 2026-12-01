@@ -45,6 +45,8 @@ export interface User {
     language: string;
     blacklistedArtists: string[];
     savedIntervals: SavedInterval[];
+    // Lets other logged users of the instance view this user's stats
+    profilePublic: boolean;
   };
   lastImport: string | null;
   publicToken: string | null;
@@ -88,6 +90,7 @@ export const UserSchema = new Schema<User>(
       // "default" follows the browser language
       language: { type: String, default: "default" },
       savedIntervals: { type: [SavedIntervalSchema], default: [] },
+      profilePublic: { type: Boolean, default: false },
     },
     lastImport: { type: String, default: null },
     publicToken: { type: String, default: null, index: true },
