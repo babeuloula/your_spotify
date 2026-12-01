@@ -9,10 +9,11 @@ export interface Artist {
   id: string;
   images: SpotifyImage[];
   name: string;
+  searchName?: string;
   type: string;
   uri: string;
 }
-export type SpotifyArtist = Artist;
+export type SpotifyArtist = Omit<Artist, "searchName">;
 
 export const ArtistSchema = new Schema<Artist>(
   {
@@ -22,6 +23,9 @@ export const ArtistSchema = new Schema<Artist>(
     id: { type: String, unique: true },
     images: [Object],
     name: String,
+    // Lowercase name without accents nor special characters, used by the
+    // search (see tools/search.ts). Not sent to the client.
+    searchName: { type: String, index: true, select: false },
     type: String,
     uri: String,
   },

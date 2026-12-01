@@ -16,6 +16,7 @@ export interface Track {
   is_local: boolean;
   mergedInto?: string;
   name: string;
+  searchName?: string;
   preview_url: string;
   track_number: number;
   type: string;
@@ -24,7 +25,7 @@ export interface Track {
 
 export type SpotifyTrack = Omit<
   Track,
-  "artists" | "album" | "isrc" | "mergedInto"
+  "artists" | "album" | "isrc" | "mergedInto" | "searchName"
 > & {
   artists: SpotifyArtist[];
   album: SpotifyAlbum;
@@ -54,6 +55,9 @@ export const TrackSchema = new Schema<Track>(
     is_local: Boolean,
     mergedInto: String,
     name: String,
+    // Lowercase name without accents nor special characters, used by the
+    // search (see tools/search.ts). Not sent to the client.
+    searchName: { type: String, index: true, select: false },
     preview_url: String,
     track_number: Number,
     type: String,
