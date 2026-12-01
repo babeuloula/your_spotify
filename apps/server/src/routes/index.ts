@@ -12,6 +12,7 @@ import {
   setUserPublicToken,
   storeInUser,
 } from "../database";
+import { isDatabaseHealthy } from "../database/queries/meta";
 import { GithubAPI } from "../tools/apis/githubApi";
 import { getWithDefault } from "../tools/env";
 import {
@@ -30,6 +31,13 @@ export const router = Router();
 
 router.get("/", (_, res) => {
   res.status(200).send("Hello !");
+});
+
+router.get("/health", async (_, res) => {
+  const database = (await isDatabaseHealthy()) ? "up" : "down";
+  res
+    .status(database === "up" ? 200 : 503)
+    .send({ status: database === "up" ? "ok" : "error", database });
 });
 
 router.post("/logout", async (_, res) => {

@@ -103,6 +103,10 @@ You can follow the instructions [here](https://github.com/Yooooomi/your_spotify/
 | TRUST_PROXY           | _not defined_ | Express [trust proxy](https://expressjs.com/en/guide/behind-proxies.html) setting, so the client IP is read from `X-Forwarded-For` (e.g. `1` if the server is behind one reverse proxy) |
 | FRAME_ANCESTORS       | _not defined_ | Sites allowed to frame the website, comma separated list of URLs (`i-want-a-security-vulnerability-and-want-to-allow-all-frame-ancestors` to allow every website) |
 
+## Health check
+
+`GET /health` on the server answers `200 {"status":"ok","database":"up"}`, or `503 {"status":"error","database":"down"}` when the database cannot be reached. It is public and does not expose any detail, so it can be used by Docker healthchecks or uptime monitors.
+
 ## Advanced CORS settings
 
 **Manually specifying CORS configuration is not required for typical deployments.**  

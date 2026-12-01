@@ -44,3 +44,31 @@ export async function setFeatureCompatibilityVersion(
   }
   await admin.command(command);
 }
+
+const HEALTH_PING_TIMEOUT_MS = 2000;
+
+// Only needs the ping command (no admin rights), and does not expose any
+// database detail since the route is public.
+export async function isDatabaseHealthy() {
+  const { db } = mongoose.connection;
+  if (mongoose.connection.readyState !== 1 || !db) {
+    return false;
+  }
+  let timeout: NodeJS.Timeout | undefined;
+  try {
+    await Promise.race([
+      db.command({ ping: 1 }),
+      new Promise((_, reject) => {
+        timeout = setTimeout(
+          () => reject(new Error("Database ping timed out")),
+          HEALTH_PING_TIMEOUT_MS,
+        );
+      }),
+    ]);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
