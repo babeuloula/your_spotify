@@ -2,6 +2,7 @@ import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { startOfDay, startOfMonth, startOfWeek, startOfYear } from "date-fns";
 import { getAppropriateTimesplitFromRange } from "./date";
+import i18n from "./i18n";
 import { selectAccounts } from "./redux/modules/admin/selector";
 import { selectUser } from "./redux/modules/user/selector";
 import { getMinOfArray } from "./tools";
@@ -22,7 +23,10 @@ export interface Interval {
 
 export interface PresetIntervalDetail {
   type: "preset";
+  /** Stable identifier, used in URLs: never translate it */
   name: string;
+  /** Translation key of the label displayed to the user */
+  labelKey: string;
   unit: string;
   interval: Interval;
 }
@@ -35,7 +39,10 @@ export interface CustomIntervalDetail {
 
 export interface UserBasedIntervalDetails {
   type: "userbased";
+  /** Stable identifier, used in URLs: never translate it */
   name: string;
+  /** Translation key of the label displayed to the user */
+  labelKey: string;
   interval: (user: { firstListenedAt: string } | null) => Interval;
 }
 
@@ -55,24 +62,28 @@ export const presetIntervals = [
   {
     type: "preset",
     name: "Today",
+    labelKey: "intervals.presets.today",
     unit: "day",
     interval: { timesplit: Timesplit.hour, start: startOfToday, end: now },
   },
   {
     type: "preset",
     name: "This week",
+    labelKey: "intervals.presets.this_week",
     unit: "week",
     interval: { timesplit: Timesplit.day, start: startOfThisWeek, end: now },
   },
   {
     type: "preset",
     name: "This month",
+    labelKey: "intervals.presets.this_month",
     unit: "month",
     interval: { timesplit: Timesplit.day, start: startOfThisMonth, end: now },
   },
   {
     type: "preset",
     name: "This year",
+    labelKey: "intervals.presets.this_year",
     unit: "year",
     interval: { timesplit: Timesplit.month, start: startOfThisYear, end: now },
   },
@@ -82,6 +93,7 @@ export const userBasedIntervals: UserBasedIntervalDetails[] = [
   {
     type: "userbased",
     name: "All",
+    labelKey: "intervals.presets.all",
     interval: (user) => {
       const start = getFirstListenedAt(
         user ? new Date(user.firstListenedAt) : new Date(2010),
@@ -96,6 +108,14 @@ export const userBasedIntervals: UserBasedIntervalDetails[] = [
 ];
 
 export const allIntervals = [...presetIntervals, ...userBasedIntervals];
+
+/** Label of an interval in the current language (resolved at call time) */
+export function getIntervalLabel(detail: IntervalDetail) {
+  if (detail.type === "custom") {
+    return i18n.t("intervals.custom");
+  }
+  return i18n.t(detail.labelKey);
+}
 
 export function getPresetIndexFromIntervalDetail(
   details: PresetIntervalDetail,

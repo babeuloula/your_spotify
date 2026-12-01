@@ -1,0 +1,122 @@
+{
+  "intervals": {
+    "presets": {
+      "today": "Today",
+      "this_week": "This week",
+      "this_month": "This month",
+      "this_year": "This year",
+      "all": "All"
+    },
+    "custom": "Custom",
+    "custom_dialog": {
+      "title": "Custom date range",
+      "apply": "Apply"
+    },
+    "range_presets": {
+      "previous_day": "Previous day",
+      "previous_week": "Previous week",
+      "previous_month": "Previous month",
+      "previous_year": "Previous year",
+      "last_24_hours": "Last 24 hours",
+      "last_7_days": "Last 7 days",
+      "last_month": "Last month",
+      "last_3_months": "Last 3 months",
+      "last_year": "Last year",
+      "last_2_years": "Last 2 years",
+      "last_10_years": "Last 10 years"
+    }
+  },
+  "messages": {
+    "admin": {
+      "get_accounts_error": "Could not retrieve all the registered accounts",
+      "set_admin_error": "Could not set this user admin status",
+      "delete_user_error": "Could not delete this user"
+    },
+    "import": {
+      "started": "Successfully started importing",
+      "already_importing": "An import is already running on this account",
+      "init_failed": "The initialization failed, maybe your files are wrongly formatted",
+      "cleaned_up": "Successfully cleaned up import",
+      "cleanup_error": "Could not clean up your import"
+    },
+    "settings": {
+      "server_unreachable": "The web application can't communicate with the server",
+      "registrations_enabled": "Registrations enabled",
+      "registrations_disabled": "Registrations disabled",
+      "registrations_enable_error": "Could not enable registrations",
+      "registrations_disable_error": "Could not disable registrations",
+      "affinity_enabled": "Enabled affinity feature",
+      "affinity_disabled": "Disabled affinity feature",
+      "affinity_enable_error": "Could not enable affinity",
+      "affinity_disable_error": "Could not disable affinity",
+      "backend_timezone": "follow backend timezone",
+      "timezone_updated": "Updated timezone to {{timezone}}",
+      "timezone_error": "Could not update timezone to {{timezone}}",
+      "date_format_updated": "Updated date format to {{format}}",
+      "date_format_error": "Could not update date format to {{format}}",
+      "stat_measurement_updated": "Updated stat measurement to {{measurement}}",
+      "stat_measurement_error": "Could not update stat measurement to {{measurement}}"
+    },
+    "user": {
+      "renamed": "Successfully renamed to {{name}}",
+      "rename_error": "Could not rename to {{name}}",
+      "generate_token_error": "Could not generate a new public token",
+      "delete_token_error": "Could not delete the public token",
+      "dark_mode_error": "Could not sync the dark mode to your profile",
+      "play_no_active_device": "Could not play the song, no active player detected",
+      "play_premium_required": "You cannot play song from the platform without a premium account",
+      "play_error": "Could not play song",
+      "blacklist_error": "Could not blacklist this artist",
+      "unblacklist_error": "Could not unblacklist this artist"
+    }
+  },
+  "affinity": {
+    "title": "Affinity",
+    "subtitle": "Compute the affinity you have with somebody using YourSpotify",
+    "help": {
+      "intro": "The affinity represents the probability the user like the same songs. The affinity feature comes with two <strong>modes</strong>:",
+      "average": "<strong>Average</strong>: bases the ranking on the average of the proportion each people listening to a specific element. If A listens to a song 50% of his time, B 25% and C 0%, the average will be 25%, thus ranking higher than A 12%, B 12% and C 12%.",
+      "minima": "<strong>Minima</strong>: bases the ranking on the minimal proportion of each people listening to a specific element. If A listens to a song 50% of his time, B 25% and C 0%, the minima will be 0%, thus ranking lower than A 100% B 5% and C 1%.",
+      "conclusion": "Average can mean that the top songs will satisfy a lot some people while minima means that the top songs will be known by everyone but not enjoyed as much for everyone."
+    },
+    "users": "Users",
+    "mode": "Mode",
+    "modes": {
+      "minima": "Minima",
+      "average": "Average"
+    },
+    "type": "Type",
+    "types": {
+      "songs": "Songs",
+      "albums": "Albums",
+      "artists": "Artists"
+    },
+    "interval": "Interval",
+    "compute": "Calculate affinity",
+    "loading": "Loading your data",
+    "results": {
+      "title_song": "Affinity by song",
+      "title_album": "Affinity by album",
+      "title_artist": "Affinity by artist",
+      "subtitle": "Affinity computed between {{users}} in {{mode}} mode, from {{interval}}",
+      "most_enjoyed_by": "Most enjoyed by <strong>{{name}}</strong>"
+    }
+  },
+  "error": {
+    "registrations_disabled": {
+      "title": "Registrations are disabled",
+      "explain": "Cannot register any new account for the moment. Any admin account on this installation can enable the registrations back."
+    },
+    "api_endpoint": {
+      "title": "API Endpoint is not set up correctly",
+      "reached_frontend": "This request should have reached the backend, but was handled by the frontend instead.",
+      "explain": "This is usually because your <code>{{variable}}</code> variable points to the frontend instead of the backend. Please double-check your configuration.",
+      "current_configuration": "The current configuration is:"
+    }
+  },
+  "components": {
+    "three_points": {
+      "no_action": "No action available"
+    }
+  }
+}

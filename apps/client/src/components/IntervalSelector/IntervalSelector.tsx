@@ -10,6 +10,7 @@ import {
   Select,
 } from "@mui/material";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { endOfDay, startOfDay } from "date-fns";
 import { getAppropriateTimesplitFromRange } from "../../services/date";
 import { useMobile } from "../../services/hooks/hooks";
@@ -37,6 +38,7 @@ export function IntervalSelector({
   selectType,
   forceTiny,
 }: IntervalSelectorProps) {
+  const { t } = useTranslation();
   const upmd = !useMobile()[1] && !forceTiny;
   const [open, setOpen] = useState(false);
   const [customIntervalDate, setCustomIntervalDate] = useState<Range>([
@@ -68,11 +70,11 @@ export function IntervalSelector({
         onChange={(ev) => internOnChange(ev.target.value as number)}>
         {allIntervals.map((inter, index) => (
           <MenuItem key={inter.name} value={index}>
-            {inter.name}
+            {t(inter.labelKey)}
           </MenuItem>
         ))}
         <MenuItem value={-1} onClick={() => setOpen(true)}>
-          Custom
+          {t("intervals.custom")}
         </MenuItem>
       </Select>
     );
@@ -91,7 +93,7 @@ export function IntervalSelector({
               key={inter.name}
               value={index}
               control={<Radio />}
-              label={<Text size="normal">{inter.name}</Text>}
+              label={<Text size="normal">{t(inter.labelKey)}</Text>}
             />
           ))}
         </RadioGroup>
@@ -125,7 +127,7 @@ export function IntervalSelector({
     <>
       {content}
       <Dialog
-        title="Custom date range"
+        title={t("intervals.custom_dialog.title")}
         open={open}
         onClose={() => setOpen(false)}>
         <div className={s.dialogcontent}>
@@ -134,7 +136,7 @@ export function IntervalSelector({
             onChange={setCustomIntervalDate}
           />
           <Button variant="contained" onClick={setCustom} disabled={!goodRange}>
-            Apply
+            {t("intervals.custom_dialog.apply")}
           </Button>
         </div>
       </Dialog>

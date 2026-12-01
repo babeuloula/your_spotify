@@ -9,6 +9,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import clsx from "clsx";
+import { useTranslation } from "react-i18next";
 import s from "./index.module.css";
 
 export interface ThreePointItem {
@@ -25,6 +26,7 @@ interface ThreePointsProps {
 }
 
 export default function ThreePoints({ items, horizontal }: ThreePointsProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -73,7 +75,7 @@ export default function ThreePoints({ items, horizontal }: ThreePointsProps) {
                 ))}
                 {items.length === 0 && (
                   <Button variant="text" disabled>
-                    No action available
+                    {t("components.three_points.no_action")}
                   </Button>
                 )}
               </div>

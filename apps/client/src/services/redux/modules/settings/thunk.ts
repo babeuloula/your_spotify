@@ -30,7 +30,7 @@ export const getSettings = myAsyncThunk<GlobalPreferences | null, void>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "The web application can't communicate with the server",
+          message: i18n.t("messages.settings.server_unreachable"),
         }),
       );
     }
@@ -49,7 +49,9 @@ export const changeRegistrations = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "success",
-        message: `Updated registration status to ${newStatus}`,
+        message: newStatus
+          ? i18n.t("messages.settings.registrations_enabled")
+          : i18n.t("messages.settings.registrations_disabled"),
       }),
     );
     return result.data;
@@ -58,7 +60,9 @@ export const changeRegistrations = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "error",
-        message: `Could not update registration status to ${newStatus}`,
+        message: newStatus
+          ? i18n.t("messages.settings.registrations_enable_error")
+          : i18n.t("messages.settings.registrations_disable_error"),
       }),
     );
     throw e;
@@ -75,7 +79,9 @@ export const enableAffinity = myAsyncThunk<GlobalPreferences | null, boolean>(
       tapi.dispatch(
         alertMessage({
           level: "success",
-          message: `${newStatus ? "Enabled" : "Disabled"} affinity feature`,
+          message: newStatus
+            ? i18n.t("messages.settings.affinity_enabled")
+            : i18n.t("messages.settings.affinity_disabled"),
         }),
       );
       return result.data;
@@ -84,7 +90,9 @@ export const enableAffinity = myAsyncThunk<GlobalPreferences | null, boolean>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: `Could not ${newStatus ? "enabled" : "disable"} affinity`,
+          message: newStatus
+            ? i18n.t("messages.settings.affinity_enable_error")
+            : i18n.t("messages.settings.affinity_disable_error"),
         }),
       );
       throw e;
@@ -101,9 +109,10 @@ export const changeTimezone = myAsyncThunk<void, User["settings"]["timezone"]>(
       tapi.dispatch(
         alertMessage({
           level: "success",
-          message: `Updated timezone status to ${
-            newTimezone ?? "follow backend timezone"
-          }`,
+          message: i18n.t("messages.settings.timezone_updated", {
+            timezone:
+              newTimezone ?? i18n.t("messages.settings.backend_timezone"),
+          }),
         }),
       );
     } catch (e) {
@@ -111,7 +120,10 @@ export const changeTimezone = myAsyncThunk<void, User["settings"]["timezone"]>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: `Could not update timezone to ${newTimezone}`,
+          message: i18n.t("messages.settings.timezone_error", {
+            timezone:
+              newTimezone ?? i18n.t("messages.settings.backend_timezone"),
+          }),
         }),
       );
       throw e;
@@ -129,7 +141,9 @@ export const changeDateFormat = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "success",
-        message: `Updated date format to ${newDateFormat}`,
+        message: i18n.t("messages.settings.date_format_updated", {
+          format: newDateFormat,
+        }),
       }),
     );
   } catch (e) {
@@ -137,7 +151,9 @@ export const changeDateFormat = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "error",
-        message: `Could not update date format to ${newDateFormat}`,
+        message: i18n.t("messages.settings.date_format_error", {
+          format: newDateFormat,
+        }),
       }),
     );
     throw e;
@@ -154,7 +170,9 @@ export const changeStatUnit = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "success",
-        message: `Updated stat measurement to ${newStatMeasurement}`,
+        message: i18n.t("messages.settings.stat_measurement_updated", {
+          measurement: newStatMeasurement,
+        }),
       }),
     );
   } catch (e) {
@@ -162,7 +180,9 @@ export const changeStatUnit = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "error",
-        message: `Could not update stat measurement to ${newStatMeasurement}`,
+        message: i18n.t("messages.settings.stat_measurement_error", {
+          measurement: newStatMeasurement,
+        }),
       }),
     );
     throw e;
