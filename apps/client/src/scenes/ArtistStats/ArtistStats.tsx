@@ -16,6 +16,7 @@ import ArtistContextMenu from "./ArtistContextMenu";
 import FirstAndLast from "./FirstAndLast";
 import ArtistRank from "./ArtistRank/ArtistRank";
 import DayRepartition from "./DayRepartition";
+import ArtistRankTimeline from "./ArtistRankTimeline";
 import s from "./index.module.css";
 import { MostListenedTracksContextMenuButton } from "./mostListenedTracksContextMenuButton/mostListenedTracksContextMenuButton";
 
@@ -148,6 +149,9 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                 stats={stats.dayRepartition}
                 className={s.chart}
               />
+            </Grid>
+            <Grid size={{ xs: 12 }}>
+              <ArtistRankTimeline artistId={artistId} className={s.chart} />
             </Grid>
           </Grid>
           <Grid container size={{ xs: 12, lg: 6 }} spacing={2}>
