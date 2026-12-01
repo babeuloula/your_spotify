@@ -369,11 +369,36 @@ export async function storeTrackAlbumArtist({
       );
     }
   }
+  // Albums and artists are upserted like tracks: an import and the sync loop
+  // run side by side and can both decide to store the same new item, a plain
+  // insert then fails the whole batch with a duplicate key error (E11000).
   if (albums) {
-    await AlbumModel.create(uniqBy(albums, (item) => item.id));
+    const uniqueAlbums = uniqBy(albums, (item) => item.id);
+    if (uniqueAlbums.length > 0) {
+      await AlbumModel.bulkWrite(
+        uniqueAlbums.map((album) => ({
+          updateOne: {
+            filter: { id: album.id },
+            update: { $set: album },
+            upsert: true,
+          },
+        })),
+      );
+    }
   }
   if (artists) {
-    await ArtistModel.create(uniqBy(artists, (item) => item.id));
+    const uniqueArtists = uniqBy(artists, (item) => item.id);
+    if (uniqueArtists.length > 0) {
+      await ArtistModel.bulkWrite(
+        uniqueArtists.map((artist) => ({
+          updateOne: {
+            filter: { id: artist.id },
+            update: { $set: artist },
+            upsert: true,
+          },
+        })),
+      );
+    }
   }
 }
 
