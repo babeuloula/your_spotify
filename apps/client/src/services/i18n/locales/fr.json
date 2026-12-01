@@ -129,7 +129,7 @@
       "title": "Format de date",
       "description": "Format des dates dans toute l'application pour cet utilisateur.",
       "label": "Format de date",
-      "follow_browser": "Suivre le navigateur"
+      "follow_language": "Suivre la langue"
     },
     "stat_measurement": {
       "title": "Mesure des statistiques",
@@ -623,5 +623,19 @@
     "unconfirm_title": "Voulez-vous vraiment retirer {{name}} de la liste noire ?",
     "unconfirm_message": "L'artiste réapparaîtra dans les statistiques calculées et dans l'historique d'écoute.",
     "unconfirm_button": "J'ai compris, retirer {{name}} de la liste noire"
+  },
+  "dates": {
+    "interval": "du {{start}} au {{end}}",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} heure",
+    "hours_other": "{{count}} heures",
+    "hours_and_minutes": "{{hours}} et {{minutes}}",
+    "duration": {
+      "days": "{{count}}j",
+      "hours": "{{count}}h",
+      "minutes": "{{count}}min",
+      "seconds": "{{count}}s"
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { TitleFormatter, ValueFormatter } from "../components/Tooltip/Tooltip";
 import { DateId, Precision } from "./types";
 import { DateFormatter } from "./date";
+import i18n from "./i18n";
 
 export const fresh = (d: Date, eraseHour = false) => {
   const date = new Date(d.getTime());
@@ -290,7 +291,7 @@ export const msToMinutes = (ms: number) => Math.floor(ms / 1000 / 60);
 
 export const msToDuration = (ms: number) => {
   if (ms === 0) {
-    return "0s";
+    return i18n.t("dates.duration.seconds", { count: 0 });
   }
 
   const seconds = Math.floor((ms / 1000) % 60);
@@ -299,10 +300,14 @@ export const msToDuration = (ms: number) => {
   const days = Math.floor(ms / (1000 * 60 * 60 * 24));
 
   const parts: string[] = [];
-  if (days > 0) parts.push(`${days}d`);
-  if (hours > 0) parts.push(`${hours}h`);
-  if (minutes > 0) parts.push(`${minutes}m`);
-  if (seconds > 0) parts.push(`${seconds}s`);
+  if (days > 0) parts.push(i18n.t("dates.duration.days", { count: days }));
+  if (hours > 0) parts.push(i18n.t("dates.duration.hours", { count: hours }));
+  if (minutes > 0) {
+    parts.push(i18n.t("dates.duration.minutes", { count: minutes }));
+  }
+  if (seconds > 0) {
+    parts.push(i18n.t("dates.duration.seconds", { count: seconds }));
+  }
 
   return parts.join(" ");
 };
