@@ -1,6 +1,7 @@
 import { CircularProgress, IconButton } from "@mui/material";
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import UnblacklistIcon from "@mui/icons-material/CloseRounded";
 import ResourceSearch from "../../../components/SiderSearch";
 import Text from "../../../components/Text";
@@ -15,6 +16,7 @@ import IdealImage from "../../../components/IdealImage";
 import s from "./index.module.css";
 
 export default function BlacklistArtist() {
+  const { t } = useTranslation();
   const [askedBlacklist, setAskedBlacklist] = useState<Artist | undefined>();
   const [askedUnblacklist, setAskedUnblacklist] = useState<
     Artist | undefined
@@ -37,11 +39,9 @@ export default function BlacklistArtist() {
   const askedArtist = askedBlacklist ?? askedUnblacklist;
 
   return (
-    <TitleCard title="Blacklisted artists">
+    <TitleCard title={t("settings.blacklist.title")}>
       <Text element="span" className={s.marginbottom} size="normal">
-        Blacklist artists so they never appear in the statistics. Blacklisting
-        an artist will remove already existing records and never record them
-        again.
+        {t("settings.blacklist.description")}
       </Text>
       <div className={s.root}>
         <ResourceSearch
@@ -51,7 +51,7 @@ export default function BlacklistArtist() {
         />
         {blacklisted.length === 0 && (
           <Text className={s.none} size="normal">
-            You have not blacklisted any artist
+            {t("settings.blacklist.none")}
           </Text>
         )}
         {compact(blacklisted.map((b) => artists[b])).map((artist) => (
@@ -62,7 +62,7 @@ export default function BlacklistArtist() {
               size={48}
               width={48}
               height={48}
-              alt="artist"
+              alt={t("settings.blacklist.artist_alt")}
             />
             <InlineArtist artist={artist} size="normal" />
             <IconButton

@@ -1,4 +1,5 @@
 import { CircularProgress } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { Route, Routes } from "react-router-dom";
 import ButtonsHeader from "../../components/ButtonsHeader";
@@ -32,6 +33,7 @@ import { StatMeasurement } from "./StatMeasurement";
 import EnableAffinity from "./EnableAffinity";
 
 export default function Settings() {
+  const { t } = useTranslation();
   const settings = useSelector(selectSettings);
   const sme = useAPI(api.sme);
   const user = useSelector(selectUser);
@@ -42,7 +44,7 @@ export default function Settings() {
       <FullscreenCentered>
         <CircularProgress />
         <Text element="h3" size="big">
-          Your settings are loading
+          {t("settings.page.loading")}
         </Text>
       </FullscreenCentered>
     );
@@ -53,13 +55,16 @@ export default function Settings() {
   }
 
   const tabs = compact([
-    { url: "/settings/account", label: "Account" },
+    { url: "/settings/account", label: t("settings.page.tabs.account") },
     conditionalEntry(
-      { url: "/settings/statistics", label: "Statistics" },
+      {
+        url: "/settings/statistics",
+        label: t("settings.page.tabs.statistics"),
+      },
       !isPublic,
     ),
     conditionalEntry(
-      { url: "/settings/admin", label: "Admin" },
+      { url: "/settings/admin", label: t("settings.page.tabs.admin") },
       user.admin && !isPublic,
     ),
   ]);
@@ -67,8 +72,8 @@ export default function Settings() {
   return (
     <div>
       <Header
-        title="Settings"
-        subtitle="Here are the settings for Your Spotify, anyone with an account can access this page"
+        title={t("settings.page.title")}
+        subtitle={t("settings.page.subtitle")}
         hideInterval
       />
       <ButtonsHeader items={tabs} />

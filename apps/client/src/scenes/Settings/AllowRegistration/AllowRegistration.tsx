@@ -1,4 +1,5 @@
 import { Button } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
 import { changeRegistrations } from "../../../services/redux/modules/settings/thunk";
@@ -13,6 +14,7 @@ interface AllowRegistrationProps {
 export default function AllowRegistration({
   settings,
 }: AllowRegistrationProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
 
   const allowRegistration = () => {
@@ -23,12 +25,18 @@ export default function AllowRegistration({
   };
 
   return (
-    <TitleCard title="Allow registrations">
+    <TitleCard title={t("settings.allow_registration.title")}>
       <SettingLine
-        left={<Text size="normal">Allow new registrations</Text>}
+        left={
+          <Text size="normal">
+            {t("settings.allow_registration.label")}
+          </Text>
+        }
         right={
           <Button onClick={allowRegistration}>
-            {settings.allowRegistrations ? "YES" : "NO"}
+            {settings.allowRegistrations
+              ? t("settings.common.yes")
+              : t("settings.common.no")}
           </Button>
         }
       />

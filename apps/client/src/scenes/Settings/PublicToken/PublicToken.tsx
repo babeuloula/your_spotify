@@ -1,4 +1,5 @@
 import { Button } from "@mui/material";
+import { Trans, useTranslation } from "react-i18next";
 import { CopyToClipboard } from "react-copy-to-clipboard";
 import { useSelector } from "react-redux";
 import Text from "../../../components/Text";
@@ -14,6 +15,7 @@ import SettingLine from "../SettingLine";
 import s from "./index.module.css";
 
 export default function PublicToken() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const user = useSelector(selectUser);
   const location = window.location.origin;
@@ -30,7 +32,7 @@ export default function PublicToken() {
     dispatch(
       alertMessage({
         level: "info",
-        message: "Public url copied to clipboard",
+        message: t("settings.public_token.copied"),
       }),
     );
   };
@@ -42,16 +44,15 @@ export default function PublicToken() {
   const link = `${location}/?token=${user.publicToken}`;
 
   return (
-    <TitleCard title="Public token">
+    <TitleCard title={t("settings.public_token.title")}>
       <Text element="div" className={s.disclaimer} size="normal">
-        The generated url will allow anyone with it to view your stats
-        indefinitely. The user won&apos;t be able to execute any action that
-        modifies your account. Regenerating it will cause the older link to be
-        deprecated instantly. You can also share the page you&apos;re currently
-        viewing using the <code>Share this page</code> button on the side.
+        <Trans
+          i18nKey="settings.public_token.disclaimer"
+          components={{ code: <code /> }}
+        />
       </Text>
       <SettingLine
-        left="Your public token"
+        left={t("settings.public_token.your_token")}
         right={
           user.publicToken ? (
             <CopyToClipboard text={link} onCopy={onCopy}>
@@ -62,16 +63,20 @@ export default function PublicToken() {
               </div>
             </CopyToClipboard>
           ) : (
-            "No token generated"
+            t("settings.public_token.none")
           )
         }
       />
       <SettingLine
-        left="Regenerate"
+        left={t("settings.public_token.regenerate")}
         right={
           <div className={s.row}>
-            <Button onClick={generate}>Generate</Button>
-            <Button onClick={deleteToken}>Delete Token</Button>
+            <Button onClick={generate}>
+              {t("settings.public_token.generate")}
+            </Button>
+            <Button onClick={deleteToken}>
+              {t("settings.public_token.delete")}
+            </Button>
           </div>
         }
       />

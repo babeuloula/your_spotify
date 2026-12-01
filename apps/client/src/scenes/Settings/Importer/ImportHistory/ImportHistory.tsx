@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { CircularProgress } from "@mui/material";
 import SettingLine from "../../SettingLine";
@@ -8,20 +9,29 @@ import {
 } from "../../../../services/redux/modules/import/thunk";
 import ThreePoints from "../../../../components/ThreePoints";
 import { compact } from "../../../../services/tools";
-import { ImporterStateStatus } from "../../../../services/redux/modules/import/types";
+import {
+  ImporterStateStatus,
+  ImporterStateType,
+} from "../../../../services/redux/modules/import/types";
 import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import { DateFormatter } from "../../../../services/date";
 import s from "./index.module.css";
 
-const statusToString: Record<ImporterStateStatus, string> = {
-  "failure-removed": "Failed and cleaned",
-  failure: "Failed",
-  progress: "In progress",
-  success: "Success",
-};
+const statusToKey = {
+  "failure-removed": "settings.importer.history.status.failure_removed",
+  failure: "settings.importer.history.status.failure",
+  progress: "settings.importer.history.status.progress",
+  success: "settings.importer.history.status.success",
+} as const satisfies Record<ImporterStateStatus, string>;
+
+const typeToKey = {
+  [ImporterStateType.privacy]: "settings.importer.types.privacy",
+  [ImporterStateType.fullPrivacy]: "settings.importer.types.full_privacy",
+} as const satisfies Record<ImporterStateType, string>;
 
 export default function ImportHistory() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const imports = useSelector(selectImportStates);
 
@@ -40,32 +50,43 @@ export default function ImportHistory() {
   return (
     <div className={s.importhistory}>
       <Text element="h3" size="big">
-        Import history
+        {t("settings.importer.history.title")}
       </Text>
       {imports.map((st) => (
         <SettingLine
           key={st._id}
           left={
             <Text size="normal">
-              Import of {DateFormatter.listenedAt(new Date(st.createdAt))}
+              {t("settings.importer.history.import_of", {
+                date: DateFormatter.listenedAt(new Date(st.createdAt)),
+              })}
               <Text className={s.importertype} size="normal">
-                from {st.type}
+                {t("settings.importer.history.from", {
+                  type: t(typeToKey[st.type]),
+                })}
               </Text>
             </Text>
           }
           right={
             <div className={s.right}>
               <Text size="normal">
-                {statusToString[st.status]} ({st.current}/{st.total})
+                {t("settings.importer.history.progress", {
+                  status: t(statusToKey[st.status]),
+                  current: st.current,
+                  total: st.total,
+                })}
               </Text>
               <ThreePoints
                 items={compact([
                   st.status === "failure"
-                    ? { label: "Retry", onClick: () => onImport(st._id) }
+                    ? {
+                        label: t("settings.importer.history.retry"),
+                        onClick: () => onImport(st._id),
+                      }
                     : undefined,
                   st.status === "failure"
                     ? {
-                        label: "Clean up",
+                        label: t("settings.importer.history.clean_up"),
                         onClick: () => cleanImport(st._id),
                         style: "destructive",
                       }

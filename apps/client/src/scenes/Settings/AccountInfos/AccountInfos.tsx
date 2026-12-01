@@ -1,5 +1,6 @@
 import { Input, Button } from "@mui/material";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import TitleCard from "../../../components/TitleCard";
 import { changeUsername } from "../../../services/redux/modules/user/thunk";
 import { User } from "../../../services/redux/modules/user/types";
@@ -19,6 +20,7 @@ export default function AccountInfos({
   settings,
   isPublic,
 }: AccountInfosProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [name, setName] = useState("");
 
@@ -28,23 +30,33 @@ export default function AccountInfos({
   };
 
   return (
-    <TitleCard title="Account infos">
-      <SettingLine left="Account ID" right={user._id} />
-      <SettingLine left="Account name" right={user.username} />
+    <TitleCard title={t("settings.account_infos.title")}>
       <SettingLine
-        left="Allow new registrations"
-        right={settings.allowRegistrations.toString()}
+        left={t("settings.account_infos.account_id")}
+        right={user._id}
+      />
+      <SettingLine
+        left={t("settings.account_infos.account_name")}
+        right={user.username}
+      />
+      <SettingLine
+        left={t("settings.account_infos.allow_registrations")}
+        right={
+          settings.allowRegistrations
+            ? t("settings.common.yes")
+            : t("settings.common.no")
+        }
       />
       {!isPublic && (
         <form onSubmit={submit} className={s.root}>
           <Input
-            placeholder="Rename account..."
+            placeholder={t("settings.account_infos.rename_placeholder")}
             fullWidth
             value={name}
             onChange={(ev) => setName(ev.target.value)}
           />
           <Button type="submit" variant="contained">
-            Change
+            {t("settings.account_infos.change")}
           </Button>
         </form>
       )}

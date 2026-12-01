@@ -1,0 +1,144 @@
+{
+  "settings": {
+    "language": {
+      "title": "Langue",
+      "description": "Langue de l'application pour cet utilisateur.",
+      "label": "Langue",
+      "follow_browser": "Suivre le navigateur",
+      "error": "Impossible de modifier la langue"
+    },
+    "common": {
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "page": {
+      "loading": "Chargement de vos paramètres",
+      "title": "Paramètres",
+      "subtitle": "Voici les paramètres de Your Spotify, toute personne disposant d'un compte peut accéder à cette page",
+      "tabs": {
+        "account": "Compte",
+        "statistics": "Statistiques",
+        "admin": "Administration"
+      }
+    },
+    "account_infos": {
+      "title": "Informations du compte",
+      "account_id": "Identifiant du compte",
+      "account_name": "Nom du compte",
+      "allow_registrations": "Autoriser les nouvelles inscriptions",
+      "rename_placeholder": "Renommer le compte...",
+      "change": "Modifier"
+    },
+    "spotify_account": {
+      "title": "Compte Spotify associé",
+      "id": "Identifiant",
+      "mail": "E-mail",
+      "product_type": "Type d'abonnement"
+    },
+    "dark_mode": {
+      "title": "Mode sombre",
+      "label": "Thème",
+      "follow": "Suivre le thème du système",
+      "dark": "Utiliser le thème sombre",
+      "light": "Utiliser le thème clair"
+    },
+    "relog": {
+      "title": "Divers",
+      "label": "Se reconnecter à Spotify",
+      "button": "Se reconnecter"
+    },
+    "importer": {
+      "title": "Importer des données",
+      "progress": "Import en cours : {{current}} sur {{total}}",
+      "type_label": "Type d'import",
+      "types": {
+        "privacy": "Données du compte",
+        "full_privacy": "Historique d'écoute étendu"
+      },
+      "privacy": {
+        "description": "Vous pouvez importer ici vos écoutes passées à partir de vos données personnelles Spotify. Vous pouvez les demander <link>ici</link>. Spotify met généralement une semaine à vous répondre. Une fois les fichiers reçus, importez ici ceux qui commencent par <code>StreamingHistory</code>.",
+        "select_files": "Sélectionnez vos fichiers StreamingHistoryX.json",
+        "wrong_files": "Certains fichiers ne commencent pas par <code>StreamingHistory</code>, l'import risque de ne pas fonctionner"
+      },
+      "full_privacy": {
+        "description": "Vous pouvez importer ici vos écoutes passées à partir de vos données personnelles Spotify. Il s'agit des données demandées par e-mail en précisant vouloir l'historique étendu. Spotify met généralement quelques semaines à vous répondre. Une fois les fichiers reçus, importez ici ceux qui commencent par <code>Streaming_History_Audio</code>.<br/>En savoir plus <link>ici</link>",
+        "select_files": "Sélectionnez vos fichiers Streaming_History_Audio.json",
+        "wrong_files": "Certains fichiers ne commencent pas par <code>Streaming_History_Audio</code>, l'import risque de ne pas fonctionner"
+      },
+      "files_ok": "Tout semble correct pour l'import",
+      "import": "Importer",
+      "history": {
+        "title": "Historique des imports",
+        "import_of": "Import du {{date}}",
+        "from": "depuis {{type}}",
+        "progress": "{{status}} ({{current}}/{{total}})",
+        "status": {
+          "failure_removed": "Échoué et nettoyé",
+          "failure": "Échoué",
+          "progress": "En cours",
+          "success": "Réussi"
+        },
+        "retry": "Réessayer",
+        "clean_up": "Nettoyer"
+      }
+    },
+    "public_token": {
+      "title": "Jeton public",
+      "disclaimer": "L'URL générée permet à toute personne qui la possède de consulter vos statistiques sans limite de durée. Elle ne pourra effectuer aucune action modifiant votre compte. La régénérer rend immédiatement l'ancien lien invalide. Vous pouvez aussi partager la page que vous consultez avec le bouton <code>Partager cette page</code> du menu latéral.",
+      "your_token": "Votre jeton public",
+      "none": "Aucun jeton généré",
+      "regenerate": "Régénérer",
+      "generate": "Générer",
+      "delete": "Supprimer le jeton",
+      "copied": "URL publique copiée dans le presse-papiers"
+    },
+    "set_admin": {
+      "title": "Statut administrateur",
+      "set": "Rendre administrateur",
+      "unset": "Retirer administrateur",
+      "zero_admin": "La plateforme doit avoir au moins un administrateur"
+    },
+    "delete_user": {
+      "title": "Supprimer des utilisateurs",
+      "dialog_title": "Voulez-vous vraiment supprimer cet utilisateur ?",
+      "dialog_content": "Toutes les données de cet utilisateur seront supprimées, y compris son historique. Il sera impossible de les récupérer par la suite.",
+      "confirm": "Supprimer définitivement",
+      "delete": "Supprimer"
+    },
+    "allow_registration": {
+      "title": "Inscriptions",
+      "label": "Autoriser les nouvelles inscriptions"
+    },
+    "affinity": {
+      "title": "Affinité",
+      "label": "Activer la fonctionnalité d'affinité"
+    },
+    "blacklist": {
+      "title": "Artistes exclus",
+      "description": "Excluez des artistes pour qu'ils n'apparaissent jamais dans les statistiques. Exclure un artiste supprime ses écoutes déjà enregistrées et empêche d'en enregistrer de nouvelles.",
+      "none": "Vous n'avez exclu aucun artiste",
+      "artist_alt": "artiste"
+    },
+    "timezone": {
+      "title": "Fuseau horaire",
+      "description": "Les statistiques calculées par le serveur ont besoin de connaître votre fuseau horaire. Modifiez-le si votre historique ne correspond pas aux statistiques calculées.",
+      "label": "Fuseau horaire",
+      "default": "Fuseau horaire par défaut"
+    },
+    "date_format": {
+      "title": "Format de date",
+      "description": "Format des dates dans toute l'application pour cet utilisateur.",
+      "label": "Format de date",
+      "follow_browser": "Suivre le navigateur"
+    },
+    "stat_measurement": {
+      "title": "Mesure des statistiques",
+      "description": "Mesure utilisée pour calculer les éléments les plus écoutés.",
+      "label": "Mesure utilisée",
+      "units": {
+        "number": "Nombre d'écoutes",
+        "duration": "Durée d'écoute"
+      }
+    }
+  }
+}
