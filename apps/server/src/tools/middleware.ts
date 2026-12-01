@@ -251,6 +251,8 @@ export const withGlobalPreferences = async (
       logger.error(
         "No global preferences, this is critical, try restarting the app",
       );
+      // Answer instead of leaving the request hanging until a proxy timeout
+      res.status(500).end();
       return;
     }
     (req as GlobalPreferencesRequest).globalPreferences = pref;
