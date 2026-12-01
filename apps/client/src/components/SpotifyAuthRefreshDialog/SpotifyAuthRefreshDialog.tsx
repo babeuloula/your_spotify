@@ -1,5 +1,6 @@
 import { Button } from "@mui/material";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 
 import {
@@ -16,6 +17,7 @@ const PROPOSE_REFRESH_AFTER_DAYS = 30;
 const DISMISSED_KEY = "spotify-auth-refresh-dismissed";
 
 export default function SpotifyAuthRefreshDialog() {
+  const { t } = useTranslation();
   const user = useSelector(selectUser);
   const isPublic = useSelector(selectIsPublic);
   const [dismissed, setDismissed] = useState(
@@ -54,19 +56,21 @@ export default function SpotifyAuthRefreshDialog() {
     <Dialog
       open
       maxWidth="sm"
-      title="Refresh your Spotify authorization"
+      title={t("spotify_auth_refresh.title")}
       onClose={dismiss}>
       <SimpleDialogContent
         message={
           tokenDiscarded
-            ? "Your Spotify authorization has expired or was revoked, and the tracking of your listening history has stopped. Refresh it to resume tracking."
-            : `You authorized Spotify ${authAgeDays} days ago. Spotify expires authorizations six months after sign-in, which would interrupt the tracking of your listening history. Refreshing it now only takes a second.`
+            ? t("spotify_auth_refresh.expired")
+            : t("spotify_auth_refresh.old", { count: authAgeDays })
         }
         actions={
           <>
-            <Button onClick={dismiss}>Remind me later</Button>
+            <Button onClick={dismiss}>
+              {t("spotify_auth_refresh.later")}
+            </Button>
             <Button variant="contained" href={getSpotifyLogUrl()}>
-              Refresh authorization
+              {t("spotify_auth_refresh.refresh")}
             </Button>
           </>
         }

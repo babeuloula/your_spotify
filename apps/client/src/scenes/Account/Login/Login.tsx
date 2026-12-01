@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { Checkbox } from "@mui/material";
 import clsx from "clsx";
@@ -10,10 +12,10 @@ import s from "../index.module.css";
 import { LocalStorage, REMEMBER_ME_KEY } from "../../../services/storage";
 import { useNavigate } from "../../../services/hooks/useNavigate";
 
-function formatDuration(seconds: number) {
+function formatDuration(t: TFunction, seconds: number) {
   const minutes = Math.max(1, Math.ceil(seconds / 60));
   if (minutes < 60) {
-    return `${minutes} minute${minutes > 1 ? "s" : ""}`;
+    return t("login.duration.minutes", { count: minutes });
   }
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
@@ -22,26 +24,33 @@ function formatDuration(seconds: number) {
     : `${hours}h`;
 }
 
-function getLoginErrorMessage(error: string, retryAfter: string | null) {
+function getLoginErrorMessage(
+  t: TFunction,
+  error: string,
+  retryAfter: string | null,
+) {
   switch (error) {
     case "not_registered":
-      return "Your Spotify account is not allowed to use this instance. Ask the administrator to add the email of your Spotify account to the users of the Spotify app, then try again.";
+      return t("login.errors.not_registered");
     case "rate_limited": {
       const seconds = Number(retryAfter);
       return Number.isFinite(seconds) && seconds > 0
-        ? `Spotify is temporarily limiting requests from this instance. Please try again in about ${formatDuration(seconds)}.`
-        : "Spotify is temporarily limiting requests from this instance. Please try again later.";
+        ? t("login.errors.rate_limited_for", {
+            duration: formatDuration(t, seconds),
+          })
+        : t("login.errors.rate_limited");
     }
     case "too_many_attempts": {
       const seconds = Math.max(1, Number(retryAfter) || 60);
-      return `Too many login attempts. Please try again in ${seconds} second${seconds > 1 ? "s" : ""}.`;
+      return t("login.errors.too_many_attempts", { count: seconds });
     }
     default:
-      return "Logging in with Spotify failed. Please try again later.";
+      return t("login.errors.unknown");
   }
 }
 
 export default function Login() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const user = useSelector(selectUser);
   const [searchParams] = useSearchParams();
@@ -72,21 +81,25 @@ export default function Login() {
   return (
     <div className={s.root}>
       <Text size="pagetitle" element="h1" className={s.title}>
-        Login
+        {t("login.title")}
       </Text>
       <Text size="big" className={s.welcome}>
-        To access your personal dashboard, please login with your account
+        {t("login.welcome")}
       </Text>
       {loginError && (
         <div role="alert" className={s.error}>
           <Text size="normal">
-            {getLoginErrorMessage(loginError, searchParams.get("retry_after"))}
+            {getLoginErrorMessage(
+              t,
+              loginError,
+              searchParams.get("retry_after"),
+            )}
           </Text>
         </div>
       )}
       <div>
         <a className={s.link} href={getSpotifyLogUrl()}>
-          Login
+          {t("login.button")}
         </a>
       </div>
       <div>
@@ -101,7 +114,7 @@ export default function Login() {
             disableFocusRipple
             classes={{ root: s.check }}
           />
-          <Text size="normal">Remember me</Text>
+          <Text size="normal">{t("login.remember_me")}</Text>
         </button>
       </div>
     </div>

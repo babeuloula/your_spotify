@@ -1,5 +1,6 @@
 import { CircularProgress } from "@mui/material";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import Text from "../../components/Text";
 import { api } from "../../services/apis/api";
 import { logout } from "../../services/redux/modules/user/reducer";
@@ -8,6 +9,7 @@ import { LocalStorage, REMEMBER_ME_KEY } from "../../services/storage";
 import { useNavigate } from "../../services/hooks/useNavigate";
 
 export default function Logout() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
@@ -28,7 +30,7 @@ export default function Logout() {
   return (
     <div>
       <Text element="h3" size="big">
-        You are being logged out
+        {t("logout.in_progress")}
       </Text>
       <CircularProgress />
     </div>
