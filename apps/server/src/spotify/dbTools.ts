@@ -177,10 +177,7 @@ function mapSpotifyIdsToCanonicalTracks(
   );
 }
 
-export const getTracks = async (userId: string, ids: string[]) => {
-  const client = new SpotifyAPI(userId);
-  const spotifyTracks = compact(await client.getTracks(ids));
-
+const toStoredTracks = (userId: string, spotifyTracks: SpotifyTrack[]) => {
   const tracks = spotifyTracks.map<Track>((track) => {
     logger.info(
       `Storing non existing track ${track.name} by ${track.artists[0]?.name}`,
@@ -190,6 +187,11 @@ export const getTracks = async (userId: string, ids: string[]) => {
   Metrics.ingestedTracksTotal.inc({ user: userId }, tracks.length);
 
   return tracks;
+};
+
+export const getTracks = async (userId: string, ids: string[]) => {
+  const client = new SpotifyAPI(userId);
+  return toStoredTracks(userId, compact(await client.getTracks(ids)));
 };
 
 export const getAlbums = async (userId: string, ids: string[]) => {
@@ -224,8 +226,15 @@ export const getArtists = async (userId: string, ids: string[]) => {
 const getTracksAndRelatedAlbumArtists = async (
   userId: string,
   ids: string[],
+  fullTracks?: SpotifyTrack[],
 ) => {
-  const tracks = await getTracks(userId, ids);
+  const fullTracksById = new Map(fullTracks?.map((t) => [t.id, t]));
+  const tracks = fullTracks
+    ? toStoredTracks(
+        userId,
+        compact([...new Set(ids)].map((id) => fullTracksById.get(id))),
+      )
+    : await getTracks(userId, ids);
 
   return {
     tracks,
@@ -247,9 +256,15 @@ const getSourceAlbumArtistIds = (spotifyTracks: SpotifyTrack[]) => ({
   ],
 });
 
+/**
+ * @param spotifyTracksAreFull the given tracks are full track objects, as
+ * returned by GET /tracks/{id} or a search: store them as is instead of
+ * fetching each of them again, which only spends the Spotify rate limit.
+ */
 export const getTracksAlbumsArtists = async (
   userId: string,
   spotifyTracks: SpotifyTrack[],
+  spotifyTracksAreFull = false,
 ): Promise<TracksAlbumsArtistsResult> => {
   if (spotifyTracks.length === 0) {
     return {
@@ -279,7 +294,11 @@ export const getTracksAlbumsArtists = async (
     albums: relatedAlbums,
   } =
     missingTrackIds.length > 0
-      ? await getTracksAndRelatedAlbumArtists(userId, missingTrackIds)
+      ? await getTracksAndRelatedAlbumArtists(
+          userId,
+          missingTrackIds,
+          spotifyTracksAreFull ? spotifyTracks : undefined,
+        )
       : { tracks: [], artists: [], albums: [] };
   if (missingTrackIds.length === 0) {
     logger.info("No missing tracks, passing...");
@@ -350,11 +369,36 @@ export async function storeTrackAlbumArtist({
       );
     }
   }
+  // Albums and artists are upserted like tracks: an import and the sync loop
+  // run side by side and can both decide to store the same new item, a plain
+  // insert then fails the whole batch with a duplicate key error (E11000).
   if (albums) {
-    await AlbumModel.create(uniqBy(albums, (item) => item.id));
+    const uniqueAlbums = uniqBy(albums, (item) => item.id);
+    if (uniqueAlbums.length > 0) {
+      await AlbumModel.bulkWrite(
+        uniqueAlbums.map((album) => ({
+          updateOne: {
+            filter: { id: album.id },
+            update: { $set: album },
+            upsert: true,
+          },
+        })),
+      );
+    }
   }
   if (artists) {
-    await ArtistModel.create(uniqBy(artists, (item) => item.id));
+    const uniqueArtists = uniqBy(artists, (item) => item.id);
+    if (uniqueArtists.length > 0) {
+      await ArtistModel.bulkWrite(
+        uniqueArtists.map((artist) => ({
+          updateOne: {
+            filter: { id: artist.id },
+            update: { $set: artist },
+            upsert: true,
+          },
+        })),
+      );
+    }
   }
 }
 

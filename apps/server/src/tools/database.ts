@@ -72,31 +72,37 @@ export class Database {
       logger.warn("No user is admin, cannot auto fix database");
       return;
     }
-    const allInfos = await getInfosWithoutTracks();
-    if (allInfos.length > 0) {
-      const trackIds = uniq(allInfos.map((e) => e.id));
-      logger.info(`Fixing missing tracks (${trackIds.join(",")})`);
-      const tracks = await getTracks(user._id.toString(), trackIds);
-      await storeTrackAlbumArtist({ tracks });
-    }
-    const allTracks = await getTracksWithoutAlbum();
-    if (allTracks.length > 0) {
-      const albumIds = uniq(allTracks.map((t) => t.album));
-      logger.info(
-        `Fixing missing albums for tracks ${allTracks.map((track) => track.id).join(",")} (${albumIds.join(",")})`,
-      );
-      const albums = await getAlbums(user._id.toString(), albumIds);
-      await storeTrackAlbumArtist({ albums });
-    }
-    const artistIds = await getMissingArtistIds();
-    if (artistIds.length > 0) {
-      logger.info(`Fixing missing artists (${artistIds.join(",")})`);
-      const artists = await getArtists(user._id.toString(), artistIds);
-      await storeTrackAlbumArtist({ artists });
-    }
-    if (allInfos.length > 0 || allTracks.length > 0 || artistIds.length > 0) {
-      const total = allInfos.length + allTracks.length + artistIds.length;
-      logger.info(`Database fixed ${total} missing entries`);
+    try {
+      const allInfos = await getInfosWithoutTracks();
+      if (allInfos.length > 0) {
+        const trackIds = uniq(allInfos.map((e) => e.id));
+        logger.info(`Fixing missing tracks (${trackIds.join(",")})`);
+        const tracks = await getTracks(user._id.toString(), trackIds);
+        await storeTrackAlbumArtist({ tracks });
+      }
+      const allTracks = await getTracksWithoutAlbum();
+      if (allTracks.length > 0) {
+        const albumIds = uniq(allTracks.map((t) => t.album));
+        logger.info(
+          `Fixing missing albums for tracks ${allTracks.map((track) => track.id).join(",")} (${albumIds.join(",")})`,
+        );
+        const albums = await getAlbums(user._id.toString(), albumIds);
+        await storeTrackAlbumArtist({ albums });
+      }
+      const artistIds = await getMissingArtistIds();
+      if (artistIds.length > 0) {
+        logger.info(`Fixing missing artists (${artistIds.join(",")})`);
+        const artists = await getArtists(user._id.toString(), artistIds);
+        await storeTrackAlbumArtist({ artists });
+      }
+      if (allInfos.length > 0 || allTracks.length > 0 || artistIds.length > 0) {
+        const total = allInfos.length + allTracks.length + artistIds.length;
+        logger.info(`Database fixed ${total} missing entries`);
+      }
+    } catch (e) {
+      // Spotify errors are not swallowed anymore (rate limit, network...),
+      // do not prevent the server from starting, this runs at every start.
+      logger.error("Could not fix missing track data, will retry later", e);
     }
   }
 

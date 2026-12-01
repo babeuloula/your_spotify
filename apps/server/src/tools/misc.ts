@@ -299,6 +299,8 @@ export const retryPromise = async <T>(
         `Retrying crashed promise, ${i + 1}/${max}${
           isLastTry ? "" : `, retrying in ${timeSeconds} seconds...`
         }`,
+        // Without the cause, these retries are impossible to diagnose
+        e instanceof Error ? e.message : e,
       );
     }
     if (!isLastTry) {
