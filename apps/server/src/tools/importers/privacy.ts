@@ -27,11 +27,14 @@ import { Unpack } from "../types";
 import { getFromCache, setToCache, SpotifyTrackCacheItem } from "./cache";
 import { HistoryImporter, PrivacyImporterState } from "./types";
 
+// Spotify now also ships StreamingHistory_podcast_X.json next to the music
+// files: its entries have podcastName/episodeName instead of
+// artistName/trackName. They are skipped instead of failing the whole import.
 const privacyFileSchema = z.array(
   z.object({
     endTime: z.string(),
-    artistName: z.string(),
-    trackName: z.string(),
+    artistName: z.string().nullish(),
+    trackName: z.string().nullish(),
     msPlayed: z.number(),
   }),
 );
@@ -207,33 +210,27 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
     for (let i = this.currentItem; i < this.elements.length; i += 1) {
       this.currentItem = i;
       const content = this.elements[i]!;
+      const { artistName, trackName } = content;
+      if (!artistName || !trackName) {
+        // Podcast episode or entry without metadata
+        continue;
+      }
       if (content.msPlayed < 30 * 1000) {
         // If track was played for less than 30 seconds
         logger.info(
-          `Track ${content.trackName} - ${content.artistName
+          `Track ${trackName} - ${artistName
           } was passed, only listened for ${Math.floor(
             content.msPlayed / 1000,
           )} seconds`,
         );
         continue;
       }
-      let item = getFromCache(
-        this.userId.toString(),
-        content.trackName,
-        content.artistName,
-      );
+      let item = getFromCache(this.userId.toString(), trackName, artistName);
       if (!item) {
-        item = await this.trySearching(content.artistName, content.trackName);
-        setToCache(
-          this.userId.toString(),
-          content.trackName,
-          content.artistName,
-          item,
-        );
+        item = await this.trySearching(artistName, trackName);
+        setToCache(this.userId.toString(), trackName, artistName, item);
         if (!item.exists) {
-          logger.warn(
-            `${content.trackName} by ${content.artistName} was not found by search`,
-          );
+          logger.warn(`${trackName} by ${artistName} was not found by search`);
           continue;
         }
       }

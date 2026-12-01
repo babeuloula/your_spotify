@@ -26,9 +26,11 @@ const fullPrivacyFileSchema = z.array(
   z.object({
     ts: z.string(),
     ms_played: z.number(),
-    spotify_track_uri: z.string().nullable(),
-    master_metadata_track_name: z.string().nullable(),
-    master_metadata_album_artist_name: z.string().nullable(),
+    // Missing on some entries (podcasts, videos, audiobooks) depending on the
+    // export: those entries are skipped, they must not fail the whole import
+    spotify_track_uri: z.string().nullish(),
+    master_metadata_track_name: z.string().nullish(),
+    master_metadata_album_artist_name: z.string().nullish(),
   }),
 );
 
