@@ -527,7 +527,8 @@
       "songs_one": "{{count}} out of {{total}} songs",
       "songs_other": "{{count}} out of {{total}} songs",
       "duration": "{{value}} out of {{total}}"
-    }
+    },
+    "no_listening_in_period": "You did not listen to this artist during the selected period"
   },
   "album": {
     "loading": "Loading your stats",

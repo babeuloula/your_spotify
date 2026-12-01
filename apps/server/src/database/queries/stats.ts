@@ -720,9 +720,17 @@ export const getRankOf = async (
   itemType: ItemType,
   user: User,
   itemId: string,
+  interval?: { start: Date; end: Date },
 ) => {
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id } },
+    {
+      $match: {
+        owner: user._id,
+        ...(interval
+          ? { played_at: { $gt: interval.start, $lt: interval.end } }
+          : {}),
+      },
+    },
     { $group: { _id: itemType.field, count: { $sum: 1 } } },
     { $sort: { count: -1, _id: 1 } },
     { $group: { _id: 1, array: { $push: { id: "$_id", count: "$count" } } } },

@@ -1,11 +1,13 @@
 import { CircularProgress } from "@mui/material";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
 import InlineArtist from "../../../components/InlineArtist";
 import Text from "../../../components/Text";
 import { api } from "../../../services/apis/api";
 import { useLoadArtists } from "../../../services/hooks/artist";
 import { useAPI } from "../../../services/hooks/hooks";
+import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import s from "./index.module.css";
 
 interface ArtistRankProps {
@@ -14,7 +16,13 @@ interface ArtistRankProps {
 
 export default function ArtistRank({ artistId }: ArtistRankProps) {
   const { t } = useTranslation();
-  const artistRank = useAPI(api.getArtistRank, artistId);
+  const { interval } = useSelector(selectRawIntervalDetail);
+  const artistRank = useAPI(
+    api.getArtistRank,
+    artistId,
+    interval.start,
+    interval.end,
+  );
 
   const ids = artistRank?.results.map((r) => r.id) ?? [];
   const { artists, loaded } = useLoadArtists(ids);
@@ -28,6 +36,11 @@ export default function ArtistRank({ artistId }: ArtistRankProps) {
         <Text size="normal">{t("artist.rank_loading")}</Text>
       </div>
     );
+  }
+
+  // Not listened during the selected interval
+  if (artistRank.index < 0) {
+    return null;
   }
 
   return (

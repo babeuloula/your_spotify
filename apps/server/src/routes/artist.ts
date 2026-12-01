@@ -19,6 +19,7 @@ import {
 } from "../database";
 import { isLoggedOrGuest, logged, validate } from "../tools/middleware";
 import { LoggedRequest } from "../tools/types";
+import { toDate } from "../tools/zod";
 
 export const router = Router();
 
@@ -36,22 +37,35 @@ router.get("/:ids", isLoggedOrGuest, async (req, res) => {
 
 const getArtistStats = z.object({ id: z.string() });
 
+// Optional: without an interval, stats are computed on the whole history
+const optionalInterval = z.object({
+  start: z.preprocess(toDate, z.date().optional()),
+  end: z.preprocess(toDate, z.date().optional()),
+});
+
+const getInterval = (query: unknown) => {
+  const { start, end } = validate(query, optionalInterval);
+  return start ? { start, end: end ?? new Date() } : undefined;
+};
+
 router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
   const { id } = validate(req.params, getArtistStats);
+  const interval = getInterval(req.query);
 
   const [artist] = await getArtists([id]);
   if (!artist) {
     res.status(404).end();
     return;
   }
+  // First and last listened stay computed on the whole history
   const promises = [
     getFirstAndLastListened(user, id),
-    getMostListenedSongOfArtist(user, id, 10),
-    getMostListenedAlbumOfArtist(user, id),
-    bestPeriodOfArtist(user, id),
-    getTotalListeningOfArtist(user, id),
-    getDayRepartitionOfArtist(user, id),
+    getMostListenedSongOfArtist(user, id, 10, interval),
+    getMostListenedAlbumOfArtist(user, id, interval),
+    bestPeriodOfArtist(user, id, interval),
+    getTotalListeningOfArtist(user, id, interval),
+    getDayRepartitionOfArtist(user, id, interval),
   ];
   const [
     firstLast,
@@ -61,34 +75,36 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
     total,
     dayRepartition,
   ] = await Promise.all(promises);
-  if (!total) {
+  if (!firstLast) {
     res.status(200).send({ code: "NEVER_LISTENED" });
     return;
   }
-  res
-    .status(200)
-    .send({
-      artist,
-      firstLast,
-      mostListened,
-      albumMostListened,
-      bestPeriod,
-      total,
-      dayRepartition,
-    });
+  res.status(200).send({
+    artist,
+    firstLast,
+    mostListened,
+    albumMostListened,
+    bestPeriod,
+    total: total ?? { _id: 1, count: 0, differents: 0 },
+    dayRepartition,
+  });
 });
 
 router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
   const { id } = validate(req.params, getArtistStats);
+  const interval = getInterval(req.query);
 
   const [artist] = await getArtists([id]);
   if (!artist) {
     res.status(404).end();
     return;
   }
-  const rank = await getRankOf(ItemType.artist, user, id);
-  res.status(200).send(rank);
+  const rank = await getRankOf(ItemType.artist, user, id, interval);
+  // The artist may not have been listened to during the interval
+  res
+    .status(200)
+    .send(rank ?? { index: -1, isMax: false, isMin: false, results: [] });
 });
 
 const search = z.object({ query: z.string().min(3).max(64) });
