@@ -1,10 +1,18 @@
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
-import { startOfDay, startOfMonth, startOfWeek, startOfYear } from "date-fns";
+import {
+  endOfDay,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+  startOfYear,
+} from "date-fns";
 import { getAppropriateTimesplitFromRange } from "./date";
 import i18n from "./i18n";
 import { selectAccounts } from "./redux/modules/admin/selector";
 import { selectUser } from "./redux/modules/user/selector";
+import type { SavedInterval } from "./redux/modules/user/types";
+import { LocalStorage } from "./storage";
 import { getMinOfArray } from "./tools";
 import { Timesplit } from "./types";
 import { getFirstListenedAt } from "./user";
@@ -35,6 +43,8 @@ export interface CustomIntervalDetail {
   type: "custom";
   name: "custom";
   interval: Interval;
+  /** The end follows the current day (saved ranges without an end) */
+  untilNow?: boolean;
 }
 
 export interface UserBasedIntervalDetails {
@@ -172,6 +182,13 @@ export function detailIntervalToQuery(
   prefix: string,
 ) {
   if (interval.type === "custom") {
+    if (interval.untilNow) {
+      // No end: the range always ends today
+      return {
+        [`${prefix}type`]: "custom",
+        [`${prefix}start`]: interval.interval.start.toString(),
+      };
+    }
     return {
       [`${prefix}type`]: "custom",
       [`${prefix}start`]: interval.interval.start.toString(),
@@ -193,15 +210,14 @@ export function queryToIntervalDetail(
     urlSearchParams.get(`${prefix}name`),
   ];
   try {
-    if (type === "custom" && start && end) {
-      const dateStart = new Date(start);
-      const dateEnd = new Date(end);
-      const timesplit = getAppropriateTimesplitFromRange(dateStart, dateEnd);
-      return {
-        type: "custom",
-        name: "custom",
-        interval: { start: dateStart, end: dateEnd, timesplit },
-      };
+    if (type === "custom" && start) {
+      const detail = customIntervalDetail(
+        new Date(start),
+        end ? new Date(end) : null,
+      );
+      if (detail) {
+        return detail;
+      }
     }
     if (name) {
       toReturn = optimisticGetIntervalDetailFromName(decodeURIComponent(name));
@@ -244,4 +260,85 @@ export function useOldestListenedAtFromUsers(
     return getRawIntervalDetail(presetIntervals[0], undefined);
   }
   return accountInterval;
+}
+
+/** Builds a custom interval, `end: null` meaning "until today" */
+export function customIntervalDetail(
+  start: Date,
+  end: Date | null,
+): CustomIntervalDetail | undefined {
+  const realEnd = end ?? endOfDay(new Date());
+  if (
+    Number.isNaN(start.getTime()) ||
+    Number.isNaN(realEnd.getTime()) ||
+    start.getTime() >= realEnd.getTime()
+  ) {
+    return undefined;
+  }
+  return {
+    type: "custom",
+    name: "custom",
+    interval: {
+      start,
+      end: realEnd,
+      timesplit: getAppropriateTimesplitFromRange(start, realEnd),
+    },
+    untilNow: end === null ? true : undefined,
+  };
+}
+
+export function savedIntervalToDetail(saved: SavedInterval) {
+  return customIntervalDetail(
+    new Date(saved.start),
+    saved.end ? new Date(saved.end) : null,
+  );
+}
+
+/** The saved range corresponding to the given interval, if any */
+export function findSavedInterval(
+  detail: IntervalDetail,
+  saved: SavedInterval[] | undefined,
+) {
+  if (detail.type !== "custom" || !saved) {
+    return undefined;
+  }
+  // Compared to the second: URLs and storage drop the milliseconds
+  const toSeconds = (date: Date) => Math.floor(date.getTime() / 1000);
+  const start = toSeconds(detail.interval.start);
+  const end = toSeconds(detail.interval.end);
+  return saved.find((s) => {
+    if (toSeconds(new Date(s.start)) !== start) {
+      return false;
+    }
+    if (s.end === null) {
+      return Boolean(detail.untilNow);
+    }
+    return !detail.untilNow && toSeconds(new Date(s.end)) === end;
+  });
+}
+
+const SELECTED_INTERVAL_KEY = "selected-interval";
+
+/** Remembers the selected interval across reloads (this browser only) */
+export function persistIntervalDetail(detail: IntervalDetail) {
+  try {
+    LocalStorage.set(
+      SELECTED_INTERVAL_KEY,
+      new URLSearchParams(detailIntervalToQuery(detail, "")).toString(),
+    );
+  } catch {
+    // Storage unavailable (private mode...): nothing to remember
+  }
+}
+
+export function getPersistedIntervalDetail(): IntervalDetail | undefined {
+  try {
+    const stored = LocalStorage.get(SELECTED_INTERVAL_KEY);
+    if (!stored) {
+      return undefined;
+    }
+    return queryToIntervalDetail(new URLSearchParams(stored), "");
+  } catch {
+    return undefined;
+  }
 }

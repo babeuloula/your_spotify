@@ -1,5 +1,16 @@
 import { Interval } from "../../../intervals";
 
+/** Named date range saved by the user, `end: null` means "until today" */
+export interface SavedInterval {
+  id: string;
+  name: string;
+  // ISO dates
+  start: string;
+  end: string | null;
+}
+
+export const MAX_SAVED_INTERVALS = 20;
+
 export type DarkModeType = "light" | "dark" | "follow";
 export interface User {
   username: string;
@@ -24,6 +35,7 @@ export interface User {
     dateFormat: string;
     language?: string;
     blacklistedArtists: string[] | undefined;
+    savedIntervals?: SavedInterval[];
   };
   publicToken: string | null;
   firstListenedAt: string;
@@ -38,6 +50,7 @@ export interface ReduxPresetIntervalDetail {
 export interface ReduxCustomIntervalDetail {
   type: "custom";
   interval: Interval;
+  untilNow?: boolean;
 }
 
 export interface ReduxUserBasedIntervalDetails {

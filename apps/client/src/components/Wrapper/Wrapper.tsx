@@ -27,11 +27,18 @@ export default function Wrapper() {
   const urlToken = query.get("token");
 
   useEffect(() => {
-    dispatch(
-      setDataInterval(
-        intervalDetailToRedux(queryToIntervalDetail(query, GLOBAL_PREFIX)),
-      ),
-    );
+    // A shared link wins over the interval remembered by this browser
+    // (already loaded in the initial state)
+    if (
+      query.has(`${GLOBAL_PREFIX}type`) ||
+      query.has(`${GLOBAL_PREFIX}name`)
+    ) {
+      dispatch(
+        setDataInterval(
+          intervalDetailToRedux(queryToIntervalDetail(query, GLOBAL_PREFIX)),
+        ),
+      );
+    }
     const fieldsToDelete = [
       "token",
       `${GLOBAL_PREFIX}type`,

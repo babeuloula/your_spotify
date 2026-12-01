@@ -9,3 +9,31 @@
   align-items: center;
   overflow: hidden;
 }
+
+.current {
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.menuitem {
+  display: flex;
+  flex-direction: column;
+}
+
+.divider {
+  margin: 16px 0 !important;
+}
+
+.saveform {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.saverow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

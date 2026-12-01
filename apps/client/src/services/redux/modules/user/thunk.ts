@@ -4,7 +4,7 @@ import i18n, { applyLanguage } from "../../../i18n";
 import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
 import { selectIsPublic } from "./selector";
-import { DarkModeType, User } from "./types";
+import { DarkModeType, SavedInterval, User } from "./types";
 
 export const checkLogged = myAsyncThunk<User | null, void>(
   "@user/checklogged",
@@ -109,6 +109,27 @@ export const setDarkMode = myAsyncThunk<void, DarkModeType>(
           message: i18n.t("messages.user.dark_mode_error"),
         }),
       );
+      throw e;
+    }
+  },
+);
+
+/** Replaces the whole list of saved date ranges */
+export const setSavedIntervals = myAsyncThunk<void, SavedInterval[]>(
+  "@user/set-saved-intervals",
+  async (payload, tapi) => {
+    try {
+      await api.setSetting("savedIntervals", payload);
+    } catch (e) {
+      console.error(e);
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: i18n.t("messages.user.saved_intervals_error"),
+        }),
+      );
+      // Resync with what the server really has
+      await tapi.dispatch(checkLogged());
       throw e;
     }
   },

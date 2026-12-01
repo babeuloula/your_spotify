@@ -369,6 +369,19 @@
       "title": "Custom date range",
       "apply": "Apply"
     },
+    "saved": {
+      "title": "Saved ranges",
+      "none": "No saved range yet",
+      "save_title": "Save this range",
+      "name_label": "Name",
+      "name_placeholder": "e.g. Summer 2025",
+      "until_today": "Until today",
+      "save": "Save and apply",
+      "delete": "Delete \"{{name}}\"",
+      "limit_reached": "You can save up to {{count, number}} ranges, delete one first",
+      "since": "Since {{start}}",
+      "menu": "Saved ranges"
+    },
     "range_presets": {
       "previous_day": "Previous day",
       "previous_week": "Previous week",
@@ -424,7 +437,8 @@
       "play_premium_required": "You cannot play song from the platform without a premium account",
       "play_error": "Could not play song",
       "blacklist_error": "Could not blacklist this artist",
-      "unblacklist_error": "Could not unblacklist this artist"
+      "unblacklist_error": "Could not unblacklist this artist",
+      "saved_intervals_error": "Could not save your date ranges"
     }
   },
   "affinity": {
