@@ -54,6 +54,7 @@ export default function SongsListenedPer({ className }: SongsListenedPerProps) {
     <ChartCard title={t("charts.songs_listened.title")} className={className}>
       <Line
         data={data}
+        startAtZero
         xFormat={formatX}
         customTooltip={
           <Tooltip title={formatXAxisDateTooltip} value={tooltipValue} />

@@ -16,14 +16,16 @@ interface LineProps<
   xFormat?: React.ComponentProps<typeof XAxis>["tickFormatter"];
   yFormat?: React.ComponentProps<typeof YAxis>["tickFormatter"];
   customTooltip?: ContentType<any, any>;
+  /** Start the Y axis at 0 instead of the lowest value (counts, durations) */
+  startAtZero?: boolean;
 }
 
 export default function Line<
   D extends { x: number; y: number; dateWithPrecision: DateWithPrecision },
->({ data, xFormat, yFormat, customTooltip }: LineProps<D>) {
+>({ data, xFormat, yFormat, customTooltip, startAtZero }: LineProps<D>) {
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <LineChart data={data}>
+      <LineChart data={data} margin={{ top: 10, right: 10 }}>
         <RLine
           connectNulls
           type="monotone"
@@ -41,7 +43,7 @@ export default function Line<
           style={{ fontWeight: "bold" }}
         />
         <YAxis
-          domain={["dataMin", "dataMax"]}
+          domain={[startAtZero ? 0 : "dataMin", "dataMax"]}
           tickFormatter={yFormat}
           width="auto"
         />

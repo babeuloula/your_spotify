@@ -57,6 +57,7 @@ export default function TimeListenedPer({ className }: TimeListenedPerProps) {
     <ChartCard title={t("charts.time_listened.title")} className={className}>
       <Line
         data={data}
+        startAtZero
         xFormat={formatX}
         yFormat={formatY}
         customTooltip={

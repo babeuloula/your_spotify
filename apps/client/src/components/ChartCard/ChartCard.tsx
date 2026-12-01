@@ -26,10 +26,10 @@ function ChartCard({
       ref={ref}
       className={clsx(s.root, className, { [s.noborder]: noBorder })}>
       <div className={s.title}>
-        <Text size="big" weight="bold">
+        <Text size="big" weight="bold" className={s.titletext}>
           {title}
         </Text>
-        {right}
+        {right && <div className={s.right}>{right}</div>}
       </div>
       <div className={s.content}>{children}</div>
     </Paper>
