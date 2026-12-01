@@ -11,23 +11,35 @@ import { selectRawIntervalDetail } from "../../../services/redux/modules/user/se
 import Artist from "./Artist";
 import ArtistHeader from "./Artist/ArtistHeader";
 import s from "./index.module.css";
+import { TopOrderToggle, useTopOrder } from "../TopOrder";
 
 export default function Artists() {
   const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
+  const [order, setOrder] = useTopOrder();
   const { items, hasMore, onNext } = useInfiniteScroll(
     interval,
-    api.getBestArtists,
+    (start, end, nb, offset) =>
+      api.getBestArtists(start, end, nb, offset, order),
+    undefined,
+    order,
   );
 
   return (
     <div>
       <Header
         title={t("tops.artists.title")}
-        subtitle={t("tops.artists.subtitle")}
+        subtitle={t(
+          order === "asc"
+            ? "tops.artists.subtitle_asc"
+            : "tops.artists.subtitle",
+        )}
       />
       <div className={s.content}>
-        <TitleCard title={t("tops.artists.title")} noBorder>
+        <TitleCard
+          title={t("tops.artists.title")}
+          noBorder
+          right={<TopOrderToggle value={order} onChange={setOrder} />}>
           <InfiniteScroll
             next={onNext}
             hasMore={hasMore}

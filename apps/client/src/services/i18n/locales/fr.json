@@ -511,15 +511,23 @@
   "tops": {
     "songs": {
       "title": "Top titres",
-      "subtitle": "Voici les titres que vous avez le plus écoutés"
+      "subtitle": "Voici les titres que vous avez le plus écoutés",
+      "subtitle_asc": "Voici les titres que vous avez le moins écoutés (parmi ceux écoutés au moins une fois sur cette période)"
     },
     "artists": {
       "title": "Top artistes",
-      "subtitle": "Voici les artistes que vous avez le plus écoutés"
+      "subtitle": "Voici les artistes que vous avez le plus écoutés",
+      "subtitle_asc": "Voici les artistes que vous avez le moins écoutés (parmi ceux écoutés au moins une fois sur cette période)"
     },
     "albums": {
       "title": "Top albums",
-      "subtitle": "Voici les albums que vous avez le plus écoutés"
+      "subtitle": "Voici les albums que vous avez le plus écoutés",
+      "subtitle_asc": "Voici les albums que vous avez le moins écoutés (parmi ceux écoutés au moins une fois sur cette période)"
+    },
+    "order": {
+      "label": "Ordre de tri",
+      "desc": "Les plus écoutés",
+      "asc": "Les moins écoutés"
     },
     "genres": {
       "title": "Top genres",

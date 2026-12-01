@@ -11,23 +11,35 @@ import { useInfiniteScroll } from "../../../services/hooks/scrolling";
 import AlbumHeader from "./Album/AlbumHeader";
 import Album from "./Album";
 import s from "./index.module.css";
+import { TopOrderToggle, useTopOrder } from "../TopOrder";
 
 export default function Albums() {
   const { t } = useTranslation();
   const { interval } = useSelector(selectRawIntervalDetail);
+  const [order, setOrder] = useTopOrder();
   const { items, hasMore, onNext } = useInfiniteScroll(
     interval,
-    api.getBestAlbums,
+    (start, end, nb, offset) =>
+      api.getBestAlbums(start, end, nb, offset, order),
+    undefined,
+    order,
   );
 
   return (
     <div>
       <Header
         title={t("tops.albums.title")}
-        subtitle={t("tops.albums.subtitle")}
+        subtitle={t(
+          order === "asc"
+            ? "tops.albums.subtitle_asc"
+            : "tops.albums.subtitle",
+        )}
       />
       <div className={s.content}>
-        <TitleCard title={t("tops.albums.title")} noBorder>
+        <TitleCard
+          title={t("tops.albums.title")}
+          noBorder
+          right={<TopOrderToggle value={order} onChange={setOrder} />}>
           <InfiniteScroll
             next={onNext}
             hasMore={hasMore}

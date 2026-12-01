@@ -83,6 +83,8 @@ const delet = <T>(
 ): Promise<{ data: T }> =>
   axios.delete(url, { params: { ...params, token: api.publicToken } });
 
+export type TopOrder = "asc" | "desc";
+
 export type ArtistStatsResponse = {
   artist: Artist;
   bestPeriod: {
@@ -272,7 +274,13 @@ export const api = {
       tracks: TrackWithFullArtistAlbum[];
       albums: AlbumWithFullArtist[];
     }>(`/search/${str}`),
-  getBestSongs: (start: Date, end: Date, nb: number, offset: number) =>
+  getBestSongs: (
+    start: Date,
+    end: Date,
+    nb: number,
+    offset: number,
+    order: TopOrder = "desc",
+  ) =>
     get<
       {
         count: number;
@@ -284,8 +292,14 @@ export const api = {
         track: Track;
         track_artists: Artist[];
       }[]
-    >("/spotify/top/songs", { start, end, nb, offset }),
-  getBestArtists: (start: Date, end: Date, nb: number, offset: number) =>
+    >("/spotify/top/songs", { start, end, nb, offset, order }),
+  getBestArtists: (
+    start: Date,
+    end: Date,
+    nb: number,
+    offset: number,
+    order: TopOrder = "desc",
+  ) =>
     get<
       {
         count: number;
@@ -295,8 +309,14 @@ export const api = {
         artist: Artist;
         differents: number;
       }[]
-    >("/spotify/top/artists", { start, end, nb, offset }),
-  getBestAlbums: (start: Date, end: Date, nb: number, offset: number) =>
+    >("/spotify/top/artists", { start, end, nb, offset, order }),
+  getBestAlbums: (
+    start: Date,
+    end: Date,
+    nb: number,
+    offset: number,
+    order: TopOrder = "desc",
+  ) =>
     get<
       {
         count: number;
@@ -307,7 +327,7 @@ export const api = {
         album: Album;
         album_artists: Artist[];
       }[]
-    >("/spotify/top/albums", { start, end, nb, offset }),
+    >("/spotify/top/albums", { start, end, nb, offset, order }),
   getBestGenres: (start: Date, end: Date, nb: number, offset: number) =>
     get<
       {
