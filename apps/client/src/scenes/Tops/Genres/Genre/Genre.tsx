@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
-import { msToDuration } from "../../../../services/stats";
+import { formatListeningDuration } from "../../../../services/stats";
 import Text from "../../../../components/Text";
 import { useMobile } from "../../../../services/hooks/hooks";
 import { ColumnDescription, GridRowWrapper } from "../../../../components/Grid";
@@ -83,7 +83,7 @@ export default function Genre({
       ...genreGrid.total,
       node: !isMobile && (
         <Text size="normal" className="center">
-          {msToDuration(duration)}
+          {formatListeningDuration(duration)}
           {isDesktop && (
             <>
               {" "}
