@@ -9,6 +9,18 @@ export enum ImporterStateType {
   fullPrivacy = "full-privacy",
 }
 
+export type ImportErrorCode =
+  | "rate_limited"
+  | "spotify_unavailable"
+  | "timeout"
+  | "network"
+  | "database"
+  | "interrupted"
+  | "files_unavailable"
+  | "spotify_auth"
+  | "spotify_error"
+  | "unknown";
+
 export interface BaseImporterState {
   _id: string;
   createdAt: string;
@@ -17,6 +29,11 @@ export interface BaseImporterState {
   current: number;
   total: number;
   status: ImporterStateStatus;
+  autoRetries?: number;
+  maxAutoRetries?: number;
+  /** Set while an automatic retry is scheduled */
+  nextRetryAt?: string | null;
+  lastError?: ImportErrorCode | null;
 }
 
 export interface PrivacyImporterState extends BaseImporterState {

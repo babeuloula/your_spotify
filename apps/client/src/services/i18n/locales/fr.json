@@ -87,7 +87,24 @@
           "success": "Réussi"
         },
         "retry": "Réessayer",
-        "clean_up": "Nettoyer"
+        "clean_up": "Nettoyer",
+        "retry_now": "Réessayer maintenant",
+        "cancel_auto_retry": "Annuler les nouvelles tentatives automatiques",
+        "last_error": "Erreur : {{error}}",
+        "next_retry": "nouvelle tentative automatique {{attempt}}/{{max}} à {{date}}",
+        "auto_retry_running": "Nouvelle tentative automatique {{attempt}}/{{max}}",
+        "errors": {
+          "rate_limited": "limite de requêtes Spotify atteinte",
+          "spotify_unavailable": "Spotify est temporairement indisponible",
+          "timeout": "Spotify n'a pas répondu à temps",
+          "network": "erreur réseau",
+          "database": "base de données temporairement indisponible",
+          "interrupted": "interrompu par un redémarrage du serveur",
+          "files_unavailable": "les fichiers d'import sont manquants ou illisibles",
+          "spotify_auth": "l'autorisation Spotify n'est plus valide, reconnectez-vous à Spotify",
+          "spotify_error": "Spotify a refusé la requête",
+          "unknown": "erreur inattendue"
+        }
       },
       "zip_hint": "Vous pouvez aussi sélectionner directement l'archive .zip envoyée par Spotify, les fichiers d'historique en seront extraits."
     },
@@ -504,7 +521,9 @@
       "init_failed": "L'initialisation a échoué, vos fichiers sont peut-être mal formatés",
       "cleaned_up": "Import nettoyé avec succès",
       "cleanup_error": "Impossible de nettoyer votre import",
-      "no_files": "Aucun fichier d'historique d'écoute n'a été trouvé dans les fichiers sélectionnés"
+      "no_files": "Aucun fichier d'historique d'écoute n'a été trouvé dans les fichiers sélectionnés",
+      "auto_retry_cancelled": "Nouvelles tentatives automatiques annulées, vous pouvez toujours relancer l'import vous-même",
+      "auto_retry_cancel_error": "Impossible d'annuler les nouvelles tentatives automatiques"
     },
     "settings": {
       "server_unreachable": "L'application web ne parvient pas à communiquer avec le serveur",

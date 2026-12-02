@@ -492,6 +492,8 @@ export const api = {
   },
   retryImport: (existingStateId: string) =>
     post("/import/retry", { existingStateId }),
+  cancelImportAutoRetry: (existingStateId: string) =>
+    post("/import/cancel-retry", { existingStateId }),
   cleanupImport: (id: string) => delet(`/import/clean/${id}`),
   collaborativeBestSongs: (
     ids: string[],

@@ -87,7 +87,24 @@
           "success": "Success"
         },
         "retry": "Retry",
-        "clean_up": "Clean up"
+        "clean_up": "Clean up",
+        "retry_now": "Retry now",
+        "cancel_auto_retry": "Cancel automatic retries",
+        "last_error": "Error: {{error}}",
+        "next_retry": "automatic retry {{attempt}}/{{max}} at {{date}}",
+        "auto_retry_running": "Automatic retry {{attempt}}/{{max}}",
+        "errors": {
+          "rate_limited": "Spotify rate limit reached",
+          "spotify_unavailable": "Spotify is temporarily unavailable",
+          "timeout": "Spotify did not answer in time",
+          "network": "network error",
+          "database": "database temporarily unavailable",
+          "interrupted": "interrupted by a server restart",
+          "files_unavailable": "the import files are missing or unreadable",
+          "spotify_auth": "the Spotify authorization is no longer valid, log in to Spotify again",
+          "spotify_error": "Spotify refused the request",
+          "unknown": "unexpected error"
+        }
       },
       "zip_hint": "You can also directly select the .zip archive sent by Spotify, the history files will be extracted from it."
     },
@@ -504,7 +521,9 @@
       "init_failed": "The initialization failed, maybe your files are wrongly formatted",
       "cleaned_up": "Successfully cleaned up import",
       "cleanup_error": "Could not clean up your import",
-      "no_files": "No listening history file was found in the selected files"
+      "no_files": "No listening history file was found in the selected files",
+      "auto_retry_cancelled": "Automatic retries cancelled, you can still retry the import yourself",
+      "auto_retry_cancel_error": "Could not cancel the automatic retries"
     },
     "settings": {
       "server_unreachable": "The web application can't communicate with the server",

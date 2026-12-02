@@ -1,5 +1,7 @@
 import { Types } from "mongoose";
 
+import { ImportErrorCode } from "./retryPolicy";
+
 export interface HistoryImporter<T extends ImporterStateType> {
   init: (
     existingState: ImporterStateFromType<T> | null,
@@ -24,6 +26,15 @@ export interface BaseImporterState {
   current: number;
   total: number;
   status: ImporterStateStatus;
+  /** Automatic retries already done after transient failures */
+  autoRetries?: number;
+  /** Failed attempts in a row that did not import anything new */
+  noProgressAttempts?: number;
+  /** `current` when the last attempt started, to measure its progress */
+  attemptStartedFrom?: number;
+  /** Set while an automatic retry is scheduled */
+  nextRetryAt?: Date | null;
+  lastError?: ImportErrorCode | null;
 }
 export interface PrivacyImporterState extends BaseImporterState {
   type: "privacy";

@@ -4,12 +4,15 @@ import { CircularProgress } from "@mui/material";
 import SettingLine from "../../SettingLine";
 import { selectImportStates } from "../../../../services/redux/modules/import/selector";
 import {
+  cancelImportAutoRetry,
   cleanupImport,
   startImportPrivacy,
 } from "../../../../services/redux/modules/import/thunk";
 import ThreePoints from "../../../../components/ThreePoints";
 import { compact } from "../../../../services/tools";
 import {
+  ImportErrorCode,
+  ImporterState,
   ImporterStateStatus,
   ImporterStateType,
 } from "../../../../services/redux/modules/import/types";
@@ -30,6 +33,56 @@ const typeToKey = {
   [ImporterStateType.fullPrivacy]: "settings.importer.types.full_privacy",
 } as const satisfies Record<ImporterStateType, string>;
 
+const errorToKey = {
+  rate_limited: "settings.importer.history.errors.rate_limited",
+  spotify_unavailable: "settings.importer.history.errors.spotify_unavailable",
+  timeout: "settings.importer.history.errors.timeout",
+  network: "settings.importer.history.errors.network",
+  database: "settings.importer.history.errors.database",
+  interrupted: "settings.importer.history.errors.interrupted",
+  files_unavailable: "settings.importer.history.errors.files_unavailable",
+  spotify_auth: "settings.importer.history.errors.spotify_auth",
+  spotify_error: "settings.importer.history.errors.spotify_error",
+  unknown: "settings.importer.history.errors.unknown",
+} as const satisfies Record<ImportErrorCode, string>;
+
+function RetryInfo({ state }: { state: ImporterState }) {
+  const { t } = useTranslation();
+  const max = state.maxAutoRetries ?? 0;
+  const lines: string[] = [];
+  if (state.status === "failure" && state.lastError) {
+    lines.push(
+      t("settings.importer.history.last_error", {
+        error: t(errorToKey[state.lastError] ?? errorToKey.unknown),
+      }),
+    );
+  }
+  if (state.status === "failure" && state.nextRetryAt) {
+    lines.push(
+      t("settings.importer.history.next_retry", {
+        date: DateFormatter.listenedAt(new Date(state.nextRetryAt)),
+        attempt: (state.autoRetries ?? 0) + 1,
+        max,
+      }),
+    );
+  } else if (state.status === "progress" && state.autoRetries) {
+    lines.push(
+      t("settings.importer.history.auto_retry_running", {
+        attempt: state.autoRetries,
+        max,
+      }),
+    );
+  }
+  if (lines.length === 0) {
+    return null;
+  }
+  return (
+    <Text className={s.retryinfo} size="small" greyed>
+      {lines.join(" · ")}
+    </Text>
+  );
+}
+
 export default function ImportHistory() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
@@ -41,6 +94,10 @@ export default function ImportHistory() {
 
   const onImport = async (id: string) => {
     await dispatch(startImportPrivacy({ id }));
+  };
+
+  const cancelAutoRetry = async (id: string) => {
+    await dispatch(cancelImportAutoRetry(id));
   };
 
   if (!imports) {
@@ -65,6 +122,7 @@ export default function ImportHistory() {
                   type: t(typeToKey[st.type]),
                 })}
               </Text>
+              <RetryInfo state={st} />
             </Text>
           }
           right={
@@ -80,8 +138,18 @@ export default function ImportHistory() {
                 items={compact([
                   st.status === "failure"
                     ? {
-                        label: t("settings.importer.history.retry"),
+                        label: t(
+                          st.nextRetryAt
+                            ? "settings.importer.history.retry_now"
+                            : "settings.importer.history.retry",
+                        ),
                         onClick: () => onImport(st._id),
+                      }
+                    : undefined,
+                  st.status === "failure" && st.nextRetryAt
+                    ? {
+                        label: t("settings.importer.history.cancel_auto_retry"),
+                        onClick: () => cancelAutoRetry(st._id),
                       }
                     : undefined,
                   st.status === "failure"
