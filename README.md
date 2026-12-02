@@ -32,7 +32,9 @@ It's composed of a web server which polls the Spotify API every now and then and
 - **Playlists**: a **Top playlists** page and a playlist blacklist (based on the playback context, so only for plays recorded by the app, not for imported history); create a playlist from your top songs with a **minimum play count**.
 - **Album page** shows the full tracklist with your play count per song; the **community** page has a listening time leaderboard (opted-in users only).
 - **Player bar** (current playback with play/pause/previous/next), **add to queue**, multi-select in the history, followed artists indicator.
-- Import the Spotify export **.zip** directly, with live import progress; admins get a **server logs** page (secrets redacted).
+- **Liked songs playlist** (opt-in, *Settings › Account*): your liked songs are kept in sync, daily or on demand, in a public playlist you can share.
+- Option to **count featured artists**: every credited artist of a song counts in the artist and genre stats, not only the main one.
+- Import the Spotify export **.zip** directly, with live import progress, a configurable minimum listening time, and automatic retries after temporary errors (Spotify rate limit or outage, network, restart); admins get a **server logs** page (secrets redacted).
 
 **Fixes and robustness**
 - No more login loop or hanging requests when Spotify refuses a user or rate limits the application; expired Spotify authorizations (6 months) are detected and the user is asked to reconnect.
@@ -40,10 +42,11 @@ It's composed of a web server which polls the Spotify API every now and then and
 - Imports: plays are no longer dropped when a Spotify lookup fails, current export files (podcasts, videos) no longer fail the whole import, no more duplicate key errors, blacklisted artists are respected.
 - Large histories: aggregations can use disk, plays are indexed by user and date, stats responses are cached (30 min, invalidated on any new play).
 - Charts: titles and labels no longer cut off, y axis from 0, long numbers wrap.
-- Missing artists are repaired at startup, missing global preferences are recreated instead of breaking the login.
+- Missing artists and albums are repaired at startup and no longer break pages (shown as "Unknown"); missing global preferences are recreated instead of breaking the login; startup works with a MongoDB user without admin rights (e.g. Atlas).
+- Playlists are created with Spotify's current playlist items API.
 
 **Deployment**
-- The player bar and followed artists need extra Spotify permissions: existing users must **log out and log in again** once to enable them.
+- The player bar, followed artists and liked songs playlist need extra Spotify permissions: existing users must **log out and log in again** once to enable them.
 - Multi-arch images (`amd64` / `arm64`) published on `ghcr.io` for each release.
 - Node 24 LTS images, running as a **non-root** user; the web container listens on IPv6 when available.
 - `GET /health` endpoint, optional login rate limit, optional URL prefix (`CLIENT_BASE_PATH`), versioned `variables.js` (no stale `API_ENDPOINT` in browser caches).
