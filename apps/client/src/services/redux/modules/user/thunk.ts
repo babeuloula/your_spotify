@@ -135,6 +135,46 @@ export const setSavedIntervals = myAsyncThunk<void, SavedInterval[]>(
   },
 );
 
+export const queueTrack = myAsyncThunk<void, string>(
+  "@user/queue-track",
+  async (payload, tapi) => {
+    try {
+      await api.queue(payload);
+      tapi.dispatch(
+        alertMessage({
+          level: "success",
+          message: i18n.t("track_options.messages.queued"),
+        }),
+      );
+    } catch (e: any) {
+      const reason = e?.response?.data?.reason;
+      if (reason === "NO_ACTIVE_DEVICE") {
+        tapi.dispatch(
+          alertMessage({
+            level: "info",
+            message: i18n.t("track_options.messages.queue_no_active_device"),
+          }),
+        );
+      } else if (reason === "PREMIUM_REQUIRED") {
+        tapi.dispatch(
+          alertMessage({
+            level: "error",
+            message: i18n.t("messages.user.play_premium_required"),
+          }),
+        );
+      } else {
+        console.error(e);
+        tapi.dispatch(
+          alertMessage({
+            level: "error",
+            message: i18n.t("track_options.messages.queue_error"),
+          }),
+        );
+      }
+    }
+  },
+);
+
 export const playTrack = myAsyncThunk<void, string>(
   "@user/play-track",
   async (payload, tapi) => {

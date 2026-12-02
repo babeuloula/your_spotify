@@ -702,7 +702,13 @@
   },
   "track_options": {
     "play": "Lire",
-    "add_to_playlist": "Ajouter à une playlist"
+    "add_to_playlist": "Ajouter à une playlist",
+    "add_to_queue": "Ajouter à la file d'attente",
+    "messages": {
+      "queued": "Ajouté à votre file d'attente",
+      "queue_no_active_device": "Impossible d'ajouter le titre à la file d'attente, aucun lecteur actif détecté",
+      "queue_error": "Impossible d'ajouter le titre à la file d'attente"
+    }
   },
   "blacklist": {
     "action": "Mettre en liste noire",

@@ -702,7 +702,13 @@
   },
   "track_options": {
     "play": "Play",
-    "add_to_playlist": "Add to playlist"
+    "add_to_playlist": "Add to playlist",
+    "add_to_queue": "Add to queue",
+    "messages": {
+      "queued": "Added to your queue",
+      "queue_no_active_device": "Could not add the song to the queue, no active player detected",
+      "queue_error": "Could not add the song to the queue"
+    }
   },
   "blacklist": {
     "action": "Blacklist",
