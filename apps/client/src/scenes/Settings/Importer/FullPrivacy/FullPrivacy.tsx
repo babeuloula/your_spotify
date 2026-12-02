@@ -26,7 +26,14 @@ export default function FullPrivacy() {
       return false;
     }
     return Array.from(Array(files.length).keys()).some(
-      (i) => !files.item(i)?.name.startsWith("Streaming_History_Audio"),
+      (i) => {
+        const name = files.item(i)?.name ?? "";
+        // A zip archive is extracted server-side
+        return (
+          !name.startsWith("Streaming_History_Audio") &&
+          !name.toLowerCase().endsWith(".zip")
+        );
+      },
     );
   })();
 
@@ -48,9 +55,12 @@ export default function FullPrivacy() {
           }}
         />
       </Text>
+      <Text className={s.import} size="normal">
+        {t("settings.importer.zip_hint")}
+      </Text>
       <label htmlFor="contained-button-file">
         <input
-          accept=".json"
+          accept=".json,.zip,application/zip"
           id="contained-button-file"
           multiple
           type="file"

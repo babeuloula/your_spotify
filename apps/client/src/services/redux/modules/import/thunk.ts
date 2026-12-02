@@ -54,6 +54,13 @@ export const startImportPrivacy = myAsyncThunk<
           message: i18n.t("messages.import.init_failed"),
         }),
       );
+    } else if (e?.response?.data?.code === "NO_IMPORT_FILES") {
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: i18n.t("messages.import.no_files"),
+        }),
+      );
     }
     console.error(e);
   }
@@ -95,6 +102,13 @@ export const startImportFullPrivacy = myAsyncThunk<
         alertMessage({
           level: "error",
           message: i18n.t("messages.import.init_failed"),
+        }),
+      );
+    } else if (e?.response?.data?.code === "NO_IMPORT_FILES") {
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: i18n.t("messages.import.no_files"),
         }),
       );
     }

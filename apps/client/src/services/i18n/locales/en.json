@@ -18,7 +18,8 @@
       "tabs": {
         "account": "Account",
         "statistics": "Statistics",
-        "admin": "Admin"
+        "admin": "Admin",
+        "logs": "Logs"
       }
     },
     "account_infos": {
@@ -87,7 +88,8 @@
         },
         "retry": "Retry",
         "clean_up": "Clean up"
-      }
+      },
+      "zip_hint": "You can also directly select the .zip archive sent by Spotify, the history files will be extracted from it."
     },
     "export_history": {
       "title": "Export history",
@@ -152,6 +154,22 @@
         "number": "Count",
         "duration": "Duration"
       }
+    },
+    "server_logs": {
+      "title": "Server logs",
+      "description": "Last 1000 lines logged by the server since it started. Tokens and secrets are masked.",
+      "level_label": "Minimum level",
+      "levels": {
+        "debug": "Debug",
+        "info": "Info",
+        "warn": "Warning",
+        "error": "Error"
+      },
+      "refresh": "Refresh",
+      "count_one": "{{count, number}} line",
+      "count_other": "{{count, number}} lines",
+      "empty": "No log line for this level",
+      "error": "Could not load the server logs"
     }
   },
   "sider": {
@@ -467,7 +485,8 @@
       "already_importing": "An import is already running on this account",
       "init_failed": "The initialization failed, maybe your files are wrongly formatted",
       "cleaned_up": "Successfully cleaned up import",
-      "cleanup_error": "Could not clean up your import"
+      "cleanup_error": "Could not clean up your import",
+      "no_files": "No listening history file was found in the selected files"
     },
     "settings": {
       "server_unreachable": "The web application can't communicate with the server",

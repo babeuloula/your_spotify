@@ -18,7 +18,8 @@
       "tabs": {
         "account": "Compte",
         "statistics": "Statistiques",
-        "admin": "Administration"
+        "admin": "Administration",
+        "logs": "Journaux"
       }
     },
     "account_infos": {
@@ -87,7 +88,8 @@
         },
         "retry": "Réessayer",
         "clean_up": "Nettoyer"
-      }
+      },
+      "zip_hint": "Vous pouvez aussi sélectionner directement l'archive .zip envoyée par Spotify, les fichiers d'historique en seront extraits."
     },
     "export_history": {
       "title": "Exporter l'historique",
@@ -152,6 +154,22 @@
         "number": "Nombre d'écoutes",
         "duration": "Durée d'écoute"
       }
+    },
+    "server_logs": {
+      "title": "Journaux du serveur",
+      "description": "Les 1000 dernières lignes écrites par le serveur depuis son démarrage. Les jetons et secrets sont masqués.",
+      "level_label": "Niveau minimum",
+      "levels": {
+        "debug": "Débogage",
+        "info": "Info",
+        "warn": "Avertissement",
+        "error": "Erreur"
+      },
+      "refresh": "Actualiser",
+      "count_one": "{{count, number}} ligne",
+      "count_other": "{{count, number}} lignes",
+      "empty": "Aucune ligne pour ce niveau",
+      "error": "Impossible de charger les journaux du serveur"
     }
   },
   "sider": {
@@ -467,7 +485,8 @@
       "already_importing": "Un import est déjà en cours sur ce compte",
       "init_failed": "L'initialisation a échoué, vos fichiers sont peut-être mal formatés",
       "cleaned_up": "Import nettoyé avec succès",
-      "cleanup_error": "Impossible de nettoyer votre import"
+      "cleanup_error": "Impossible de nettoyer votre import",
+      "no_files": "Aucun fichier d'historique d'écoute n'a été trouvé dans les fichiers sélectionnés"
     },
     "settings": {
       "server_unreachable": "L'application web ne parvient pas à communiquer avec le serveur",
