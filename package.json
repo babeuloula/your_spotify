@@ -1,7 +1,7 @@
 {
   "name": "@your_spotify/root",
   "version": "1.21.0",
-  "repository": "git@github.com:Yooooomi/your_spotify.git",
+  "repository": "git@github.com:babeuloula/your_spotify.git",
   "author": "Timothee <timothee.boussus@gmail.com>",
   "private": true
 }
