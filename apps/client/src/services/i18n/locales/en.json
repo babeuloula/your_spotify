@@ -208,6 +208,12 @@
     "private_admin": "Private (admin access)",
     "viewing_as": "You are viewing the stats of {{username}} (read-only)",
     "back_to_mine": "Back to my stats",
+    "leaderboard": {
+      "title": "Listening time leaderboard",
+      "info": "Listening time and plays over the selected period, among the users who share their stats with the community and you",
+      "you": "{{username}} (you)",
+      "alone": "No other user shares their stats yet: enable the sharing in your settings and invite the others to do the same to compare your listening time"
+    },
     "settings": {
       "title": "Community",
       "label": "Share my stats with the other users",
@@ -399,6 +405,10 @@
     "title": "Your history",
     "info": "You can select tracks by clicking them, ctrl-clicking them to add to the selection. You can also use shift-click to expand your selection",
     "follow_interval": "Follow interval",
+    "multi_select": {
+      "start": "Select",
+      "done": "Done"
+    },
     "columns": {
       "title": "Title",
       "album": "Album name",
@@ -651,7 +661,13 @@
     "cover": "Album cover",
     "times_one": "{{count}} time",
     "times_other": "{{count}} times",
-    "rank_loading": "Album rank is loading"
+    "rank_loading": "Album rank is loading",
+    "tracklist": {
+      "title": "Tracklist",
+      "disc": "Disc {{number}}",
+      "others": "Other plays on this album",
+      "unavailable": "The tracklist could not be loaded from Spotify, try again later"
+    }
   },
   "track": {
     "loading": "Loading your stats",
@@ -693,6 +709,14 @@
       "label": "Number of items",
       "custom": "Custom",
       "custom_placeholder": "Custom amount"
+    },
+    "min_count": {
+      "label": "Minimum number of plays",
+      "helper": "Only songs listened at least this many times in the period (leave empty for no minimum)"
+    },
+    "messages": {
+      "no_tracks": "No song matches these criteria, nothing was added",
+      "error": "Could not add the songs to the playlist"
     }
   },
   "search": {
@@ -713,7 +737,13 @@
   },
   "track_options": {
     "play": "Play",
-    "add_to_playlist": "Add to playlist"
+    "add_to_playlist": "Add to playlist",
+    "add_to_queue": "Add to queue",
+    "messages": {
+      "queued": "Added to your queue",
+      "queue_no_active_device": "Could not add the song to the queue, no active player detected",
+      "queue_error": "Could not add the song to the queue"
+    }
   },
   "blacklist": {
     "action": "Blacklist",

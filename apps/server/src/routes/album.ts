@@ -5,10 +5,17 @@ import { getArtists, getRankOf, ItemType } from "../database";
 import {
   getAlbumSongs,
   getAlbums,
+  getAlbumTracklistWithCounts,
   getFirstAndLastListenedAlbum,
 } from "../database/queries/album";
-import { isLoggedOrGuest, validate } from "../tools/middleware";
-import { LoggedRequest } from "../tools/types";
+import { getAlbumTracklist } from "../tools/albumTracklist";
+import { logger } from "../tools/logger";
+import {
+  isLoggedOrGuest,
+  validate,
+  withHttpClient,
+} from "../tools/middleware";
+import { LoggedRequest, SpotifyRequest } from "../tools/types";
 
 export const router = Router();
 
@@ -55,3 +62,34 @@ router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
   const rank = await getRankOf(ItemType.album, user, id);
   res.status(200).send(rank);
 });
+
+// Full tracklist of the album with the play count of each track. The
+// tracklist comes from Spotify (cached in memory) and is fetched with the
+// account of the user whose stats are viewed.
+router.get(
+  "/:id/tracklist",
+  isLoggedOrGuest,
+  withHttpClient,
+  async (req, res) => {
+    const { user, client } = req as LoggedRequest & SpotifyRequest;
+    const { id } = validate(req.params, getAlbumStats);
+    const [album] = await getAlbums([id]);
+    if (!album) {
+      res.status(404).end();
+      return;
+    }
+    let tracklist;
+    try {
+      tracklist = await getAlbumTracklist(client, id);
+    } catch (e) {
+      logger.error(`Could not fetch the tracklist of album ${id}`, e);
+    }
+    if (!tracklist) {
+      res.status(503).send({ code: "TRACKLIST_UNAVAILABLE" });
+      return;
+    }
+    res
+      .status(200)
+      .send(await getAlbumTracklistWithCounts(user, id, tracklist));
+  },
+);

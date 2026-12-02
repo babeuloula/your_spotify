@@ -23,3 +23,7 @@
   border-radius: var(--radius);
   margin-right: 8px;
 }
+
+.minCount {
+  margin-top: 16px !important;
+}

@@ -1,4 +1,5 @@
 import { createContext, MouseEvent, ReactNode, useContext } from "react";
+import { Checkbox } from "@mui/material";
 import clsx from "clsx";
 import { uniq } from "../../services/tools";
 import { Pointer } from "../../services/pointer";
@@ -18,24 +19,31 @@ interface SelectableContext {
   selected: number[];
   select: (index: number, erase: EraseType) => void;
   selectTo: (index: number) => void;
+  toggle: (index: number) => void;
+  // Shows a checkbox on each item, a click toggles the item
+  checkboxMode: boolean;
 }
 
 export const SelectableContext = createContext<SelectableContext>({
   selected: [],
   select: () => {},
   selectTo: () => {},
+  toggle: () => {},
+  checkboxMode: false,
 });
 
 interface SelectableContextProviderProps {
   children: ReactNode;
   selected: number[];
   setSelected: (selected: number[]) => void;
+  checkboxMode?: boolean;
 }
 
 export const SelectableContextProvider = ({
   children,
   selected,
   setSelected,
+  checkboxMode = false,
 }: SelectableContextProviderProps) => {
   const handleSelect = (index: number, erase: EraseType) => {
     if (erase === "yes") {
@@ -47,6 +55,14 @@ export const SelectableContextProvider = ({
       if (!isSelected) {
         setSelected([index]);
       }
+    }
+  };
+
+  const handleToggle = (index: number) => {
+    if (selected.includes(index)) {
+      setSelected(selected.filter((i) => i !== index));
+    } else {
+      setSelected([...selected, index]);
     }
   };
 
@@ -71,7 +87,13 @@ export const SelectableContextProvider = ({
 
   return (
     <SelectableContext.Provider
-      value={{ selected, select: handleSelect, selectTo: handleSelectTo }}>
+      value={{
+        selected,
+        select: handleSelect,
+        selectTo: handleSelectTo,
+        toggle: handleToggle,
+        checkboxMode,
+      }}>
       {children}
     </SelectableContext.Provider>
   );
@@ -83,7 +105,9 @@ interface SelectableProps {
 }
 
 export const Selectable = ({ children, index }: SelectableProps) => {
-  const { selected, select, selectTo } = useContext(SelectableContext);
+  const { selected, select, selectTo, toggle, checkboxMode } =
+    useContext(SelectableContext);
+  const isSelected = selected.indexOf(index) !== -1;
 
   const handleClick = (event: MouseEvent) => {
     if (Pointer.type !== "mouse") {
@@ -94,6 +118,8 @@ export const Selectable = ({ children, index }: SelectableProps) => {
     event.stopPropagation();
     if (event.shiftKey) {
       selectTo(index);
+    } else if (checkboxMode) {
+      toggle(index);
     } else {
       select(
         index,
@@ -104,11 +130,44 @@ export const Selectable = ({ children, index }: SelectableProps) => {
     }
   };
 
+  if (checkboxMode) {
+    return (
+      <div
+        className={clsx(s.root, s.withCheckbox, isSelected && s.selected)}
+        onClick={handleClick}>
+        <div className={s.checkbox}>
+          <Checkbox
+            size="small"
+            checked={isSelected}
+            onClick={(event) => event.stopPropagation()}
+            onChange={() => toggle(index)}
+          />
+        </div>
+        <div className={s.content}>{children}</div>
+      </div>
+    );
+  }
+
   return (
     <div
-      className={clsx(s.root, selected.indexOf(index) !== -1 && s.selected)}
+      className={clsx(s.root, isSelected && s.selected)}
       onClick={handleClick}>
       {children}
+    </div>
+  );
+};
+
+// Keeps a header row aligned with the items when checkboxes are shown
+export const SelectableHeader = ({ children }: { children: ReactNode }) => {
+  const { checkboxMode } = useContext(SelectableContext);
+
+  if (!checkboxMode) {
+    return children;
+  }
+  return (
+    <div className={s.withCheckbox}>
+      <div className={s.checkbox} />
+      <div className={s.content}>{children}</div>
     </div>
   );
 };
