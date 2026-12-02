@@ -39,11 +39,24 @@ export class Database {
     if (getWithDefault("MONGO_NO_ADMIN_RIGHTS", false)) {
       return;
     }
-    const infos = await getMongoInfos();
+    let infos: Awaited<ReturnType<typeof getMongoInfos>>;
+    let compatibility: Awaited<ReturnType<typeof getCompatibilityVersion>>;
+    try {
+      infos = await getMongoInfos();
+      compatibility = await getCompatibilityVersion();
+    } catch (e) {
+      // Restricted users and managed databases (MongoDB Atlas free tier)
+      // cannot run these admin commands, do not prevent the server from
+      // starting (upstream #242, #298, #324)
+      logger.warn(
+        "Could not read the MongoDB version, skipping the compatibility upgrade. Set MONGO_NO_ADMIN_RIGHTS=true to hide this warning",
+        e,
+      );
+      return;
+    }
     const [major, minor] = infos.versionArray;
-    const [compatibilityMajor, compatibilityMinor] = (
-      await getCompatibilityVersion()
-    ).featureCompatibilityVersion.version.split(".");
+    const [compatibilityMajor, compatibilityMinor] =
+      compatibility.featureCompatibilityVersion.version.split(".");
     if (
       compatibilityMajor === undefined ||
       compatibilityMinor === undefined ||
