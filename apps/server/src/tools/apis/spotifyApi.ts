@@ -42,6 +42,38 @@ export interface SpotifyPlaylistDetails {
   owner: { display_name?: string | null };
 }
 
+// `GET /me/player`, only the fields used
+export interface SpotifyPlaybackState {
+  is_playing: boolean;
+  progress_ms: number | null;
+  currently_playing_type: string;
+  device?: { name: string; type: string } | null;
+  // null for episodes, ads, or unknown content
+  item: {
+    id: string | null;
+    name: string;
+    duration_ms: number;
+    artists: { id: string | null; name: string }[];
+    album: { id: string | null; name: string; images: SpotifyImage[] };
+  } | null;
+  actions?: {
+    disallows?: Partial<
+      Record<
+        "pausing" | "resuming" | "skipping_next" | "skipping_prev",
+        boolean
+      >
+    >;
+  };
+}
+
+export const SPOTIFY_PLAYER_COMMANDS = [
+  "play",
+  "pause",
+  "next",
+  "previous",
+] as const;
+export type SpotifyPlayerCommand = (typeof SPOTIFY_PLAYER_COMMANDS)[number];
+
 export class SpotifyAPI {
   constructor(private readonly userId: string) {}
 
@@ -135,6 +167,34 @@ export class SpotifyAPI {
       followed.push(...chk.map((_, i) => res.data[i] === true));
     }
     return followed;
+  }
+
+  // Current playback of the user, undefined when nothing is playing
+  public async playbackState() {
+    const client = await this.checkToken();
+    const res = await client.get<SpotifyPlaybackState | undefined>(
+      "/me/player",
+      { priority: "high", maxRetryAfterMs: USER_FACING_MAX_RETRY_AFTER_MS },
+    );
+    return res.status === 204 ? undefined : res.data;
+  }
+
+  public async playerCommand(command: SpotifyPlayerCommand) {
+    const client = await this.checkToken();
+    const config = {
+      priority: "high" as const,
+      maxRetryAfterMs: USER_FACING_MAX_RETRY_AFTER_MS,
+    };
+    switch (command) {
+      case "play":
+        return client.put("/me/player/play", config);
+      case "pause":
+        return client.put("/me/player/pause", config);
+      case "next":
+        return client.post("/me/player/next", config);
+      case "previous":
+        return client.post("/me/player/previous", config);
+    }
   }
 
   public async me() {

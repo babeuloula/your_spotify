@@ -12,6 +12,8 @@ export const credentials = {
       "playlist-modify-private",
       "playlist-modify-public",
       "user-follow-read",
+      "user-read-playback-state",
+      "user-read-currently-playing",
     ].join(" "),
     redirectUri: `${get("API_ENDPOINT")}/oauth/spotify/callback`,
   },

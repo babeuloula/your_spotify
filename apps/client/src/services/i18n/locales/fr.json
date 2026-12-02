@@ -261,6 +261,18 @@
   "followed_artist": {
     "tooltip": "Vous suivez cet artiste sur Spotify"
   },
+  "player": {
+    "label": "En cours de lecture sur Spotify",
+    "cover_alt": "Pochette du titre en cours",
+    "on_device": "Lecture sur {{device}}",
+    "play": "Lecture",
+    "pause": "Pause",
+    "next": "Titre suivant",
+    "previous": "Titre précédent",
+    "premium_required": "Le contrôle de la lecture nécessite Spotify Premium",
+    "no_active_device": "Aucun lecteur Spotify actif détecté",
+    "command_error": "Spotify n'a pas pu appliquer cette commande"
+  },
   "common": {
     "no_data": "Aucune donnée"
   },

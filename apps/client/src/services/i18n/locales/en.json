@@ -261,6 +261,18 @@
   "followed_artist": {
     "tooltip": "You follow this artist on Spotify"
   },
+  "player": {
+    "label": "Now playing on Spotify",
+    "cover_alt": "Cover of the current song",
+    "on_device": "Playing on {{device}}",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next song",
+    "previous": "Previous song",
+    "premium_required": "Controlling the playback requires Spotify Premium",
+    "no_active_device": "No active Spotify player detected",
+    "command_error": "Spotify could not apply this command"
+  },
   "common": {
     "no_data": "No data"
   },

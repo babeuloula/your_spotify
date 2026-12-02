@@ -20,6 +20,7 @@ import {
   AlbumWithFullArtist,
   ListenedPlaylist,
   PlaylistInfo,
+  SpotifyImage,
 } from "../types";
 import { WrappedData } from "../wrapped";
 import { getBasePath } from "../tools";
@@ -90,6 +91,29 @@ const delet = <T>(
   axios.delete(url, { params: { ...params, token: api.publicToken } });
 
 export type TopOrder = "asc" | "desc";
+
+export type PlayerCommand = "play" | "pause" | "next" | "previous";
+
+export interface PlayerState {
+  isPlaying: boolean;
+  progressMs: number;
+  device: { name: string; type: string } | null;
+  track: {
+    id: string | null;
+    name: string;
+    durationMs: number;
+    artists: { id: string | null; name: string }[];
+    album: { id: string | null; name: string; images: SpotifyImage[] };
+    // Has a page in the app
+    known: boolean;
+  };
+  disallows: {
+    pausing: boolean;
+    resuming: boolean;
+    skippingNext: boolean;
+    skippingPrev: boolean;
+  };
+}
 
 export type ServerLogLevel = "debug" | "info" | "warn" | "error";
 
@@ -227,6 +251,11 @@ export const api = {
     post<GlobalPreferences>("/global/preferences", preferences),
   play: (id: string) => axios.post("/spotify/play", { id }),
   queue: (id: string) => axios.post("/spotify/queue", { id }),
+  // Logged user only (no guest token nor viewAs). Empty data when nothing is
+  // playing (204).
+  player: () => axios.get<PlayerState | "">("/spotify/player"),
+  playerCommand: (command: PlayerCommand) =>
+    axios.post(`/spotify/player/${command}`),
   // Logged user only (no guest token nor viewAs)
   followedArtists: (ids: string[]) =>
     axios.get<{ followed: string[] }>("/spotify/following/artists", {

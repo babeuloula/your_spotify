@@ -9,6 +9,7 @@ import {
   selectViewAs,
 } from "../../services/redux/modules/user/selector";
 import { useAppDispatch } from "../../services/redux/tools";
+import PlayerBar from "../PlayerBar";
 import Text from "../Text";
 import s from "./index.module.css";
 import Sider from "./Sider";
@@ -68,6 +69,7 @@ export default function Layout({ children }: LayoutProps) {
           <React.Fragment key={viewAs?.id ?? "self"}>
             {children}
           </React.Fragment>
+          <PlayerBar withSider={siderAllowed && !siderIsDrawer} />
         </section>
       </div>
     </LayoutContext.Provider>

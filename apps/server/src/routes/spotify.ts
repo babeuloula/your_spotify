@@ -32,6 +32,7 @@ import {
 } from "../database/queries/collaborative";
 import { getBestPlaylists } from "../database/queries/playlist";
 import { getWrapped } from "../database/queries/wrapped";
+import { SPOTIFY_PLAYER_COMMANDS } from "../tools/apis/spotifyApi";
 import { sendSpotifyError } from "../tools/apis/spotifyErrors";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
 import { getFollowedArtists } from "../tools/followedArtistsCache";
@@ -52,9 +53,10 @@ export const router = Router();
 
 // Cache the stats of the logged user (or guest). Not the history (cheap,
 // paginated, deletable, exported as a stream), the playlists (Spotify API)
-// nor the collaborative stats. Nor the live Spotify data (followed artists).
+// nor the collaborative stats. Nor the live Spotify data (followed artists,
+// player).
 router.get(
-  /^\/(?!gethistory|history|playlists|collaborative\/|following\/)/,
+  /^\/(?!gethistory|history|playlists|collaborative\/|following\/|player(\/|$))/,
   isLoggedOrGuest,
   statsCache,
 );
@@ -94,6 +96,76 @@ const playerAction =
 router.post("/play", logged, withHttpClient, playerAction("play"));
 
 router.post("/queue", logged, withHttpClient, playerAction("queue"));
+
+// What the logged user is listening to right now, 204 if nothing
+router.get("/player", logged, withHttpClient, async (req, res) => {
+  const { client } = req as SpotifyRequest;
+
+  res.setHeader("Cache-Control", "private, no-store");
+  let state;
+  try {
+    state = await client.playbackState();
+  } catch (e) {
+    if (!sendSpotifyError(res, e)) {
+      throw e;
+    }
+    return;
+  }
+  const item = state?.item;
+  if (!state || !item) {
+    res.status(204).end();
+    return;
+  }
+
+  const known = item.id
+    ? await getTrackBySpotifyId(item.id).select({ _id: 1 }).lean()
+    : null;
+  const disallows = state.actions?.disallows;
+  res.status(200).send({
+    isPlaying: state.is_playing,
+    progressMs: state.progress_ms ?? 0,
+    device: state.device
+      ? { name: state.device.name, type: state.device.type }
+      : null,
+    track: {
+      id: item.id,
+      name: item.name,
+      durationMs: item.duration_ms,
+      artists: item.artists.map(({ id, name }) => ({ id, name })),
+      album: {
+        id: item.album.id,
+        name: item.album.name,
+        images: item.album.images,
+      },
+      // Has a page here (/song/:id)
+      known: Boolean(known),
+    },
+    disallows: {
+      pausing: Boolean(disallows?.pausing),
+      resuming: Boolean(disallows?.resuming),
+      skippingNext: Boolean(disallows?.skipping_next),
+      skippingPrev: Boolean(disallows?.skipping_prev),
+    },
+  });
+});
+
+const playerCommandSchema = z.object({
+  command: z.enum(SPOTIFY_PLAYER_COMMANDS),
+});
+
+router.post("/player/:command", logged, withHttpClient, async (req, res) => {
+  const { client } = req as SpotifyRequest;
+  const { command } = validate(req.params, playerCommandSchema);
+
+  try {
+    await client.playerCommand(command);
+    res.status(204).end();
+  } catch (e) {
+    if (!sendSpotifyError(res, e)) {
+      throw e;
+    }
+  }
+});
 
 const MAX_FOLLOWING_IDS = 200;
 const spotifyIdRegex = /^[0-9A-Za-z]{22}$/;
