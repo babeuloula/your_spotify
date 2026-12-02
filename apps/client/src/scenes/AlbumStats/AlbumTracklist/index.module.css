@@ -1,0 +1,60 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.disc {
+  margin-top: 8px;
+}
+
+.row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.unplayed {
+  opacity: 0.6;
+}
+
+.number {
+  width: 24px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.name > a,
+.name > span,
+.artists {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.name > a:hover {
+  text-decoration: underline;
+}
+
+.duration {
+  flex-shrink: 0;
+}
+
+.count {
+  width: 80px;
+  flex-shrink: 0;
+  text-align: right;
+}

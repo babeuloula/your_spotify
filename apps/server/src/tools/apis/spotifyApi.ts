@@ -16,6 +16,18 @@ export interface SpotifyMe {
   display_name: string;
 }
 
+// Simplified track object returned by `GET /albums/{id}/tracks`: no album,
+// no popularity and no external ids (hence no ISRC).
+export interface SpotifyAlbumTrack {
+  id: string;
+  name: string;
+  disc_number: number;
+  track_number: number;
+  duration_ms: number;
+  is_local: boolean;
+  artists: { id: string; name: string }[];
+}
+
 interface SpotifyPlaylist {
   id: string;
   name: string;
@@ -182,6 +194,27 @@ export class SpotifyAPI {
       albums.push(album);
     }
     return albums;
+  }
+
+  // Full tracklist of an album, following the pagination (50 tracks max per
+  // page). Undefined if the album does not exist.
+  async getAlbumTracks(id: string) {
+    const tracks: SpotifyAlbumTrack[] = [];
+    let offset = 0;
+    for (;;) {
+      const page = await this.getItem<{
+        items: SpotifyAlbumTrack[];
+        next: string | null;
+      }>(`/albums/${encodeURIComponent(id)}/tracks?limit=50&offset=${offset}`);
+      if (!page) {
+        return offset === 0 ? undefined : tracks;
+      }
+      tracks.push(...page.items);
+      if (!page.next || page.items.length === 0) {
+        return tracks;
+      }
+      offset += page.items.length;
+    }
   }
 
   async getArtist(id: string) {

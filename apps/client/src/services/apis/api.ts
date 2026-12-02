@@ -156,6 +156,33 @@ export type AlbumStatsResponse = {
   total: { count: number };
 };
 
+export interface AlbumTracklistTrack {
+  // Spotify id of the track on this album
+  id: string;
+  name: string;
+  disc_number: number;
+  track_number: number;
+  duration_ms: number;
+  artists: { id: string; name: string }[];
+  // Track the plays are counted under (canonical track), null if never played
+  trackId: string | null;
+  count: number;
+}
+
+export interface AlbumTracklistResponse {
+  tracks: AlbumTracklistTrack[];
+  // Plays on this album that could not be matched to a track of the tracklist
+  others: { trackId: string; name: string; count: number }[];
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  username: string;
+  me: boolean;
+  count: number;
+  durationMs: number;
+}
+
 export interface CommunityProfile {
   id: string;
   username: string;
@@ -175,6 +202,8 @@ export const api = {
 
   me: () => get<{ status: true; user: User } | { status: false }>("/me"),
   community: () => get<CommunityProfile[]>("/community"),
+  communityLeaderboard: (start: Date, end: Date) =>
+    get<LeaderboardEntry[]>("/community/leaderboard", { start, end }),
   sme: () => get<SpotifyMe>("/oauth/spotify/me"),
   globalPreferences: () => get<GlobalPreferences>("/global/preferences"),
   rename: (newName: string) => put("/rename", { newName }),
@@ -268,6 +297,8 @@ export const api = {
   getAlbums: (ids: string[]) => get<Album[]>(`/album/${ids.join(",")}`),
   getAlbumStats: (id: string) =>
     get<AlbumStatsResponse | { code: "NEVER_LISTENED" }>(`/album/${id}/stats`),
+  getAlbumTracklist: (id: string) =>
+    get<AlbumTracklistResponse>(`/album/${id}/tracklist`),
   getAlbumRank: (id: string) =>
     get<{
       index: number;

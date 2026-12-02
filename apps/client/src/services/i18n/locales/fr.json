@@ -632,7 +632,13 @@
     "cover": "Pochette de l'album",
     "times_one": "{{count}} écoute",
     "times_other": "{{count}} écoutes",
-    "rank_loading": "Chargement du classement de l'album"
+    "rank_loading": "Chargement du classement de l'album",
+    "tracklist": {
+      "title": "Liste des titres",
+      "disc": "Disque {{number}}",
+      "others": "Autres écoutes sur cet album",
+      "unavailable": "Impossible de récupérer la liste des titres depuis Spotify, réessayez plus tard"
+    }
   },
   "track": {
     "loading": "Chargement de vos statistiques",
