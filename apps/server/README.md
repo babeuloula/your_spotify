@@ -35,6 +35,29 @@ You can access various prometheus metrics through `/metrics`:
 - **ingested_albums_total**: Total number of ingested albums from Spotify API
 - **ingested_artists_total**: Total number of ingested artists from Spotify API
 
+The status of the connection to the Spotify API is exposed too, to alert on it.
+Per-user series carry a `user` (id) and a `username` label:
+
+- **last_successful_sync_timestamp_seconds**: Unix time of the last successful
+  sync of a user (set after each sync iteration that went through, every two
+  minutes; the series appears after the first successful sync since startup)
+- **spotify_reauth_required**: `1` when the user's Spotify authorization is
+  gone (refresh token expired or revoked) and they must log in again, `0`
+  otherwise; initialised from the database at startup
+- **spotify_rate_limited_until_timestamp_seconds**: Unix time until which
+  Spotify rate limits the server (`Retry-After`), `0` when it does not
+
+Example alerting rules:
+
+```yml
+- alert: YourSpotifySyncStale
+  expr: time() - last_successful_sync_timestamp_seconds > 3600
+- alert: YourSpotifyReauthRequired
+  expr: spotify_reauth_required == 1
+- alert: YourSpotifyRateLimited
+  expr: spotify_rate_limited_until_timestamp_seconds - time() > 3600
+```
+
 You will need to define to environment variable in the server:
 
 - **PROMETHEUS_USERNAME**: the basic auth username expected by the server to authorize the request
