@@ -12,7 +12,7 @@ It's composed of a web server which polls the Spotify API every now and then and
 
 > **This is a fork** of [Yooooomi/your_spotify](https://github.com/Yooooomi/your_spotify) (all credit for the project goes to its author).
 > It integrates pending upstream pull requests, fixes many upstream issues, adds a French translation and new features.
-> See [What's new in this fork](#whats-new-in-this-fork). Docker images are **not** published for this fork: build them from source (see [Installation](#using-docker-compose)).
+> See [What's new in this fork](#whats-new-in-this-fork). Docker images are published on the GitHub Container Registry for each release, for `linux/amd64` and `linux/arm64` (see [Installation](#using-docker-compose)).
 
 # What's new in this fork
 
@@ -29,6 +29,10 @@ It's composed of a web server which polls the Spotify API every now and then and
 - **Duplicate songs merged by ISRC**: the same recording released on a single, an album or a deluxe edition counts as one song (album stats still count per release). Existing data can be migrated, see [Merging duplicate songs](#merging-duplicate-songs-isrc).
 - Search ignores case, accents and special characters; listening durations are shown in an adapted unit (min / h / days).
 - "Open in Spotify" links and Spotify attribution.
+- **Playlists**: a **Top playlists** page and a playlist blacklist (based on the playback context, so only for plays recorded by the app, not for imported history); create a playlist from your top songs with a **minimum play count**.
+- **Album page** shows the full tracklist with your play count per song; the **community** page has a listening time leaderboard (opted-in users only).
+- **Player bar** (current playback with play/pause/previous/next), **add to queue**, multi-select in the history, followed artists indicator.
+- Import the Spotify export **.zip** directly, with live import progress; admins get a **server logs** page (secrets redacted).
 
 **Fixes and robustness**
 - No more login loop or hanging requests when Spotify refuses a user or rate limits the application; expired Spotify authorizations (6 months) are detected and the user is asked to reconnect.
@@ -39,6 +43,8 @@ It's composed of a web server which polls the Spotify API every now and then and
 - Missing artists are repaired at startup, missing global preferences are recreated instead of breaking the login.
 
 **Deployment**
+- The player bar and followed artists need extra Spotify permissions: existing users must **log out and log in again** once to enable them.
+- Multi-arch images (`amd64` / `arm64`) published on `ghcr.io` for each release.
 - Node 24 LTS images, running as a **non-root** user; the web container listens on IPv6 when available.
 - `GET /health` endpoint, optional login rate limit, optional URL prefix (`CLIENT_BASE_PATH`), versioned `variables.js` (no stale `API_ENDPOINT` in browser caches).
 
@@ -78,15 +84,14 @@ It's composed of a web server which polls the Spotify API every now and then and
 
 ## Using `docker-compose`
 
-Docker images are not published for this fork: let `docker compose` build them from the repository (a local clone with `context: .` works too).
+Images are published on the GitHub Container Registry for each [release](https://github.com/babeuloula/your_spotify/releases), as multi-architecture images (`linux/amd64` and `linux/arm64`, Docker pulls the one matching your machine):
+`ghcr.io/babeuloula/your_spotify_server` and `ghcr.io/babeuloula/your_spotify_client`, tagged `latest`, `X.Y` and `X.Y.Z`.
 The upstream images (`yooooomi/your_spotify_server` / `yooooomi/your_spotify_client`) do **not** contain the changes of this fork.
 
 ```yml
 services:
   server:
-    build:
-      context: https://github.com/babeuloula/your_spotify.git#master
-      dockerfile: Dockerfile.server.production
+    image: ghcr.io/babeuloula/your_spotify_server:latest
     restart: always
     ports:
       - "8080:8080"
@@ -101,9 +106,7 @@ services:
       SPOTIFY_SECRET: __your_spotify_secret__
 
   web:
-    build:
-      context: https://github.com/babeuloula/your_spotify.git#master
-      dockerfile: Dockerfile.client.production
+    image: ghcr.io/babeuloula/your_spotify_client:latest
     restart: always
     ports:
       - "3000:3000"
@@ -118,7 +121,22 @@ services:
 
 ```
 
-Update with `docker compose build --pull && docker compose up -d`.
+Update with `docker compose pull && docker compose up -d`.
+
+To run unreleased changes, build the images from the repository instead: replace each `image:` line by
+
+```yml
+    build:
+      context: https://github.com/babeuloula/your_spotify.git#master
+      dockerfile: Dockerfile.server.production # Dockerfile.client.production for web
+```
+
+and update with `docker compose build --pull && docker compose up -d`.
+
+### Publishing a release (maintainers)
+
+Set the same version in `package.json`, `apps/client/package.json` and `apps/server/package.json`, merge, then create a GitHub release whose tag is that version (e.g. `1.21.0`, a `v` prefix is accepted).
+The *Publish Docker images* workflow builds both images on native amd64 and arm64 runners and pushes `X.Y.Z`, `X.Y` and `latest` (pre-releases only get `X.Y.Z`). It can be re-run for an existing tag from the Actions tab.
 
 ## Installing locally (not recommended)
 
