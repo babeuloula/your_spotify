@@ -6,6 +6,8 @@ interface HttpClientRequestConfig {
   method: string;
   url: string;
   data?: any;
+  // Send `data` (a string) as is instead of as JSON, e.g. a base64 image
+  rawBody?: boolean;
   params?: Record<string, string>;
   headers?: Record<string, string>;
   priority?: RequestPriority;
@@ -235,7 +237,9 @@ export class QueuedHttpClient {
       method: queueItem.config.method,
       headers: queueItem.config.headers,
       body: queueItem.config.data
-        ? JSON.stringify(queueItem.config.data)
+        ? queueItem.config.rawBody
+          ? queueItem.config.data
+          : JSON.stringify(queueItem.config.data)
         : undefined,
       credentials: "include",
       // A request that never answers would otherwise block the whole queue
