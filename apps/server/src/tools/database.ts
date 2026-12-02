@@ -13,6 +13,7 @@ import {
   getAdminUser,
   getTracksWithoutAlbum,
   getMissingArtistIds,
+  getMissingInfoAlbumIds,
   getInfosWithoutTracks,
 } from "../database/queries/tools";
 import {
@@ -98,12 +99,24 @@ export class Database {
             .join(",")}`,
         );
       }
-      const albumIds = validIds(allTracks.map((t) => t.album));
-      if (albumIds.length > 0) {
+      const trackAlbumIds = validIds(allTracks.map((t) => t.album));
+      if (trackAlbumIds.length > 0) {
         const tracksToFix = allTracks.filter((t) => isValidId(t.album));
         logger.info(
-          `Fixing missing albums for tracks ${tracksToFix.map((track) => track.id).join(",")} (${albumIds.join(",")})`,
+          `Fixing missing albums for tracks ${tracksToFix.map((track) => track.id).join(",")} (${trackAlbumIds.join(",")})`,
         );
+      }
+      // Listened releases of the plays, can differ from the track album
+      const infoAlbumIds = validIds(await getMissingInfoAlbumIds()).filter(
+        (id) => !trackAlbumIds.includes(id),
+      );
+      if (infoAlbumIds.length > 0) {
+        logger.info(
+          `Fixing missing listened albums (${infoAlbumIds.join(",")})`,
+        );
+      }
+      const albumIds = [...trackAlbumIds, ...infoAlbumIds];
+      if (albumIds.length > 0) {
         const albums = await getAlbums(user._id.toString(), albumIds);
         await storeTrackAlbumArtist({ albums });
       }

@@ -11,7 +11,13 @@ const PIXEL_RATIO = window.devicePixelRatio ?? 1;
 export const getImage = (value: Artist | Album | undefined) =>
   value?.images[0]?.url || NO_DATA_IMAGE;
 
-export function getAtLeastImage(images: SpotifyImage[], size: number) {
+export function getAtLeastImage(
+  images: SpotifyImage[] | null | undefined,
+  size: number,
+) {
+  if (!images) {
+    return NO_DATA_IMAGE;
+  }
   const realSize = size * PIXEL_RATIO;
   const sorted = [...images].sort(
     (a, b) => a.width + a.height - (b.width + b.height),

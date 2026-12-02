@@ -274,7 +274,10 @@
     "command_error": "Spotify n'a pas pu appliquer cette commande"
   },
   "common": {
-    "no_data": "Aucune donnée"
+    "no_data": "Aucune donnée",
+    "unknown_artist": "Artiste inconnu",
+    "unknown_album": "Album inconnu",
+    "unknown_track": "Titre inconnu"
   },
   "home": {
     "welcome": "Bienvenue, {{username}} 🎉",

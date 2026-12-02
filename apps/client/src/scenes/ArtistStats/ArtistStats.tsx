@@ -108,8 +108,8 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             </Grid>
             <Grid size={{ xs: 12 }}>
               <FirstAndLast
-                firstImages={stats.firstLast.first.track.album.images}
-                lastImages={stats.firstLast.last.track.album.images}
+                firstImages={stats.firstLast.first.track.album?.images}
+                lastImages={stats.firstLast.last.track.album?.images}
                 firstDate={new Date(stats.firstLast.first.played_at)}
                 lastDate={new Date(stats.firstLast.last.played_at)}
                 firstElement={

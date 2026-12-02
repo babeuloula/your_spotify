@@ -51,7 +51,7 @@ export default function AlbumRank({ albumId }: AlbumRankProps) {
             k +
             (albumRank.isMax ? 1 : 0) +
             (albumRank.isMin ? -1 : 0)}{" "}
-          <InlineAlbum size="normal" album={getArtist(rank.id)!} noStyle />
+          <InlineAlbum size="normal" album={getArtist(rank.id)} noStyle />
         </div>
       ))}
     </div>
