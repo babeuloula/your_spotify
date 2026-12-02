@@ -2,7 +2,7 @@ import Axios from "axios";
 import { AdminAccount } from "../redux/modules/admin/reducer";
 import { ImporterState } from "../redux/modules/import/types";
 import { Playlist, PlaylistContext } from "../redux/modules/playlist/types";
-import { User } from "../redux/modules/user/types";
+import { LikedSongsSync, User } from "../redux/modules/user/types";
 import {
   Album,
   Artist,
@@ -141,14 +141,15 @@ export type ArtistStatsResponse = {
     count: number;
     total: number;
   }[];
+  // album is missing when it is not in the database
   firstLast: {
     first: TrackInfo & {
       artistInfos: { trackId: string; artistId: string };
-      track: TrackWithAlbum;
+      track: Omit<TrackWithAlbum, "album"> & { album?: Album };
     };
     last: TrackInfo & {
       artistInfos: { trackId: string; artistId: string };
-      track: TrackWithAlbum;
+      track: Omit<TrackWithAlbum, "album"> & { album?: Album };
     };
   };
   mostListened: { _id: string; count: number; track: TrackWithAlbum }[];
@@ -161,7 +162,8 @@ export type ArtistStatsResponse = {
 export type TrackStatsResponse = {
   track: Track;
   artists: Artist[];
-  album: Album;
+  // Missing when the album of the track is not in the database
+  album?: Album;
   listenedOn: {
     count: number;
     album: Album;
@@ -595,6 +597,10 @@ export const api = {
     >("/spotify/top/sessions", { start, end }),
   getWrapped: (year: number) =>
     get<WrappedData>("/spotify/wrapped", { year }),
+  getLikedSongsSync: () => get<LikedSongsSync>("/liked-songs"),
+  setLikedSongsSync: (enabled: boolean) =>
+    post<LikedSongsSync>("/liked-songs", { enabled }),
+  syncLikedSongsNow: () => post<LikedSongsSync>("/liked-songs/sync"),
 };
 
 export const DEFAULT_ITEMS_TO_LOAD = 20;

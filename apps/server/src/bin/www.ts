@@ -2,6 +2,7 @@ import http from "http";
 
 import { app } from "../app";
 import { checkBlacklistConsistency, connect } from "../database";
+import { likedSongsLoop } from "../spotify/likedSongs";
 import { dbLoop } from "../spotify/looper";
 import { get, getWithDefault } from "../tools/env";
 import { resumeImportsAtStart } from "../tools/importers/importer";
@@ -58,6 +59,7 @@ export function startServer() {
         );
       }
       dbLoop().catch(logger.error);
+      likedSongsLoop().catch(logger.error);
     })
     .catch(console.error);
 }

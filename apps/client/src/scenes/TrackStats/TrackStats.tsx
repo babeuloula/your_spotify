@@ -38,7 +38,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
         left={
           <IdealImage
             className={s.headerimage}
-            images={stats.album.images}
+            images={stats.album?.images}
             size={60}
             alt={t("track.image_alt")}
           />
@@ -159,7 +159,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
                   <ImageTwoLines
                     className={s.recentitem}
                     key={info._id}
-                    image={<IdealImage images={album.images} size={48} />}
+                    image={<IdealImage images={album?.images} size={48} />}
                     first={<InlineAlbum album={album} size="normal" />}
                     second={DateFormatter.toMinuteHourDayMonthYear(
                       new Date(info.played_at),

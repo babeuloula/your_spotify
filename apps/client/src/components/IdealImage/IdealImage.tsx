@@ -3,7 +3,8 @@ import { HTMLProps, SpotifyImage } from "../../services/types";
 import s from "./index.module.css";
 
 interface IdealImageProps extends HTMLProps<"img"> {
-  images: SpotifyImage[] | null;
+  // Missing when the album or artist is not in the database
+  images: SpotifyImage[] | null | undefined;
   size: number;
 }
 

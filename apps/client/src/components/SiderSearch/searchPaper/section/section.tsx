@@ -9,7 +9,7 @@ interface SectionProps<T extends { id: string }> {
   items: Array<T> | undefined;
   onClick: (item: T) => void;
   getContent: (item: T) => [title: string, subtitle?: string];
-  getImages: (item: T) => Array<SpotifyImage>;
+  getImages: (item: T) => Array<SpotifyImage> | undefined;
 }
 
 export function Section<T extends { id: string }>({

@@ -291,7 +291,10 @@
     "command_error": "Spotify could not apply this command"
   },
   "common": {
-    "no_data": "No data"
+    "no_data": "No data",
+    "unknown_artist": "Unknown artist",
+    "unknown_album": "Unknown album",
+    "unknown_track": "Unknown track"
   },
   "home": {
     "welcome": "Welcome, {{username}} 🎉",
@@ -913,6 +916,31 @@
       "pick_item_one": "{{name}} ({{count, number}} play)",
       "pick_item_other": "{{name}} ({{count, number}} plays)",
       "none": "You have not blacklisted any playlist"
+    }
+  },
+  "liked_songs": {
+    "title": "Liked songs playlist",
+    "help": "Copies your liked songs into a public playlist of your Spotify account, so you can share it. It is kept in sync every night: songs you like are added at the top, songs you unlike are removed. Disabling it keeps the playlist on Spotify.",
+    "label": "Sync my liked songs",
+    "open": "Open in Spotify",
+    "sync_now": "Sync now",
+    "preview": "Preview of the liked songs playlist",
+    "status": {
+      "label": "Sync status",
+      "syncing": "Syncing…",
+      "synced_one": "{{date}}, {{count, number}} song",
+      "synced_other": "{{date}}, {{count, number}} songs",
+      "failed": {
+        "SPOTIFY_SCOPE_MISSING": "Failed: log out and log in again with Spotify to grant the new permissions.",
+        "SPOTIFY_REAUTH_REQUIRED": "Failed: your Spotify authorization expired, log in again with Spotify.",
+        "SPOTIFY_RATE_LIMITED": "Failed: Spotify is limiting requests, it will be tried again tomorrow.",
+        "UNKNOWN": "Failed, it will be tried again tomorrow."
+      }
+    },
+    "errors": {
+      "scope_missing": "This feature needs new Spotify permissions: log out and log in again with Spotify, then enable it.",
+      "rate_limited": "Spotify is limiting requests, try again later.",
+      "request": "Could not update the liked songs playlist"
     }
   }
 }

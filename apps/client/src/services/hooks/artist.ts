@@ -2,56 +2,58 @@ import { useState, useEffect } from "react";
 import { api } from "../apis/api";
 import { Album, Artist } from "../types";
 
-export function useLoadArtists(ids: string[]) {
-  const [artists, setArtists] = useState<Record<string, Artist>>({});
-
-  const loaded = ids.length === 0 || ids.every((id) => id in artists);
+// Loads the given items once per distinct set of ids. The set counts as loaded
+// as soon as the request ends, even if some ids are missing from the database
+// or the request failed: waiting for every id to be present used to never end
+// and to send the same request in a loop (upstream #429).
+function useLoadByIds<T extends { id: string }>(
+  ids: string[],
+  fetchItems: (ids: string[]) => Promise<{ data: T[] }>,
+) {
+  const key = [...new Set(ids)].sort().join(",");
+  const [state, setState] = useState<{
+    key: string;
+    items: Record<string, T>;
+  }>({ key: "", items: {} });
 
   useEffect(() => {
-    async function fetchArtists() {
-      if (!loaded && ids.length > 0) {
-        try {
-          const { data } = await api.getArtists(ids);
-          setArtists(
-            data.reduce<Record<string, Artist>>((acc, curr) => {
-              acc[curr.id] = curr;
-              return acc;
-            }, {}),
-          );
-        } catch (e) {
-          console.error(e);
-        }
-      }
+    if (key === "") {
+      return undefined;
     }
-    fetchArtists();
-  }, [artists, ids, loaded]);
+    let cancelled = false;
+    async function fetchAll() {
+      let data: T[] = [];
+      try {
+        ({ data } = await fetchItems(key.split(",")));
+      } catch (e) {
+        console.error(e);
+      }
+      if (cancelled) {
+        return;
+      }
+      setState({
+        key,
+        items: data.reduce<Record<string, T>>((acc, curr) => {
+          acc[curr.id] = curr;
+          return acc;
+        }, {}),
+      });
+    }
+    fetchAll();
+    return () => {
+      cancelled = true;
+    };
+  }, [key, fetchItems]);
 
-  return { artists, loaded };
+  return { items: state.items, loaded: key === "" || state.key === key };
+}
+
+export function useLoadArtists(ids: string[]) {
+  const { items, loaded } = useLoadByIds<Artist>(ids, api.getArtists);
+  return { artists: items, loaded };
 }
 
 export function useLoadAlbums(ids: string[]) {
-  const [albums, setAlbums] = useState<Record<string, Album>>({});
-
-  const loaded = ids.length === 0 || ids.every((id) => id in albums);
-
-  useEffect(() => {
-    async function fetchAlbums() {
-      if (!loaded && ids.length > 0) {
-        try {
-          const { data } = await api.getAlbums(ids);
-          setAlbums(
-            data.reduce<Record<string, Album>>((acc, curr) => {
-              acc[curr.id] = curr;
-              return acc;
-            }, {}),
-          );
-        } catch (e) {
-          console.error(e);
-        }
-      }
-    }
-    fetchAlbums();
-  }, [albums, ids, loaded]);
-
-  return { albums, loaded };
+  const { items, loaded } = useLoadByIds<Album>(ids, api.getAlbums);
+  return { albums: items, loaded };
 }

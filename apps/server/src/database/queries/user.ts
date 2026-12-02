@@ -10,7 +10,7 @@ import {
   UserModel,
 } from "../Models";
 import { Infos } from "../schemas/info";
-import { User } from "../schemas/user";
+import { LikedSongsSync, User } from "../schemas/user";
 import { EXPORT_BATCH_SIZE, NameCache } from "./lastfm";
 import { basicMatchUsers } from "./statsTools";
 
@@ -103,6 +103,30 @@ export const changeSetting = <F extends keyof User>(
     { new: true },
   );
 };
+
+export const updateLikedSongsSync = (
+  userId: Types.ObjectId,
+  infos: Partial<LikedSongsSync>,
+) => {
+  const toSet: Record<string, unknown> = {};
+  Object.entries(infos).forEach(([key, value]) => {
+    toSet[`likedSongsSync.${key}`] = value;
+  });
+  return UserModel.findByIdAndUpdate(userId, { $set: toSet }, { new: true });
+};
+
+export const getLikedSongsSyncUsers = () =>
+  UserModel.find(
+    { "likedSongsSync.enabled": true },
+    "-tracks -accessToken -refreshToken",
+  );
+
+// Syncs interrupted by a restart of the server
+export const resetRunningLikedSongsSyncs = () =>
+  UserModel.updateMany(
+    { "likedSongsSync.status": "syncing" },
+    { $set: { "likedSongsSync.status": "idle" } },
+  );
 
 export const addTrackIdsToUser = async (
   id: string,
