@@ -36,6 +36,7 @@ import { StatMeasurement } from "./StatMeasurement";
 import EnableAffinity from "./EnableAffinity";
 import ExportHistory from "./ExportHistory";
 import ProfilePublic from "./ProfilePublic";
+import LikedSongsPlaylist from "./LikedSongsPlaylist";
 
 export default function Settings() {
   const { t } = useTranslation();
@@ -110,6 +111,7 @@ export default function Settings() {
                 {!isPublic && <PublicToken />}
                 {!isPublic && <ExportLastfm />}
                 {!isPublic && <ProfilePublic />}
+                {!isPublic && <LikedSongsPlaylist />}
               </Masonry>
             }
           />

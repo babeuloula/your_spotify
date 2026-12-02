@@ -19,6 +19,28 @@ const getReason = (error: HttpError) => {
   }
 };
 
+// Code of a 401/403 answer of Spotify, undefined for any other error.
+// Authorizations given before a scope was added lack it: Spotify answers 401,
+// or 403 without a specific reason.
+export const getForbiddenCode = (
+  error: unknown,
+): SpotifyErrorCode | undefined => {
+  if (
+    !(error instanceof HttpError) ||
+    (error.status !== 401 && error.status !== 403)
+  ) {
+    return undefined;
+  }
+  const reason = getReason(error);
+  if (reason === "PREMIUM_REQUIRED") {
+    return "SPOTIFY_PREMIUM_REQUIRED";
+  }
+  if (error.status === 401 || !reason || /scope/i.test(error.body)) {
+    return "SPOTIFY_SCOPE_MISSING";
+  }
+  return "SPOTIFY_FORBIDDEN";
+};
+
 // Answers with a code the client understands when Spotify rejected a request
 // made on behalf of the logged user. Returns false if the error is not one of
 // those, so the caller can rethrow it. Never answers 401: the client would
@@ -36,16 +58,9 @@ export const sendSpotifyError = (res: Response, error: unknown) => {
     return false;
   }
   const reason = getReason(error);
-  if (error.status === 401 || error.status === 403) {
-    // Authorizations given before a scope was added lack it: Spotify answers
-    // 401, or 403 without a specific reason
-    let code: SpotifyErrorCode = "SPOTIFY_FORBIDDEN";
-    if (reason === "PREMIUM_REQUIRED") {
-      code = "SPOTIFY_PREMIUM_REQUIRED";
-    } else if (error.status === 401 || !reason || /scope/i.test(error.body)) {
-      code = "SPOTIFY_SCOPE_MISSING";
-    }
-    res.status(403).send({ code, reason });
+  const forbiddenCode = getForbiddenCode(error);
+  if (forbiddenCode) {
+    res.status(403).send({ code: forbiddenCode, reason });
     return true;
   }
   if (error.status === 404 && reason === "NO_ACTIVE_DEVICE") {

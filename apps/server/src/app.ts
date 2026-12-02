@@ -12,6 +12,7 @@ import { router as artistRouter } from "./routes/artist";
 import { router as globalRouter } from "./routes/global";
 import { router as importRouter } from "./routes/importer";
 import { router as lastfmRouter } from "./routes/lastfm";
+import { router as likedSongsRouter } from "./routes/likedSongs";
 import { router as metricsRouter } from "./routes/metrics";
 import { router as oauthRouter } from "./routes/oauth";
 import { router as playlistRouter } from "./routes/playlist";
@@ -151,6 +152,7 @@ app.use("/album", albumRouter);
 app.use("/playlist", playlistRouter);
 app.use("/track", trackRouter);
 app.use("/search", searchRouter);
+app.use("/liked-songs", likedSongsRouter);
 app.use("/", importRouter);
 app.use("/", metricsRouter);
 

@@ -2,7 +2,7 @@ import Axios from "axios";
 import { AdminAccount } from "../redux/modules/admin/reducer";
 import { ImporterState } from "../redux/modules/import/types";
 import { Playlist, PlaylistContext } from "../redux/modules/playlist/types";
-import { User } from "../redux/modules/user/types";
+import { LikedSongsSync, User } from "../redux/modules/user/types";
 import {
   Album,
   Artist,
@@ -593,6 +593,10 @@ export const api = {
     >("/spotify/top/sessions", { start, end }),
   getWrapped: (year: number) =>
     get<WrappedData>("/spotify/wrapped", { year }),
+  getLikedSongsSync: () => get<LikedSongsSync>("/liked-songs"),
+  setLikedSongsSync: (enabled: boolean) =>
+    post<LikedSongsSync>("/liked-songs", { enabled }),
+  syncLikedSongsNow: () => post<LikedSongsSync>("/liked-songs/sync"),
 };
 
 export const DEFAULT_ITEMS_TO_LOAD = 20;

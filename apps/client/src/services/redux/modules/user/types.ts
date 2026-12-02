@@ -12,6 +12,24 @@ export interface SavedInterval {
 export const MAX_SAVED_INTERVALS = 20;
 
 export type DarkModeType = "light" | "dark" | "follow";
+
+/** Copy of the liked songs into a public playlist, see the server */
+export interface LikedSongsSync {
+  enabled: boolean;
+  playlistId: string | null;
+  status: "idle" | "syncing" | "failed";
+  error:
+    | "SPOTIFY_SCOPE_MISSING"
+    | "SPOTIFY_REAUTH_REQUIRED"
+    | "SPOTIFY_RATE_LIMITED"
+    | "UNKNOWN"
+    | null;
+  // ISO dates
+  lastAttemptAt: string | null;
+  lastSyncAt: string | null;
+  trackCount: number | null;
+}
+
 export interface User {
   username: string;
   admin: boolean;
@@ -42,6 +60,7 @@ export interface User {
   publicToken: string | null;
   firstListenedAt: string;
   isGuest: boolean;
+  likedSongsSync?: LikedSongsSync;
 }
 
 export interface ReduxPresetIntervalDetail {

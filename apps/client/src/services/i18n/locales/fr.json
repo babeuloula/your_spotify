@@ -895,5 +895,30 @@
       "pick_item_other": "{{name}} ({{count, number}} écoutes)",
       "none": "Vous n'avez mis aucune playlist sur liste noire"
     }
+  },
+  "liked_songs": {
+    "title": "Playlist des titres likés",
+    "help": "Copie vos titres likés dans une playlist publique de votre compte Spotify, pour pouvoir la partager. Elle est synchronisée chaque nuit : les titres que vous likez sont ajoutés en haut, ceux que vous retirez de vos titres likés en sont supprimés. La désactivation conserve la playlist sur Spotify.",
+    "label": "Synchroniser mes titres likés",
+    "open": "Ouvrir dans Spotify",
+    "sync_now": "Synchroniser maintenant",
+    "preview": "Aperçu de la playlist des titres likés",
+    "status": {
+      "label": "État de la synchronisation",
+      "syncing": "Synchronisation…",
+      "synced_one": "{{date}}, {{count, number}} titre",
+      "synced_other": "{{date}}, {{count, number}} titres",
+      "failed": {
+        "SPOTIFY_SCOPE_MISSING": "Échec : déconnectez-vous puis reconnectez-vous avec Spotify pour accorder les nouvelles autorisations.",
+        "SPOTIFY_REAUTH_REQUIRED": "Échec : votre autorisation Spotify a expiré, reconnectez-vous avec Spotify.",
+        "SPOTIFY_RATE_LIMITED": "Échec : Spotify limite les requêtes, une nouvelle tentative aura lieu demain.",
+        "UNKNOWN": "Échec, une nouvelle tentative aura lieu demain."
+      }
+    },
+    "errors": {
+      "scope_missing": "Cette fonctionnalité nécessite de nouvelles autorisations Spotify : déconnectez-vous puis reconnectez-vous avec Spotify, puis activez-la.",
+      "rate_limited": "Spotify limite les requêtes, réessayez plus tard.",
+      "request": "Impossible de modifier la playlist des titres likés"
+    }
   }
 }
