@@ -62,13 +62,15 @@ export class GithubAPI {
 
   static async releases() {
     const { data: releases } = await GithubAPI.client.get<Release[]>(
-      "https://api.github.com/repos/yooooomi/your_spotify/releases",
+      "https://api.github.com/repos/babeuloula/your_spotify/releases",
     );
     return releases;
   }
 
   static async lastVersion() {
-    const lastGithubTag = (await this.releases()).sort(
+    const lastGithubTag = (await this.releases())
+      .filter((release) => !release.draft && !release.prerelease)
+      .sort(
       (a, b) =>
         new Date(b.published_at).getTime() - new Date(a.published_at).getTime(),
     )[0]?.tag_name;

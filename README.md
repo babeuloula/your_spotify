@@ -138,8 +138,11 @@ and update with `docker compose build --pull && docker compose up -d`.
 
 ### Publishing a release (maintainers)
 
-Set the same version in `package.json`, `apps/client/package.json` and `apps/server/package.json`, merge, then create a GitHub release whose tag is that version (e.g. `1.21.0`, a `v` prefix is accepted).
-The *Publish Docker images* workflow builds both images on native amd64 and arm64 runners and pushes `X.Y.Z`, `X.Y` and `latest` (pre-releases only get `X.Y.Z`). It can be re-run for an existing tag from the Actions tab.
+Releases are fully automated by the *Release* workflow, started in either of these ways:
+- from the Actions tab: *Release › Run workflow* with a version (e.g. `1.21.0`); it tags the head of `master`;
+- by pushing a tag (`git tag 1.21.0 && git push origin 1.21.0`), or by creating a release with a new tag in the GitHub UI.
+
+It creates the GitHub release with generated notes (if it doesn't exist), sets the version of the packages from the tag (nothing to bump beforehand) and builds both images on native amd64 and arm64 runners, pushing `X.Y.Z`, `X.Y` and `latest`. Versions with a suffix (`1.21.0-rc.1`) are published as pre-releases and only get their exact tag. A `v` prefix is accepted.
 
 ## Installing locally (not recommended)
 
