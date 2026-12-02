@@ -584,6 +584,8 @@
     "not_found": "Vous n'avez jamais écouté cet artiste, il s'agit peut-être de quelqu'un d'autre inscrit sur cette instance",
     "image_alt": "Artiste",
     "songs_listened": "Titres écoutés",
+    "featured_count_one": "dont {{count, number}} en tant qu'artiste invité, non compté dans le classement",
+    "featured_count_other": "dont {{count, number}} en tant qu'artiste invité, non comptés dans le classement",
     "top_two_months": "Les deux mois où vous avez le plus écouté {{name}}",
     "period_count_one": "{{count}} écoute ({{percent}} % du total)",
     "period_count_other": "{{count}} écoutes ({{percent}} % du total)",

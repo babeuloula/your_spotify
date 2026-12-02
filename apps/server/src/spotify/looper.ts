@@ -5,6 +5,7 @@ import { Infos } from "../database/schemas/info";
 import { RecentlyPlayedTrack } from "../database/schemas/track";
 import { User } from "../database/schemas/user";
 import { HttpError } from "../tools/apis/queueHttpClient";
+import { pickPrimaryArtist } from "../tools/artists";
 import { SpotifyAPI } from "../tools/apis/spotifyApi";
 import { SpotifyReauthRequiredError } from "../tools/errors/Spotify";
 import { logger } from "../tools/logger";
@@ -64,13 +65,13 @@ const loop = async (user: User) => {
       30,
     );
     if (duplicate.length === 0) {
-      const isBlacklisted = user.settings.blacklistedArtists.find(
-        (a) => a === item.track.artists[0]?.id,
-      );
-      const [primaryArtist] = item.track.artists;
+      const primaryArtist = pickPrimaryArtist(item.track.artists);
       if (!primaryArtist) {
         continue;
       }
+      const isBlacklisted = user.settings.blacklistedArtists.includes(
+        primaryArtist.id,
+      );
       infos.push({
         played_at: new Date(item.played_at),
         durationMs: item.track.duration_ms,

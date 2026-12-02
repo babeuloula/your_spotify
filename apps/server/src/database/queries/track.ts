@@ -99,13 +99,13 @@ export const checkBlacklistConsistency = () =>
     { $unset: { blacklistedBy: 1 } },
   );
 
+// Plays are attributed to their primary artist, which is not always the first
+// artist of the track ("Various Artists" is skipped, see pickPrimaryArtist)
 export const unblacklistByArtist = async (userId: string, artistId: string) => {
-  const tracks = await TrackModel.find({ "artists.0": artistId });
-  const trackIds = tracks.map((t) => t.id);
   await InfosModel.updateMany(
     {
       owner: userId,
-      id: { $in: trackIds },
+      primaryArtistId: artistId,
       blacklistedBy: { $elemMatch: { $eq: "artist" } },
     },
     { $pull: { blacklistedBy: "artist" } },
@@ -116,11 +116,8 @@ export const unblacklistByArtist = async (userId: string, artistId: string) => {
   );
 };
 
-export const blacklistByArtist = async (userId: string, artistId: string) => {
-  const tracks = await TrackModel.find({ "artists.0": artistId });
-  const trackIds = tracks.map((t) => t.id);
-  return InfosModel.updateMany(
-    { owner: userId, id: { $in: trackIds } },
+export const blacklistByArtist = (userId: string, artistId: string) =>
+  InfosModel.updateMany(
+    { owner: userId, primaryArtistId: artistId },
     { $addToSet: { blacklistedBy: "artist" } },
   );
-};

@@ -16,6 +16,7 @@ import {
   storeTrackAlbumArtist,
 } from "../../spotify/dbTools";
 import { SpotifyAPI } from "../apis/spotifyApi";
+import { pickPrimaryArtist } from "../artists";
 import { logger } from "../logger";
 import { minOfArray, retryPromise } from "../misc";
 import { Unpack } from "../types";
@@ -102,7 +103,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
         );
         continue;
       }
-      const [primaryArtist] = item.track.artists;
+      const primaryArtist = pickPrimaryArtist(item.track.artists);
       if (!primaryArtist) {
         continue;
       }
