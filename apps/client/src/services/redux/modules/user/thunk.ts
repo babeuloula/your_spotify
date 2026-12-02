@@ -205,6 +205,42 @@ export const unblacklistArtist = myAsyncThunk<void, string>(
   },
 );
 
+export const blacklistPlaylist = myAsyncThunk<void, string>(
+  "@user/blacklist-playlist",
+  async (payload, tapi) => {
+    try {
+      await api.blacklistPlaylist(payload);
+      await tapi.dispatch(checkLogged());
+    } catch (e) {
+      console.error(e);
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: i18n.t("messages.user.blacklist_playlist_error"),
+        }),
+      );
+    }
+  },
+);
+
+export const unblacklistPlaylist = myAsyncThunk<void, string>(
+  "@user/unblacklist-playlist",
+  async (payload, tapi) => {
+    try {
+      await api.unblacklistPlaylist(payload);
+      await tapi.dispatch(checkLogged());
+    } catch (e) {
+      console.error(e);
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: i18n.t("messages.user.unblacklist_playlist_error"),
+        }),
+      );
+    }
+  },
+);
+
 export const setProfilePublic = myAsyncThunk<void, boolean>(
   "@user/set-profile-public",
   async (payload, tapi) => {

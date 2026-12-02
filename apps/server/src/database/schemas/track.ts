@@ -39,6 +39,8 @@ export type SpotifyTrack = Omit<
 export interface RecentlyPlayedTrack {
   played_at: string;
   track: SpotifyTrack;
+  // What the track was played from, null when Spotify does not know
+  context?: { type: string; uri: string } | null;
 }
 
 export const TrackSchema = new Schema<Track>(

@@ -18,6 +18,7 @@ import { compact, conditionalEntry } from "../../services/tools";
 import AccountInfos from "./AccountInfos";
 import AllowRegistration from "./AllowRegistration";
 import BlacklistArtist from "./BlacklistArtist";
+import BlacklistPlaylist from "./BlacklistPlaylist";
 import DarkMode from "./DarkMode";
 import DeleteUser from "./DeleteUser";
 import ExportLastfm from "./ExportLastfm";
@@ -127,6 +128,7 @@ export default function Settings() {
             element={
               <Masonry>
                 {!isPublic && <BlacklistArtist />}
+                {!isPublic && <BlacklistPlaylist />}
                 {!isPublic && <Timezone />}
                 {!isPublic && <DateFormat />}
                 {!isPublic && <StatMeasurement />}

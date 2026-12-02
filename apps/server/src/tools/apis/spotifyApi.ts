@@ -4,6 +4,7 @@ import { getUserFromField, storeInUser } from "../../database";
 import { SpotifyAlbum } from "../../database/schemas/album";
 import { SpotifyArtist } from "../../database/schemas/artist";
 import { SpotifyTrack } from "../../database/schemas/track";
+import { SpotifyImage } from "../../database/schemas/types";
 import { SpotifyReauthRequiredError } from "../errors/Spotify";
 import { logger } from "../logger";
 import { Metrics } from "../metrics";
@@ -20,6 +21,13 @@ interface SpotifyPlaylist {
   id: string;
   name: string;
   owner: { id: string };
+}
+
+export interface SpotifyPlaylistDetails {
+  id: string;
+  name: string;
+  images: SpotifyImage[] | null;
+  owner: { display_name?: string | null };
 }
 
 export class SpotifyAPI {
@@ -186,6 +194,12 @@ export class SpotifyAPI {
 
   async getArtist(id: string) {
     return this.getItem<SpotifyArtist>(`/artists/${id}`);
+  }
+
+  async getPlaylist(id: string) {
+    return this.getItem<SpotifyPlaylistDetails>(
+      `/playlists/${encodeURIComponent(id)}?fields=id,name,images,owner(display_name)`,
+    );
   }
 
   async getArtists(spotifyIds: string[]) {

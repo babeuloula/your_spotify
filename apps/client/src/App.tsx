@@ -16,6 +16,7 @@ import Settings from "./scenes/Settings";
 import Albums from "./scenes/Tops/Albums";
 import Artists from "./scenes/Tops/Artists";
 import Genres from "./scenes/Tops/Genres";
+import Playlists from "./scenes/Tops/Playlists";
 import Songs from "./scenes/Tops/Songs";
 import CollaborativeSongs from "./scenes/Collaborative/Affinity/Songs";
 import CollaborativeAlbums from "./scenes/Collaborative/Affinity/Albums";
@@ -138,6 +139,14 @@ function App() {
                   element={
                     <PrivateRoute>
                       <Genres />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/top/playlists"
+                  element={
+                    <PrivateRoute>
+                      <Playlists />
                     </PrivateRoute>
                   }
                 />

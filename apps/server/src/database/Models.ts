@@ -7,6 +7,7 @@ import { GlobalPreferencesSchema } from "./schemas/globalPreference";
 import { ImporterStateSchema } from "./schemas/import";
 import { InfosSchema } from "./schemas/info";
 import { MigrationSchema } from "./schemas/migration";
+import { PlaylistSchema } from "./schemas/playlist";
 import { PrivateDataSchema } from "./schemas/privateData";
 import { TrackSchema } from "./schemas/track";
 import { UserSchema } from "./schemas/user";
@@ -30,12 +31,17 @@ const allowDiskUseForAggregations = (schema: Schema<any>) => {
   GlobalPreferencesSchema,
   ImporterStateSchema,
   PrivateDataSchema,
+  PlaylistSchema,
 ].forEach(allowDiskUseForAggregations);
 
 // Stats are computed from these collections
-[InfosSchema, TrackSchema, AlbumSchema, ArtistSchema].forEach(
-  registerStatsCacheInvalidation,
-);
+[
+  InfosSchema,
+  TrackSchema,
+  AlbumSchema,
+  ArtistSchema,
+  PlaylistSchema,
+].forEach(registerStatsCacheInvalidation);
 
 export const UserModel = model("User", UserSchema);
 export const InfosModel = model("Infos", InfosSchema);
@@ -49,3 +55,4 @@ export const GlobalPreferencesModel = model(
 );
 export const ImporterStateModel = model("ImporterState", ImporterStateSchema);
 export const PrivateDataModel = model("PrivateData", PrivateDataSchema);
+export const PlaylistModel = model("Playlist", PlaylistSchema);

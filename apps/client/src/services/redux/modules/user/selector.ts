@@ -93,6 +93,10 @@ export const selectBlacklistedArtists = createSelector(
   selectUser,
   (user) => user?.settings.blacklistedArtists ?? [],
 );
+export const selectBlacklistedPlaylists = createSelector(
+  selectUser,
+  (user) => user?.settings.blacklistedPlaylists ?? [],
+);
 export const selectSavedIntervals = createSelector(
   selectUser,
   (user) => user?.settings.savedIntervals ?? [],

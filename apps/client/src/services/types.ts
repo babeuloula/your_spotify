@@ -37,6 +37,20 @@ export interface SpotifyImage {
   width: number;
 }
 
+// Name and cover of a playlist, missing until fetched from Spotify (or when
+// Spotify does not let us read it)
+export interface PlaylistInfo {
+  id: string;
+  name?: string;
+  images?: SpotifyImage[];
+}
+
+export interface ListenedPlaylist {
+  playlistId: string;
+  playlist?: PlaylistInfo;
+  count: number;
+}
+
 export interface Artist {
   _id: string;
   external_urls: any;

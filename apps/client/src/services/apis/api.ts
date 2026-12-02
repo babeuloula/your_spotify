@@ -18,6 +18,8 @@ import {
   UnboxPromise,
   TrackWithFullArtistAlbum,
   AlbumWithFullArtist,
+  ListenedPlaylist,
+  PlaylistInfo,
 } from "../types";
 import { WrappedData } from "../wrapped";
 import { getBasePath } from "../tools";
@@ -380,6 +382,18 @@ export const api = {
         }[];
       }[]
     >("/spotify/top/genres", { start, end, nb, offset }),
+  getBestPlaylists: (start: Date, end: Date, nb: number, offset: number) =>
+    get<
+      {
+        playlistId: string;
+        playlist?: PlaylistInfo;
+        count: number;
+        duration_ms: number;
+        total_count: number;
+        total_duration_ms: number;
+      }[]
+    >("/spotify/top/playlists", { start, end, nb, offset }),
+  getListenedPlaylists: () => get<ListenedPlaylist[]>("/playlist/listened"),
   getImports: () => get<ImporterState[]>("/imports"),
   doImportPrivacy: (files: File[]) => {
     const formData = new FormData();
@@ -482,6 +496,10 @@ export const api = {
   blacklistArtist: (artistId: string) => post(`/artist/blacklist/${artistId}`),
   unblacklistArtist: (artistId: string) =>
     post(`/artist/unblacklist/${artistId}`),
+  blacklistPlaylist: (playlistId: string) =>
+    post(`/playlist/blacklist/${playlistId}`),
+  unblacklistPlaylist: (playlistId: string) =>
+    post(`/playlist/unblacklist/${playlistId}`),
   getLongestSessions: (start: Date, end: Date) =>
     get<
       {

@@ -44,6 +44,8 @@ export interface User {
     dateFormat: string;
     language: string;
     blacklistedArtists: string[];
+    // Plays from these playlists are left out of the stats
+    blacklistedPlaylists: string[];
     savedIntervals: SavedInterval[];
     // Lets other logged users of the instance view this user's stats
     profilePublic: boolean;
@@ -85,6 +87,7 @@ export const UserSchema = new Schema<User>(
         default: "follow",
       },
       blacklistedArtists: [{ type: String }],
+      blacklistedPlaylists: { type: [String], default: [] },
       timezone: { type: String, default: undefined, required: false },
       dateFormat: { type: String, required: true },
       // "default" follows the browser language
