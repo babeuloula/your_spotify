@@ -89,6 +89,16 @@ const delet = <T>(
 
 export type TopOrder = "asc" | "desc";
 
+export type ServerLogLevel = "debug" | "info" | "warn" | "error";
+
+export interface ServerLogLine {
+  id: number;
+  date: string;
+  level: ServerLogLevel;
+  message: string;
+}
+
+
 export type ArtistStatsResponse = {
   artist: Artist;
   bestPeriod: {
@@ -180,6 +190,7 @@ export const api = {
   rename: (newName: string) => put("/rename", { newName }),
   getAccounts: () => get<AdminAccount[]>("/accounts"),
   setAdmin: (id: string, status: boolean) => put(`/admin/${id}`, { status }),
+  getLogs: () => get<ServerLogLine[]>("/logs"),
   deleteUser: (id: string) => delet(`/account/${id}`),
   setGlobalPreferences: (preferences: Partial<GlobalPreferences>) =>
     post<GlobalPreferences>("/global/preferences", preferences),

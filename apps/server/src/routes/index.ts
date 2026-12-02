@@ -17,6 +17,7 @@ import { isDatabaseHealthy } from "../database/queries/meta";
 import { MAX_SAVED_INTERVALS } from "../database/schemas/user";
 import { GithubAPI } from "../tools/apis/githubApi";
 import { getWithDefault } from "../tools/env";
+import { getLogLines } from "../tools/logger";
 import {
   admin,
   isLoggedOrGuest,
@@ -163,6 +164,12 @@ router.put("/admin/:id", logged, admin, async (req, res) => {
   }
   await setUserAdmin(id, status);
   res.status(204).end();
+});
+
+// Last lines printed by the server logger (secrets are redacted)
+router.get("/logs", logged, admin, (_, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.status(200).send(getLogLines());
 });
 
 const deleteAccount = z.object({ id: z.string() });

@@ -25,6 +25,7 @@ import Importer from "./Importer";
 import s from "./index.module.css";
 import PublicToken from "./PublicToken";
 import RelogToSpotify from "./RelogToSpotify";
+import ServerLogs from "./ServerLogs";
 import SetAdmin from "./SetAdmin";
 import SpotifyAccountInfos from "./SpotifyAccountInfos";
 import Timezone from "./Timezone";
@@ -68,6 +69,10 @@ export default function Settings() {
     ),
     conditionalEntry(
       { url: "/settings/admin", label: t("settings.page.tabs.admin") },
+      user.admin && !isPublic,
+    ),
+    conditionalEntry(
+      { url: "/settings/logs", label: t("settings.page.tabs.logs") },
       user.admin && !isPublic,
     ),
   ]);
@@ -121,6 +126,10 @@ export default function Settings() {
                 )}
               </Masonry>
             }
+          />
+          <Route
+            path="/logs"
+            element={user.admin && !isPublic ? <ServerLogs /> : null}
           />
           <Route
             path="/statistics"

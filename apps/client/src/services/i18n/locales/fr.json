@@ -18,7 +18,8 @@
       "tabs": {
         "account": "Compte",
         "statistics": "Statistiques",
-        "admin": "Administration"
+        "admin": "Administration",
+        "logs": "Journaux"
       }
     },
     "account_infos": {
@@ -152,6 +153,22 @@
         "number": "Nombre d'écoutes",
         "duration": "Durée d'écoute"
       }
+    },
+    "server_logs": {
+      "title": "Journaux du serveur",
+      "description": "Les 1000 dernières lignes écrites par le serveur depuis son démarrage. Les jetons et secrets sont masqués.",
+      "level_label": "Niveau minimum",
+      "levels": {
+        "debug": "Débogage",
+        "info": "Info",
+        "warn": "Avertissement",
+        "error": "Erreur"
+      },
+      "refresh": "Actualiser",
+      "count_one": "{{count, number}} ligne",
+      "count_other": "{{count, number}} lignes",
+      "empty": "Aucune ligne pour ce niveau",
+      "error": "Impossible de charger les journaux du serveur"
     }
   },
   "sider": {
