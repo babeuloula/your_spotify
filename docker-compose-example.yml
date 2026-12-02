@@ -1,9 +1,7 @@
 services:
   server:
-    # This fork does not publish images: build them from the repository
-    build:
-      context: https://github.com/babeuloula/your_spotify.git#master
-      dockerfile: Dockerfile.server.production
+    # Multi-arch (amd64/arm64) images published for each release of the fork
+    image: ghcr.io/babeuloula/your_spotify_server:latest
     restart: always
     ports:
       - "8080:8080"
@@ -25,9 +23,7 @@ services:
       - ./your_spotify_db:/data/db
 
   web:
-    build:
-      context: https://github.com/babeuloula/your_spotify.git#master
-      dockerfile: Dockerfile.client.production
+    image: ghcr.io/babeuloula/your_spotify_client:latest
     restart: always
     ports:
       - "3000:3000"
