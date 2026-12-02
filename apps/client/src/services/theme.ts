@@ -12,6 +12,8 @@ export const useTheme = () => {
     palette: {
       mode: isDark ? "dark" : "light",
       primary: { main: isDark ? "#ffffff" : "#000000" },
+      // Same surfaces as the --content-background / --background CSS vars
+      ...(isDark && { background: { default: "#121212", paper: "#1e1e1e" } }),
     },
     components: {
       MuiTab: {

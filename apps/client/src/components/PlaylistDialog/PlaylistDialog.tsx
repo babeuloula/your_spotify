@@ -6,6 +6,7 @@ import {
   Select,
   Tab,
   Tabs,
+  TextField,
 } from "@mui/material";
 import { Box } from "@mui/system";
 import { useEffect, useState } from "react";
@@ -55,6 +56,19 @@ export default function PlaylistDialog() {
       return;
     }
     dispatch(setPlaylistContext({ ...context, nb: newNb }));
+  };
+
+  const changeMinCount = (value: string) => {
+    if (context?.type !== "top") {
+      return;
+    }
+    const minCount = Math.floor(Number(value.slice(0, 6)));
+    dispatch(
+      setPlaylistContext({
+        ...context,
+        minCount: minCount >= 1 ? minCount : undefined,
+      }),
+    );
   };
 
   const reset = () => {
@@ -140,6 +154,18 @@ export default function PlaylistDialog() {
         context?.type === "top-artist") && (
           <CountChooser value={context.nb} setValue={changeNumber} />
         )}
+      {context?.type === "top" && (
+        <TextField
+          className={s.minCount}
+          fullWidth
+          type="number"
+          label={t("playlist.min_count.label")}
+          helperText={t("playlist.min_count.helper")}
+          value={context.minCount?.toString() ?? ""}
+          onChange={(ev) => changeMinCount(ev.target.value)}
+          slotProps={{ htmlInput: { min: 1, step: 1 } }}
+        />
+      )}
       <div className={s.button}>
         <LoadingButton
           loading={loading}

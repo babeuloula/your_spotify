@@ -1,4 +1,4 @@
-import { Response, Router } from "express";
+import { Request, Response, Router } from "express";
 import { z } from "zod";
 
 import {
@@ -58,28 +58,39 @@ router.get(
 
 const playSchema = z.object({ id: z.string() });
 
-router.post("/play", logged, withHttpClient, async (req, res) => {
-  const { client } = req as SpotifyRequest;
-  const { id } = validate(req.body, playSchema);
+// Plays the track now ("play") or adds it to the queue ("queue") on the
+// active Spotify device of the logged user.
+const playerAction =
+  (action: "play" | "queue") => async (req: Request, res: Response) => {
+    const { client } = req as SpotifyRequest;
+    const { id } = validate(req.body, playSchema);
 
-  try {
-    const track = await getTrackBySpotifyId(id);
+    try {
+      const track = await getTrackBySpotifyId(id);
 
-    if (!track) {
-      res.status(400).end();
-      return;
+      if (!track) {
+        res.status(400).end();
+        return;
+      }
+      if (action === "play") {
+        await client.playTrack(track.uri);
+      } else {
+        await client.queueTrack(track.uri);
+      }
+      res.status(200).end();
+    } catch (e) {
+      if (e.response) {
+        logger.error(e.response.data);
+        res.status(400).send(e.response.data.error);
+        return;
+      }
+      throw e;
     }
-    await client.playTrack(track.uri);
-    res.status(200).end();
-  } catch (e) {
-    if (e.response) {
-      logger.error(e.response.data);
-      res.status(400).send(e.response.data.error);
-      return;
-    }
-    throw e;
-  }
-});
+  };
+
+router.post("/play", logged, withHttpClient, playerAction("play"));
+
+router.post("/queue", logged, withHttpClient, playerAction("queue"));
 
 const gethistorySchema = z.object({
   number: z.preprocess(toNumber, z.number().max(20)),
@@ -536,6 +547,7 @@ const createPlaylistFromTop = z.object({
     ),
   }),
   nb: z.number(),
+  minCount: z.number().int().min(1).max(100_000).optional(),
 });
 
 const createPlaylistFromAffinity = z.object({
@@ -582,7 +594,7 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
   let playlistName = body.name;
   let spotifyIds: string[];
   if (body.type === "top") {
-    const { interval: intervalData, nb } = body;
+    const { interval: intervalData, nb, minCount } = body;
     const items = await getBest(
       ItemType.track,
       user,
@@ -590,6 +602,8 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
       intervalData.end,
       nb,
       0,
+      "desc",
+      minCount,
     );
     spotifyIds = items.map((item) => item.track.id);
     if (!playlistName) {
@@ -631,6 +645,11 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
       playlistName = `Your Spotify Playlist • ${DateFormatter.toDayMonthYear(user.settings.dateFormat, new Date())}`;
     }
     spotifyIds = uniq(body.songIds);
+  }
+  if (spotifyIds.length === 0) {
+    // e.g. no song reaches the minimum play count in the period
+    res.status(400).send({ code: "NO_TRACKS" });
+    return;
   }
   if (body.playlistId) {
     await client.addToPlaylist(body.playlistId, spotifyIds);

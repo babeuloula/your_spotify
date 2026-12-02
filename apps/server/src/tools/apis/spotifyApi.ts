@@ -96,6 +96,11 @@ export class SpotifyAPI {
     return client.put("/me/player/play", { data: { uris: [trackUri] } });
   }
 
+  public async queueTrack(trackUri: string) {
+    const client = await this.checkToken();
+    return client.post("/me/player/queue", { params: { uri: trackUri } });
+  }
+
   public async me() {
     const client = await this.checkToken();
     const res = await client.get("/me", { priority: "high" });

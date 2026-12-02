@@ -11,3 +11,19 @@
   background-color: var(--hover);
 }
 
+
+.withCheckbox {
+  display: flex;
+  align-items: center;
+}
+
+.checkbox {
+  flex: 0 0 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}

@@ -471,6 +471,8 @@ export const getBest = (
   nb: number,
   offset: number,
   order: "asc" | "desc" = "desc",
+  // Only keep items listened at least this many times in the period
+  minCount?: number,
 ) =>
   InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
@@ -489,6 +491,7 @@ export const getBest = (
     {
       $facet: {
         infos: [
+          ...(minCount ? [{ $match: { count: { $gte: minCount } } }] : []),
           {
             $sort: {
               [getTrackSortType(user)]: order === "asc" ? 1 : -1,
