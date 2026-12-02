@@ -273,6 +273,16 @@ This can happen if you revoked access on your Spotify account. To re-sync the so
 
 This means that your web application can't connect to the backend. Check that your **API_ENDPOINT** env variable is reachable from the device you're using the platform from.
 
+> I get a blank page or I am sent back to the login page after logging in.
+
+- `API_ENDPOINT` must be the **same** URL on the `web` and `server` containers (the URL of the server, not of the web application), and `CLIENT_ENDPOINT` the URL of the web application.
+- Do not set `CORS` unless you need several web origins: it defaults to `CLIENT_ENDPOINT`, a wrong value blocks every request.
+- Do not use `localhost` (nor `127.0.0.1`) if you browse from another device: use an address or a domain reachable from it, see the [redirect URI rules](#creating-the-spotify-application).
+
+> The server does not start with MongoDB Atlas, or with a user that is not admin (`not authorized on admin`, `not allowed in this atlas tier`).
+
+Set `MONGO_NO_ADMIN_RIGHTS=true` on the server: the automatic MongoDB compatibility upgrade, which needs admin rights, is then skipped.
+
 > How do I change the language?
 
 In *Settings › Account › Language*: *Follow browser* (default), English or Français.
