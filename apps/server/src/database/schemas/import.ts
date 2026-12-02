@@ -8,6 +8,7 @@ export const ImporterStateSchema = new Schema<ImporterState>(
     total: { type: Number, required: true },
     current: { type: Number, default: 0 },
     metadata: {},
+    minPlayedSeconds: { type: Number },
     user: { type: Schema.Types.ObjectId, ref: "User" },
     status: {
       type: String,

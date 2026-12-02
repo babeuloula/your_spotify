@@ -21,7 +21,12 @@ import { logger } from "../logger";
 import { minOfArray, retryPromise } from "../misc";
 import { Unpack } from "../types";
 import { getFromCacheString, setToCacheString } from "./cache";
-import { FullPrivacyImporterState, HistoryImporter } from "./types";
+import {
+  DEFAULT_MIN_PLAYED_SECONDS,
+  FullPrivacyImporterState,
+  HistoryImporter,
+  ImporterOptions,
+} from "./types";
 
 const fullPrivacyFileSchema = z.array(
   z.object({
@@ -50,12 +55,15 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
 
   private blacklistedArtists: Set<string>;
 
+  private minPlayedMs: number;
+
   constructor(user: User) {
     this.id = "";
     this.userId = user._id.toString();
     this.blacklistedArtists = new Set(user.settings.blacklistedArtists);
     this.elements = null;
     this.currentItem = 0;
+    this.minPlayedMs = DEFAULT_MIN_PLAYED_SECONDS * 1000;
     this.spotifyApi = new SpotifyAPI(this.userId);
   }
 
@@ -164,9 +172,11 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
   init = async (
     existingState: FullPrivacyImporterState | null,
     filePaths: string[],
+    options: ImporterOptions,
   ) => {
     try {
       this.currentItem = existingState?.current ?? 0;
+      this.minPlayedMs = options.minPlayedSeconds * 1000;
       const success = await this.initWithFiles(filePaths);
       if (success) {
         return { total: this.elements!.length };
@@ -194,8 +204,8 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       ) {
         continue;
       }
-      if (content.ms_played < 30 * 1000) {
-        // If track was played for less than 30 seconds
+      if (content.ms_played < this.minPlayedMs) {
+        // If track was played for less than the minimum listening time
         logger.info(
           `Track ${content.master_metadata_track_name} - ${content.master_metadata_album_artist_name
           } was passed, only listened for ${Math.floor(

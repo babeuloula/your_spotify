@@ -89,7 +89,12 @@
         "retry": "Retry",
         "clean_up": "Clean up"
       },
-      "zip_hint": "You can also directly select the .zip archive sent by Spotify, the history files will be extracted from it."
+      "zip_hint": "You can also directly select the .zip archive sent by Spotify, the history files will be extracted from it.",
+      "min_played": {
+        "label": "Minimum listening time (seconds)",
+        "help": "Plays shorter than this are skipped (between 0 and 600, 30 by default). This only applies to imported history: Spotify's live history, used to sync your account every few minutes, only contains the plays Spotify considers as played.",
+        "invalid": "Enter a whole number between 0 and 600"
+      }
     },
     "export_history": {
       "title": "Export history",
@@ -504,7 +509,8 @@
       "init_failed": "The initialization failed, maybe your files are wrongly formatted",
       "cleaned_up": "Successfully cleaned up import",
       "cleanup_error": "Could not clean up your import",
-      "no_files": "No listening history file was found in the selected files"
+      "no_files": "No listening history file was found in the selected files",
+      "invalid_options": "The import options are invalid"
     },
     "settings": {
       "server_unreachable": "The web application can't communicate with the server",

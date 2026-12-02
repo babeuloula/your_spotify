@@ -1,9 +1,19 @@
 import { Types } from "mongoose";
 
+// Plays shorter than this are skipped by the importers, unless the import
+// was started with another value
+export const DEFAULT_MIN_PLAYED_SECONDS = 30;
+export const MAX_MIN_PLAYED_SECONDS = 600;
+
+export interface ImporterOptions {
+  minPlayedSeconds: number;
+}
+
 export interface HistoryImporter<T extends ImporterStateType> {
   init: (
     existingState: ImporterStateFromType<T> | null,
     requiredData: ImporterStateFromType<T>["metadata"],
+    options: ImporterOptions,
   ) => Promise<{ total: number } | null>;
   run: (id: string) => Promise<boolean>;
   cleanup: (
@@ -24,6 +34,8 @@ export interface BaseImporterState {
   current: number;
   total: number;
   status: ImporterStateStatus;
+  // Missing on imports started before it was configurable (30 s)
+  minPlayedSeconds?: number;
 }
 export interface PrivacyImporterState extends BaseImporterState {
   type: "privacy";

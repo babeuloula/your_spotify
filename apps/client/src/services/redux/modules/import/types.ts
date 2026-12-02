@@ -17,6 +17,7 @@ export interface BaseImporterState {
   current: number;
   total: number;
   status: ImporterStateStatus;
+  minPlayedSeconds?: number;
 }
 
 export interface PrivacyImporterState extends BaseImporterState {

@@ -89,7 +89,12 @@
         "retry": "Réessayer",
         "clean_up": "Nettoyer"
       },
-      "zip_hint": "Vous pouvez aussi sélectionner directement l'archive .zip envoyée par Spotify, les fichiers d'historique en seront extraits."
+      "zip_hint": "Vous pouvez aussi sélectionner directement l'archive .zip envoyée par Spotify, les fichiers d'historique en seront extraits.",
+      "min_played": {
+        "label": "Durée d'écoute minimale (secondes)",
+        "help": "Les écoutes plus courtes sont ignorées (entre 0 et 600, 30 par défaut). Cela ne concerne que l'historique importé : l'historique récent de Spotify, utilisé pour synchroniser votre compte toutes les quelques minutes, ne contient que les écoutes que Spotify considère comme jouées.",
+        "invalid": "Saisissez un nombre entier entre 0 et 600"
+      }
     },
     "export_history": {
       "title": "Exporter l'historique",
@@ -504,7 +509,8 @@
       "init_failed": "L'initialisation a échoué, vos fichiers sont peut-être mal formatés",
       "cleaned_up": "Import nettoyé avec succès",
       "cleanup_error": "Impossible de nettoyer votre import",
-      "no_files": "Aucun fichier d'historique d'écoute n'a été trouvé dans les fichiers sélectionnés"
+      "no_files": "Aucun fichier d'historique d'écoute n'a été trouvé dans les fichiers sélectionnés",
+      "invalid_options": "Les options d'import ne sont pas valides"
     },
     "settings": {
       "server_unreachable": "L'application web ne parvient pas à communiquer avec le serveur",

@@ -13,7 +13,9 @@ import { clearCache } from "./cache";
 import { FullPrivacyImporter } from "./full_privacy";
 import { PrivacyImporter } from "./privacy";
 import {
+  DEFAULT_MIN_PLAYED_SECONDS,
   HistoryImporter,
+  ImporterOptions,
   ImporterStateFromType,
   ImporterStateType,
 } from "./types";
@@ -62,6 +64,7 @@ export async function runImporter<T extends ImporterStateType>(
   userId: string,
   requiredInitData: ImporterStateFromType<T>["metadata"],
   initDone: (success: boolean) => void,
+  options?: Partial<ImporterOptions>,
 ) {
   const user = await getUserFromField("_id", new Types.ObjectId(userId), true);
   if (!user) {
@@ -97,7 +100,16 @@ export async function runImporter<T extends ImporterStateType>(
     if (existingStateId) {
       existingState = (await getImporterState<T>(existingStateId)) ?? null;
     }
-    const initedMetadata = await instance.init(existingState, requiredInitData);
+    // A retried import keeps the value it was started with
+    const minPlayedSeconds =
+      existingState?.minPlayedSeconds ??
+      options?.minPlayedSeconds ??
+      DEFAULT_MIN_PLAYED_SECONDS;
+    const initedMetadata = await instance.init(
+      existingState,
+      requiredInitData,
+      { minPlayedSeconds },
+    );
     if (!initedMetadata) {
       if (existingState) {
         await cleanupImport(existingState._id.toString());
@@ -113,6 +125,7 @@ export async function runImporter<T extends ImporterStateType>(
         current: 0,
         total: initedMetadata.total,
         metadata: requiredInitData,
+        minPlayedSeconds,
         status: "progress",
       } as ImporterStateFromType<T>;
       existingState = (await createImporterState(

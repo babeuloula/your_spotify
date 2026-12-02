@@ -6,7 +6,12 @@ import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import s from "./index.module.css";
 
-export default function FullPrivacy() {
+interface FullPrivacyProps {
+  // null when the value entered is invalid
+  minPlayedSeconds: number | null;
+}
+
+export default function FullPrivacy({ minPlayedSeconds }: FullPrivacyProps) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [files, setFiles] = useState<FileList | null>(null);
@@ -17,7 +22,9 @@ export default function FullPrivacy() {
     if (!files) {
       return;
     }
-    await dispatch(startImportFullPrivacy({ files }));
+    await dispatch(
+      startImportFullPrivacy({ files, minPlayedSeconds: minPlayedSeconds ?? undefined }),
+    );
     setLoading(false);
   };
 
@@ -93,7 +100,10 @@ export default function FullPrivacy() {
       {files && (
         <div className={s.importButton}>
           {!loading && (
-            <Button variant="contained" onClick={() => onImport()}>
+            <Button
+              variant="contained"
+              disabled={minPlayedSeconds === null}
+              onClick={() => onImport()}>
               {t("settings.importer.import")}
             </Button>
           )}

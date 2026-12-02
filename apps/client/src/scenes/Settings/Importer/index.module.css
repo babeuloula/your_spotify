@@ -17,6 +17,12 @@
   margin-bottom: 8px;
 }
 
+.minplayed {
+  display: flex !important;
+  max-width: 600px;
+  margin-bottom: 16px !important;
+}
+
 .selectimport {
   width: 200px;
   margin-bottom: 16px !important;
