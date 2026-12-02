@@ -382,6 +382,10 @@
     "title": "Votre historique",
     "info": "Cliquez sur des titres pour les sélectionner, ou faites Ctrl+clic pour les ajouter à la sélection. Vous pouvez aussi utiliser Maj+clic pour étendre votre sélection",
     "follow_interval": "Suivre la période",
+    "multi_select": {
+      "start": "Sélectionner",
+      "done": "Terminer"
+    },
     "columns": {
       "title": "Titre",
       "album": "Album",
@@ -677,6 +681,14 @@
       "label": "Nombre de titres",
       "custom": "Personnalisé",
       "custom_placeholder": "Nombre personnalisé"
+    },
+    "min_count": {
+      "label": "Nombre minimum d'écoutes",
+      "helper": "Uniquement les titres écoutés au moins ce nombre de fois sur la période (laissez vide pour ne pas fixer de minimum)"
+    },
+    "messages": {
+      "no_tracks": "Aucun titre ne correspond à ces critères, rien n'a été ajouté",
+      "error": "Impossible d'ajouter les titres à la playlist"
     }
   },
   "search": {
@@ -697,7 +709,13 @@
   },
   "track_options": {
     "play": "Lire",
-    "add_to_playlist": "Ajouter à une playlist"
+    "add_to_playlist": "Ajouter à une playlist",
+    "add_to_queue": "Ajouter à la file d'attente",
+    "messages": {
+      "queued": "Ajouté à votre file d'attente",
+      "queue_no_active_device": "Impossible d'ajouter le titre à la file d'attente, aucun lecteur actif détecté",
+      "queue_error": "Impossible d'ajouter le titre à la file d'attente"
+    }
   },
   "blacklist": {
     "action": "Mettre en liste noire",

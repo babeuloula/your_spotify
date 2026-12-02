@@ -9,6 +9,8 @@ export interface Playlist {
 export interface PlaylistTopSongsContext {
   type: "top";
   nb: number;
+  // Only songs listened at least this many times in the interval
+  minCount?: number;
   interval: { start: number; end: number };
 }
 
