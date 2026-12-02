@@ -29,7 +29,7 @@
     "react-i18next": "^18.0.3",
     "react-infinite-scroll-component": "^7.2.1",
     "react-redux": "^9.3.0",
-    "react-router-dom": "^7.18.0",
+    "react-router-dom": "^7.18.7",
     "recharts": "^3.8.1",
     "redux": "^5.0.1"
   },
