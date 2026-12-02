@@ -22,29 +22,15 @@ export interface StatsInterval {
 const intervalMatch = (interval?: StatsInterval) =>
   interval ? { played_at: { $gt: interval.start, $lt: interval.end } } : {};
 
+// The plays are already matched on the artist: no need to check the track's
+// artists again (its first artist may be "Various Artists", or differ on the
+// canonical release of the track)
 export const getArtistInfos = (artistId: string) => [
   {
-    $lookup: {
-      from: "tracks",
-      let: { targetId: "$id" },
-      pipeline: [
-        {
-          $match: {
-            $expr: {
-              $and: [
-                { $eq: ["$id", "$$targetId"] },
-                { $eq: [{ $first: "$artists" }, artistId] },
-              ],
-            },
-          },
-        },
-        { $project: { trackId: "$id", artistId: { $first: "$artists" } } },
-      ],
-      as: "artistInfos",
+    $addFields: {
+      artistInfos: { trackId: "$id", artistId: { $literal: artistId } },
     },
   },
-  { $match: { "artistInfos.artistId": { $exists: true } } },
-  { $unwind: "$artistInfos" },
 ];
 
 export const getFirstAndLastListened = async (user: User, artistId: string) => {

@@ -44,6 +44,7 @@ import { up as create_private_data } from "./migrations/1708973485300-create_pri
 import { up as add_metadata_to_infos } from "./migrations/1708973485301-add_metadata_to_infos";
 import { up as add_language_to_user } from "./migrations/1708973485302-add_language_to_user";
 import { up as add_search_name } from "./migrations/1764547200000-add_search_name";
+import { up as skip_various_artists } from "./migrations/1796169600000-skip_various_artists";
 
 function noop() {}
 
@@ -81,6 +82,10 @@ export function runMigrations() {
         },
         "1764547200000-add_search_name.js": {
           up: add_search_name,
+          down: noop,
+        },
+        "1796169600000-skip_various_artists.js": {
+          up: skip_various_artists,
           down: noop,
         },
       },
