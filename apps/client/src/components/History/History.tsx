@@ -23,12 +23,16 @@ import CheckboxWithText from "../CheckboxWithText";
 import {
   Selectable,
   SelectableContextProvider,
+  SelectableHeader,
 } from "../Selectable/Selectable.context";
+import { setPlaylistContext } from "../../services/redux/modules/playlist/reducer";
+import { useIsGuest } from "../../services/hooks/hooks";
 import { RightClickable } from "../RightClickable/RightClickable";
 import { useSelectTracks } from "../../services/hooks/useSelectTrack";
 import TrackHeader from "./Track/TrackHeader";
 import Track from "./Track";
 import { TrackSelectionPopup } from "./Track/TrackSelectionPopup";
+import s from "./index.module.css";
 
 const DELETE_CHUNK_SIZE = 500;
 
@@ -39,6 +43,8 @@ export default function History() {
   const [followInterval, setFollowInterval] = useState(true);
   const dispatch = useAppDispatch();
   const isPublic = useSelector(selectIsPublic);
+  const isGuest = useIsGuest();
+  const [selectMode, setSelectMode] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const { items, hasMore, onNext, removeItems } = useInfiniteScroll(
@@ -56,6 +62,15 @@ export default function History() {
   const selectedPlayIds = compact(
     selectedTracks.map((index) => items[index]?._id),
   );
+
+  const toggleSelectMode = () => {
+    setSelectMode(!selectMode);
+    setSelectedTracks([]);
+  };
+
+  const addSelectionToPlaylist = () => {
+    dispatch(setPlaylistContext({ type: "specific", songIds: uniqSongIds }));
+  };
 
   const doDelete = async () => {
     setDeleting(true);
@@ -96,15 +111,48 @@ export default function History() {
         title={t("history.title")}
         info={t("history.info")}
         right={
-          <CheckboxWithText
-            checked={followInterval}
-            onChecked={handleSetFollowInterval}
-            text={t("history.follow_interval")}
-          />
+          <div className={s.right}>
+            {!isGuest && !isPublic && (
+              <Button size="small" onClick={toggleSelectMode}>
+                {selectMode
+                  ? t("history.multi_select.done")
+                  : t("history.multi_select.start")}
+              </Button>
+            )}
+            <CheckboxWithText
+              checked={followInterval}
+              onChecked={handleSetFollowInterval}
+              text={t("history.follow_interval")}
+            />
+          </div>
         }>
+        {selectMode && (
+          <div className={s.selectionBar}>
+            <span>
+              {t("history.selection.count", { count: uniqSongIds.length })}
+            </span>
+            <Button
+              size="small"
+              variant="contained"
+              disabled={uniqSongIds.length === 0}
+              onClick={addSelectionToPlaylist}>
+              {t("history.selection.add_to_playlist")}
+            </Button>
+            <Button
+              size="small"
+              color="error"
+              disabled={selectedPlayIds.length === 0}
+              onClick={() => setDeleteOpen(true)}>
+              {t("history.selection.delete", {
+                count: selectedPlayIds.length,
+              })}
+            </Button>
+          </div>
+        )}
         <SelectableContextProvider
           selected={selectedTracks}
-          setSelected={setSelectedTracks}>
+          setSelected={setSelectedTracks}
+          checkboxMode={selectMode}>
           <InfiniteScroll
             dataLength={items.length}
             hasChildren={items.length > 0}
@@ -112,7 +160,9 @@ export default function History() {
             hasMore={hasMore}
             loader={<Loader />}>
             <GridWrapper>
-              <TrackHeader />
+              <SelectableHeader>
+                <TrackHeader />
+              </SelectableHeader>
               {items.map((item, index) => (
                 <Selectable key={item.played_at} index={index}>
                   <RightClickable index={index} onRightClick={setAnchor}>

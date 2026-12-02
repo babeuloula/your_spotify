@@ -381,6 +381,10 @@
     "title": "Votre historique",
     "info": "Cliquez sur des titres pour les sélectionner, ou faites Ctrl+clic pour les ajouter à la sélection. Vous pouvez aussi utiliser Maj+clic pour étendre votre sélection",
     "follow_interval": "Suivre la période",
+    "multi_select": {
+      "start": "Sélectionner",
+      "done": "Terminer"
+    },
     "columns": {
       "title": "Titre",
       "album": "Album",
