@@ -190,6 +190,12 @@
     "private_admin": "Private (admin access)",
     "viewing_as": "You are viewing the stats of {{username}} (read-only)",
     "back_to_mine": "Back to my stats",
+    "leaderboard": {
+      "title": "Listening time leaderboard",
+      "info": "Listening time and plays over the selected period, among the users who share their stats with the community and you",
+      "you": "{{username}} (you)",
+      "alone": "No other user shares their stats yet: enable the sharing in your settings and invite the others to do the same to compare your listening time"
+    },
     "settings": {
       "title": "Community",
       "label": "Share my stats with the other users",

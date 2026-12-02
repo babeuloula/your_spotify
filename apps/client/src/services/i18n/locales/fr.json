@@ -190,6 +190,12 @@
     "private_admin": "Privé (accès administrateur)",
     "viewing_as": "Vous consultez les statistiques de {{username}} (lecture seule)",
     "back_to_mine": "Revenir à mes statistiques",
+    "leaderboard": {
+      "title": "Classement du temps d'écoute",
+      "info": "Temps d'écoute et nombre d'écoutes sur la période sélectionnée, parmi les utilisateurs qui partagent leurs statistiques avec la communauté et vous",
+      "you": "{{username}} (vous)",
+      "alone": "Aucun autre utilisateur ne partage encore ses statistiques : activez le partage dans vos paramètres et invitez les autres à faire de même pour comparer vos temps d'écoute"
+    },
     "settings": {
       "title": "Communauté",
       "label": "Partager mes statistiques avec les autres utilisateurs",

@@ -7,3 +7,51 @@
     padding: var(--page-padding);
   }
 }
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.leaderboard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.leaderboardEmpty {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.leaderboardRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+}
+
+.me {
+  background-color: rgba(var(--primary-tuple), 0.08);
+}
+
+.rank {
+  width: 48px;
+  flex-shrink: 0;
+}
+
+.leaderboardUser {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.leaderboardLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
