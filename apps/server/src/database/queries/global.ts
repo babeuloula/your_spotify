@@ -13,7 +13,7 @@ export const getGlobalPreferences = async () => {
   return GlobalPreferencesModel.findOneAndUpdate(
     {},
     {},
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
   );
 };
 
@@ -23,6 +23,6 @@ export const updateGlobalPreferences = async (
   // Make sure the document exists before updating it
   await getGlobalPreferences();
   return GlobalPreferencesModel.findOneAndUpdate({}, modifications, {
-    new: true,
+    returnDocument: "after",
   });
 };
