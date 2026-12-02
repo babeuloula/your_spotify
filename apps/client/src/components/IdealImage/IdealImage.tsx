@@ -1,4 +1,4 @@
-import { getAtLeastImage } from "../../services/tools";
+import { getAtLeastImage, getBasePath } from "../../services/tools";
 import { HTMLProps, SpotifyImage } from "../../services/types";
 import s from "./index.module.css";
 
@@ -16,7 +16,7 @@ export default function IdealImage({
     <img
       className={s.image}
       alt="cover"
-      src={images ? getAtLeastImage(images, size) : "no_data.png"}
+      src={images ? getAtLeastImage(images, size) : `${getBasePath()}/no_data.png`}
       height={size}
       width={size}
       {...other}

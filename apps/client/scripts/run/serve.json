@@ -14,7 +14,7 @@
       ]
     },
     {
-      "source": "static/**",
+      "source": "**/static/**",
       "headers": [
         {
           "key": "Cache-Control",
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "{**/*.html,variables.js}",
+      "source": "{**/*.html,**/variables.js}",
       "headers": [
         {
           "key": "Cache-Control",

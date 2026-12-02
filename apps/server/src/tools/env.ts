@@ -2,14 +2,18 @@ import { z } from "zod";
 
 import { toBoolean, toNumber } from "./zod";
 
+// Endpoints may contain a path (app served under a prefix), drop any
+// trailing slash so that `${endpoint}/route` stays valid
+const endpoint = z.string().transform((value) => value.replace(/\/+$/, ""));
+
 const validators = {
-  CLIENT_ENDPOINT: z.string(),
+  CLIENT_ENDPOINT: endpoint,
   MAX_IMPORT_CACHE_SIZE: z.preprocess(toNumber, z.number().optional()),
   CORS: z.string().optional(),
   MONGO_ENDPOINT: z.string().optional(),
   SPOTIFY_PUBLIC: z.string(),
   SPOTIFY_SECRET: z.string(),
-  API_ENDPOINT: z.string(),
+  API_ENDPOINT: endpoint,
   PORT: z.preprocess(toNumber, z.number().optional()),
   TIMEZONE: z.string().optional(),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).optional(),

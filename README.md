@@ -86,7 +86,7 @@ You can follow the instructions [here](https://github.com/Yooooomi/your_spotify/
 | Key | Default value (if any) | Description |
 | :--- | :--- | :--- |
 | CLIENT_ENDPOINT       | REQUIRED | The endpoint of your web application |
-| API_ENDPOINT          | REQUIRED | The endpoint of your server |
+| API_ENDPOINT          | REQUIRED | The endpoint of your server, may contain a path if it is served under a prefix (e.g. `https://example.com/spotify-api`, the reverse proxy may forward the prefix or strip it) |
 | SPOTIFY_PUBLIC        | REQUIRED | The public key of your Spotify application (cf [Creating the Spotify Application](#creating-the-spotify-application)) |
 | SPOTIFY_SECRET        | REQUIRED | The secret key of your Spotify application (cf [Creating the Spotify Application](#creating-the-spotify-application)) |
 | TIMEZONE              | Europe/Paris | The timezone of your stats, only affects read requests since data is saved with UTC time |
@@ -102,6 +102,7 @@ You can follow the instructions [here](https://github.com/Yooooomi/your_spotify/
 | LOGIN_RATE_LIMIT_PER_MINUTE | _not defined_ (disabled) | Maximum login attempts per minute per client IP. Behind a reverse proxy, also set `TRUST_PROXY` or all users will share the same limit |
 | TRUST_PROXY           | _not defined_ | Express [trust proxy](https://expressjs.com/en/guide/behind-proxies.html) setting, so the client IP is read from `X-Forwarded-For` (e.g. `1` if the server is behind one reverse proxy) |
 | FRAME_ANCESTORS       | _not defined_ | Sites allowed to frame the website, comma separated list of URLs (`i-want-a-security-vulnerability-and-want-to-allow-all-frame-ancestors` to allow every website) |
+| CLIENT_BASE_PATH      | _not defined_ | **Web container only.** Path prefix the web application is served under behind a reverse proxy (e.g. `/spotify` for `https://example.com/spotify/`). The proxy may forward the prefix or strip it. `CLIENT_ENDPOINT` must then include it (`https://example.com/spotify`) |
 
 ## Health check
 

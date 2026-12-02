@@ -1,6 +1,11 @@
 import { Album, Artist, SpotifyImage } from "./types";
 
-const NO_DATA_IMAGE = "/no_data_faded.png";
+// Path prefix the app is served under (e.g. "/spotify"), "" when served at
+// the root. Set at container start through CLIENT_BASE_PATH (variables.js).
+export const getBasePath = () =>
+  (window as any as { BASE_PATH?: string }).BASE_PATH ?? "";
+
+const NO_DATA_IMAGE = `${getBasePath()}/no_data_faded.png`;
 const PIXEL_RATIO = window.devicePixelRatio ?? 1;
 
 export const getImage = (value: Artist | Album | undefined) =>

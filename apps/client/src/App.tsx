@@ -35,6 +35,7 @@ import Wrapped from "./scenes/Wrapped";
 import ApiEndpointSetToFronted from "./scenes/Error/ApiEndpointSetToFronted";
 import { useDetectPointerType } from "./services/pointer";
 import { ShortcutsContextProvider } from "./services/shortcuts";
+import { getBasePath } from "./services/tools";
 import "./App.css";
 
 function App() {
@@ -56,7 +57,7 @@ function App() {
     <ShortcutsContextProvider>
       <ThemeProvider theme={theme}>
         <div className="app">
-          <BrowserRouter>
+          <BrowserRouter basename={getBasePath() || "/"}>
             <Wrapper />
             <Message />
             <PlaylistDialog />

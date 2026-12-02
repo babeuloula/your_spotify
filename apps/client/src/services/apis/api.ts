@@ -20,6 +20,7 @@ import {
   AlbumWithFullArtist,
 } from "../types";
 import { WrappedData } from "../wrapped";
+import { getBasePath } from "../tools";
 
 const axios = Axios.create({
   baseURL: (window as any as { API_ENDPOINT: string }).API_ENDPOINT,
@@ -31,7 +32,7 @@ axios.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      window.location.pathname = "/login";
+      window.location.pathname = `${getBasePath()}/login`;
     }
     return Promise.reject(error);
   },

@@ -38,7 +38,11 @@ WORKDIR /app
 
 RUN npm install -g serve
 
-COPY --from=builder /app/apps/client/scripts/ apps/client/scripts/
-COPY --from=builder /app/apps/client/build/ apps/client/build/
+# The start scripts write variables.js and edit index.html / serve.json, so
+# these files must belong to the (unprivileged) runtime user
+COPY --from=builder --chown=node:node /app/apps/client/scripts/ apps/client/scripts/
+COPY --from=builder --chown=node:node /app/apps/client/build/ apps/client/build/
+
+USER node
 
 ENTRYPOINT [ "sh", "/app/apps/client/scripts/run/run.sh" ]
