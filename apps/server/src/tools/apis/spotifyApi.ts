@@ -10,7 +10,7 @@ import { logger } from "../logger";
 import { Metrics } from "../metrics";
 import { chunk } from "../misc";
 import { spotifyProvider } from "../oauth/Provider";
-import { HttpError } from "./queueHttpClient";
+import { HttpError, USER_FACING_MAX_RETRY_AFTER_MS } from "./queueHttpClient";
 
 export interface SpotifyMe {
   id: string;
@@ -119,6 +119,22 @@ export class SpotifyAPI {
   public async queueTrack(trackUri: string) {
     const client = await this.checkToken();
     return client.post("/me/player/queue", { params: { uri: trackUri } });
+  }
+
+  // Whether the user follows each of the given artists, in the same order.
+  // Spotify accepts at most 50 ids per call.
+  public async followsArtists(ids: string[]) {
+    const followed: boolean[] = [];
+    for (const chk of chunk(ids, 50)) {
+      const client = await this.checkToken();
+      const res = await client.get<boolean[]>("/me/following/contains", {
+        params: { type: "artist", ids: chk.join(",") },
+        priority: "high",
+        maxRetryAfterMs: USER_FACING_MAX_RETRY_AFTER_MS,
+      });
+      followed.push(...chk.map((_, i) => res.data[i] === true));
+    }
+    return followed;
   }
 
   public async me() {

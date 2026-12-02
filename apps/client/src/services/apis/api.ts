@@ -227,6 +227,11 @@ export const api = {
     post<GlobalPreferences>("/global/preferences", preferences),
   play: (id: string) => axios.post("/spotify/play", { id }),
   queue: (id: string) => axios.post("/spotify/queue", { id }),
+  // Logged user only (no guest token nor viewAs)
+  followedArtists: (ids: string[]) =>
+    axios.get<{ followed: string[] }>("/spotify/following/artists", {
+      params: { ids: ids.join(",") },
+    }),
   lastfmExportUrl: (start?: Date) =>
     `${axios.defaults.baseURL}/spotify/history/export/lastfm${
       start ? `?start=${encodeURIComponent(start.toISOString())}` : ""

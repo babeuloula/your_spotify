@@ -6,6 +6,7 @@ import Text from "../../../../components/Text";
 import { useMobile } from "../../../../services/hooks/hooks";
 import { ColumnDescription, GridRowWrapper } from "../../../../components/Grid";
 import IdealImage from "../../../../components/IdealImage";
+import FollowedArtistIcon from "../../../../components/FollowedArtistIcon";
 import s from "./index.module.css";
 import { useArtistGrid } from "./ArtistGrid";
 
@@ -16,10 +17,13 @@ interface ArtistProps {
   duration: number;
   totalDuration: number;
   rank: number;
+  // The logged user follows this artist on Spotify
+  followed?: boolean;
 }
 
 export default function Artist({
   artist,
+  followed,
   duration,
   totalDuration,
   count,
@@ -57,9 +61,12 @@ export default function Artist({
     {
       ...artistGrid.title,
       node: (
-        <Text size="normal" className="otext">
-          <InlineArtist size="normal" artist={artist} />
-        </Text>
+        <div className={s.title}>
+          <Text size="normal" className="otext">
+            <InlineArtist size="normal" artist={artist} />
+          </Text>
+          {followed && <FollowedArtistIcon />}
+        </div>
       ),
     },
     {

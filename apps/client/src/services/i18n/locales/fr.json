@@ -255,6 +255,12 @@
     "later": "Me le rappeler plus tard",
     "refresh": "Renouveler l'autorisation"
   },
+  "spotify_scopes": {
+    "reconnect_hint": "Certaines fonctionnalités nécessitent de nouvelles autorisations Spotify : déconnectez-vous puis reconnectez-vous avec Spotify pour les activer."
+  },
+  "followed_artist": {
+    "tooltip": "Vous suivez cet artiste sur Spotify"
+  },
   "common": {
     "no_data": "Aucune donnée"
   },

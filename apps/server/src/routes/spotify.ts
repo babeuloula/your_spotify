@@ -32,7 +32,9 @@ import {
 } from "../database/queries/collaborative";
 import { getBestPlaylists } from "../database/queries/playlist";
 import { getWrapped } from "../database/queries/wrapped";
+import { sendSpotifyError } from "../tools/apis/spotifyErrors";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
+import { getFollowedArtists } from "../tools/followedArtistsCache";
 import { logger } from "../tools/logger";
 import {
   affinityAllowed,
@@ -50,9 +52,9 @@ export const router = Router();
 
 // Cache the stats of the logged user (or guest). Not the history (cheap,
 // paginated, deletable, exported as a stream), the playlists (Spotify API)
-// nor the collaborative stats.
+// nor the collaborative stats. Nor the live Spotify data (followed artists).
 router.get(
-  /^\/(?!gethistory|history|playlists|collaborative\/)/,
+  /^\/(?!gethistory|history|playlists|collaborative\/|following\/)/,
   isLoggedOrGuest,
   statsCache,
 );
@@ -92,6 +94,46 @@ const playerAction =
 router.post("/play", logged, withHttpClient, playerAction("play"));
 
 router.post("/queue", logged, withHttpClient, playerAction("queue"));
+
+const MAX_FOLLOWING_IDS = 200;
+const spotifyIdRegex = /^[0-9A-Za-z]{22}$/;
+
+const followingArtistsSchema = z.object({
+  // Comma separated Spotify ids, the invalid ones are ignored
+  ids: z
+    .string()
+    .transform((ids) =>
+      uniq(ids.split(",").filter((id) => spotifyIdRegex.test(id))),
+    )
+    .pipe(z.array(z.string()).max(MAX_FOLLOWING_IDS)),
+});
+
+// Which of the given artists the logged user follows on Spotify. Uses the
+// Spotify authorization of the logged user, so it is not available to guests
+// nor when viewing the stats of another user (`logged` ignores viewAs).
+router.get(
+  "/following/artists",
+  logged,
+  withHttpClient,
+  async (req, res) => {
+    const { client, user } = req as LoggedRequest & SpotifyRequest;
+    const { ids } = validate(req.query, followingArtistsSchema);
+
+    res.setHeader("Cache-Control", "private, no-store");
+    try {
+      const followed = await getFollowedArtists(
+        user._id.toString(),
+        ids,
+        (missing) => client.followsArtists(missing),
+      );
+      res.status(200).send({ followed });
+    } catch (e) {
+      if (!sendSpotifyError(res, e)) {
+        throw e;
+      }
+    }
+  },
+);
 
 const gethistorySchema = z.object({
   number: z.preprocess(toNumber, z.number().max(20)),

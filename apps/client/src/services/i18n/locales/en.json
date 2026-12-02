@@ -255,6 +255,12 @@
     "later": "Remind me later",
     "refresh": "Refresh authorization"
   },
+  "spotify_scopes": {
+    "reconnect_hint": "Some features need new Spotify permissions: log out and log in again with Spotify to enable them."
+  },
+  "followed_artist": {
+    "tooltip": "You follow this artist on Spotify"
+  },
   "common": {
     "no_data": "No data"
   },

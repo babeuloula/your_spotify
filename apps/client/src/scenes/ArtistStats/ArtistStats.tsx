@@ -10,6 +10,8 @@ import Text from "../../components/Text";
 import InlineTrack from "../../components/InlineTrack";
 import { selectBlacklistedArtist } from "../../services/redux/modules/user/selector";
 import IdealImage from "../../components/IdealImage";
+import FollowedArtistIcon from "../../components/FollowedArtistIcon";
+import { useFollowedArtists } from "../../services/hooks/followedArtists";
 import ImageTwoLines from "../../components/ImageTwoLines";
 import InlineAlbum from "../../components/InlineAlbum";
 import { DateFormatter } from "../../services/date";
@@ -29,6 +31,7 @@ interface ArtistStatsProps {
 export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
   const { t } = useTranslation();
   const blacklisted = useSelector(selectBlacklistedArtist(artistId));
+  const followed = useFollowedArtists(stats ? [stats.artist.id] : []);
 
   if (!stats) {
     return <CircularProgress />;
@@ -57,7 +60,17 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             />
           </div>
         }
-        title={stats.artist.name}
+        title={
+          <>
+            {stats.artist.name}
+            {followed.has(stats.artist.id) && (
+              <>
+                {" "}
+                <FollowedArtistIcon />
+              </>
+            )}
+          </>
+        }
         subtitle={stats.artist.genres.join(", ")}
       />
       <div className={s.content}>
