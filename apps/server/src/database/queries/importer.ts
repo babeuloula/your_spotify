@@ -20,6 +20,21 @@ export const setImporterStateStatus = (
   status: ImporterStateStatus,
 ) => ImporterStateModel.findByIdAndUpdate(id, { status });
 
+export const updateImporterState = (
+  id: string,
+  update: Partial<
+    Pick<
+      ImporterState,
+      | "status"
+      | "autoRetries"
+      | "noProgressAttempts"
+      | "attemptStartedFrom"
+      | "nextRetryAt"
+      | "lastError"
+    >
+  >,
+) => ImporterStateModel.findByIdAndUpdate(id, update);
+
 export const getImporterState = <T extends ImporterStateType>(id: string) =>
   ImporterStateModel.findById<ImporterStateFromType<T>>(id);
 
@@ -34,5 +49,8 @@ export const setImporterStateCurrent = (id: string, current: number) =>
 export const getUserImporterState = async (userId: string) =>
   ImporterStateModel.find({ user: userId }).sort({ createdAt: -1 });
 
-export const fixRunningImportsAtStart = () =>
-  ImporterStateModel.updateMany({ status: "progress" }, { status: "failure" });
+export const getRunningImporterStates = () =>
+  ImporterStateModel.find({ status: "progress" });
+
+export const getScheduledImporterStates = () =>
+  ImporterStateModel.find({ status: "failure", nextRetryAt: { $ne: null } });

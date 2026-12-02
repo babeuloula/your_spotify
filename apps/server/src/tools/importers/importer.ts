@@ -4,14 +4,25 @@ import { getUserFromField } from "../../database";
 import {
   createImporterState,
   getImporterState,
-  setImporterStateStatus,
+  getRunningImporterStates,
+  getScheduledImporterStates,
+  getUserImporterState,
+  updateImporterState,
 } from "../../database/queries/importer";
 import { User } from "../../database/schemas/user";
+import { spotifyHttpClientFactory } from "../apis/queuedHttpClient.providers";
 import { logger } from "../logger";
 import { Metrics } from "../metrics";
 import { clearCache } from "./cache";
 import { FullPrivacyImporter } from "./full_privacy";
 import { PrivacyImporter } from "./privacy";
+import {
+  classifyImportError,
+  getRetryDelayMs,
+  ImportErrorClassification,
+  MAX_AUTO_RETRIES,
+  shouldAutoRetry,
+} from "./retryPolicy";
 import {
   HistoryImporter,
   ImporterStateFromType,
@@ -39,12 +50,16 @@ export async function cleanupImport(existingStateId: string) {
   if (status !== "failure") {
     return;
   }
-  await setImporterStateStatus(existingStateId, "failure-removed");
+  cancelScheduledRetry(existingStateId);
+  await updateImporterState(existingStateId, {
+    status: "failure-removed",
+    nextRetryAt: null,
+  });
   const instanceClass = importers[type];
   if (!instanceClass) {
     return;
   }
-  const user = await getUserFromField("_id", importState._id, false);
+  const user = await getUserFromField("_id", importState.user, false);
   if (!user) {
     return;
   }
@@ -56,6 +71,171 @@ export async function cleanupImport(existingStateId: string) {
   }
 }
 
+const retryTimers = new Map<string, ReturnType<typeof setTimeout>>();
+// setTimeout cannot wait longer (~24.8 days), the timer is armed again
+const MAX_TIMEOUT_MS = 2 ** 31 - 1;
+// When the scheduled retry fires while another import of the same user is
+// running, it is postponed (without counting as an attempt)
+const BUSY_RETRY_DELAY_MS = 5 * 60 * 1000;
+
+function cancelScheduledRetry(stateId: string) {
+  const timer = retryTimers.get(stateId);
+  if (timer) {
+    clearTimeout(timer);
+    retryTimers.delete(stateId);
+  }
+}
+
+function scheduleRetry(stateId: string, at: Date) {
+  cancelScheduledRetry(stateId);
+  const delay = Math.min(
+    Math.max(0, at.getTime() - Date.now()),
+    MAX_TIMEOUT_MS,
+  );
+  retryTimers.set(
+    stateId,
+    setTimeout(() => {
+      retryTimers.delete(stateId);
+      runScheduledRetry(stateId).catch(logger.error);
+    }, delay),
+  );
+}
+
+async function runScheduledRetry(stateId: string) {
+  const state = await getImporterState(stateId);
+  // Cancelled, cleaned up or retried by hand in the meantime
+  if (!state || state.status !== "failure" || !state.nextRetryAt) {
+    return;
+  }
+  if (state.nextRetryAt.getTime() > Date.now() + 1000) {
+    scheduleRetry(stateId, state.nextRetryAt);
+    return;
+  }
+  const userId = state.user.toString();
+  const otherImports = await getUserImporterState(userId);
+  if (
+    !canUserImport(userId) ||
+    otherImports.some(
+      (imp) => imp.status === "progress" && imp._id.toString() !== stateId,
+    )
+  ) {
+    const nextRetryAt = new Date(Date.now() + BUSY_RETRY_DELAY_MS);
+    await updateImporterState(stateId, { nextRetryAt });
+    scheduleRetry(stateId, nextRetryAt);
+    return;
+  }
+  const autoRetries = (state.autoRetries ?? 0) + 1;
+  await updateImporterState(stateId, { autoRetries, nextRetryAt: null });
+  logger.info(
+    `Automatically retrying import ${stateId} ` +
+      `(${autoRetries}/${MAX_AUTO_RETRIES})`,
+  );
+  try {
+    await runImporter(stateId, state.type, userId, state.metadata, () => {});
+  } catch (e) {
+    // The attempt could not even start (database unavailable...)
+    logger.error(e);
+    await recordFailure(stateId, classifyImportError(e));
+  }
+}
+
+/**
+ * Marks the import as failed and schedules an automatic retry when the
+ * failure is transient, the retries are not exhausted and the import still
+ * makes progress.
+ */
+async function recordFailure(
+  stateId: string,
+  classification: ImportErrorClassification,
+) {
+  const state = await getImporterState(stateId);
+  if (!state) {
+    return;
+  }
+  const progressed =
+    state.attemptStartedFrom === undefined ||
+    state.attemptStartedFrom === null ||
+    state.current > state.attemptStartedFrom;
+  const noProgressAttempts = progressed
+    ? 0
+    : (state.noProgressAttempts ?? 0) + 1;
+  const autoRetries = state.autoRetries ?? 0;
+  const retry = shouldAutoRetry({
+    classification,
+    autoRetries,
+    noProgressAttempts,
+  });
+  const nextRetryAt = retry
+    ? new Date(
+        Date.now() +
+          getRetryDelayMs(
+            autoRetries,
+            spotifyHttpClientFactory.getRateLimitRemainingMs(),
+          ),
+      )
+    : null;
+  await updateImporterState(stateId, {
+    status: "failure",
+    lastError: classification.code,
+    noProgressAttempts,
+    nextRetryAt,
+  });
+  if (nextRetryAt) {
+    scheduleRetry(stateId, nextRetryAt);
+    logger.warn(
+      `Import ${stateId} failed (${classification.code}), automatic retry ` +
+        `${autoRetries + 1}/${MAX_AUTO_RETRIES} at ${nextRetryAt.toISOString()}`,
+    );
+  } else if (classification.transient) {
+    logger.warn(
+      `Import ${stateId} failed (${classification.code}), no more automatic ` +
+        `retries (${autoRetries} done, ${noProgressAttempts} attempt(s) ` +
+        "without progress)",
+    );
+  }
+}
+
+/**
+ * Stops the automatic retries of a failed import, it can still be retried by
+ * hand
+ */
+export async function cancelAutoRetry(stateId: string) {
+  cancelScheduledRetry(stateId);
+  await updateImporterState(stateId, { nextRetryAt: null });
+}
+
+/** A manual retry gets a fresh automatic retry budget */
+export async function prepareManualRetry(stateId: string) {
+  cancelScheduledRetry(stateId);
+  await updateImporterState(stateId, {
+    autoRetries: 0,
+    noProgressAttempts: 0,
+    nextRetryAt: null,
+  });
+}
+
+/**
+ * Imports that were running when the server stopped are failed, and retried
+ * automatically like any transient failure. Retries scheduled before the
+ * restart are armed again.
+ */
+export async function resumeImportsAtStart() {
+  const interrupted = await getRunningImporterStates();
+  for (const state of interrupted) {
+    await recordFailure(state._id.toString(), {
+      code: "interrupted",
+      transient: true,
+    });
+  }
+  const scheduled = await getScheduledImporterStates();
+  for (const state of scheduled) {
+    const stateId = state._id.toString();
+    if (state.nextRetryAt && !retryTimers.has(stateId)) {
+      scheduleRetry(stateId, state.nextRetryAt);
+    }
+  }
+}
+
 export async function runImporter<T extends ImporterStateType>(
   existingStateId: string | null,
   name: T,
@@ -63,28 +243,30 @@ export async function runImporter<T extends ImporterStateType>(
   requiredInitData: ImporterStateFromType<T>["metadata"],
   initDone: (success: boolean) => void,
 ) {
-  const user = await getUserFromField("_id", new Types.ObjectId(userId), true);
-  if (!user) {
-    logger.error(`User with id ${userId} was not found`);
+  const failBeforeStart = async (code: "spotify_auth" | "unknown") => {
     Metrics.importsTotal
       .labels({ status: "failure", user: userId, type: name })
       .inc();
+    if (existingStateId) {
+      await recordFailure(existingStateId, { code, transient: false }).catch(
+        logger.error,
+      );
+    }
     return initDone(false);
+  };
+  const user = await getUserFromField("_id", new Types.ObjectId(userId), true);
+  if (!user) {
+    logger.error(`User with id ${userId} was not found`);
+    return failBeforeStart("unknown");
   }
   const importerClass = importers[name];
   if (!importerClass) {
     logger.error(`${name} importer was not found`);
-    Metrics.importsTotal
-      .labels({ status: "failure", user: userId, type: name })
-      .inc();
-    return initDone(false);
+    return failBeforeStart("unknown");
   }
   if (!user.accessToken || !user.refreshToken) {
     logger.error(`User ${user.username} has no accessToken or no refreshToken`);
-    Metrics.importsTotal
-      .labels({ status: "failure", user: userId, type: name })
-      .inc();
-    return initDone(false);
+    return failBeforeStart("spotify_auth");
   }
   const instance = importerClass(user) as unknown as HistoryImporter<T>;
   if (userId in userImporters) {
@@ -100,12 +282,21 @@ export async function runImporter<T extends ImporterStateType>(
     const initedMetadata = await instance.init(existingState, requiredInitData);
     if (!initedMetadata) {
       if (existingState) {
+        // The files were removed or cannot be read anymore
+        await recordFailure(existingState._id.toString(), {
+          code: "files_unavailable",
+          transient: false,
+        });
         await cleanupImport(existingState._id.toString());
       }
       return initDone(false);
     }
     if (existingState) {
-      await setImporterStateStatus(existingState._id.toString(), "progress");
+      await updateImporterState(existingState._id.toString(), {
+        status: "progress",
+        attemptStartedFrom: existingState.current,
+        nextRetryAt: null,
+      });
     }
     if (!existingState) {
       const data = {
@@ -114,6 +305,7 @@ export async function runImporter<T extends ImporterStateType>(
         total: initedMetadata.total,
         metadata: requiredInitData,
         status: "progress",
+        attemptStartedFrom: 0,
       } as ImporterStateFromType<T>;
       existingState = (await createImporterState(
         userId,
@@ -123,22 +315,32 @@ export async function runImporter<T extends ImporterStateType>(
     initDone(true);
     await instance.run(existingState._id.toString());
     await instance.cleanup(requiredInitData);
-    await setImporterStateStatus(existingState._id.toString(), "success");
+    await updateImporterState(existingState._id.toString(), {
+      status: "success",
+      lastError: null,
+      nextRetryAt: null,
+    });
     Metrics.importsTotal
       .labels({ status: "success", user: userId, type: name })
       .inc();
   } catch (e) {
+    logger.error(e);
     if (existingState) {
-      await setImporterStateStatus(existingState._id.toString(), "failure");
       Metrics.importsTotal
         .labels({ status: "failure", user: userId, type: name })
         .inc();
+      await recordFailure(
+        existingState._id.toString(),
+        classifyImportError(e),
+      ).catch(logger.error);
     }
-    logger.error(e);
     logger.error(
       "This import failed, but metadata is kept so that you can retry it later in the settings",
     );
+  } finally {
+    // Also reached by the early returns above, otherwise the user could not
+    // import anymore until the server restarts
+    clearCache(userId);
+    delete userImporters[userId];
   }
-  clearCache(userId);
-  delete userImporters[userId];
 }
