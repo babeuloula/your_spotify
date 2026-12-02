@@ -18,8 +18,8 @@ export const getImports = myAsyncThunk<
 
 export const startImportPrivacy = myAsyncThunk<
   void,
-  { files?: FileList; id?: string }
->("@import/privacy-start", async ({ files, id }, tapi) => {
+  { files?: FileList; id?: string; minPlayedSeconds?: number }
+>("@import/privacy-start", async ({ files, id, minPlayedSeconds }, tapi) => {
   try {
     if (!id) {
       if (!files) {
@@ -28,7 +28,7 @@ export const startImportPrivacy = myAsyncThunk<
       const filesArray = Array.from(Array(files.length).keys())
         .map((i) => files.item(i))
         .filter((f) => f);
-      await api.doImportPrivacy(filesArray as File[]);
+      await api.doImportPrivacy(filesArray as File[], minPlayedSeconds);
     } else {
       await api.retryImport(id);
     }
@@ -59,6 +59,13 @@ export const startImportPrivacy = myAsyncThunk<
         alertMessage({
           level: "error",
           message: i18n.t("messages.import.no_files"),
+        }),
+      );
+    } else if (e?.response?.data?.code === "INVALID_IMPORT_OPTIONS") {
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: i18n.t("messages.import.invalid_options"),
         }),
       );
     }
@@ -68,8 +75,8 @@ export const startImportPrivacy = myAsyncThunk<
 
 export const startImportFullPrivacy = myAsyncThunk<
   void,
-  { files?: FileList; id?: string }
->("@import/full-privacy-start", async ({ files, id }, tapi) => {
+  { files?: FileList; id?: string; minPlayedSeconds?: number }
+>("@import/full-privacy-start", async ({ files, id, minPlayedSeconds }, tapi) => {
   try {
     if (!id) {
       if (!files) {
@@ -78,7 +85,7 @@ export const startImportFullPrivacy = myAsyncThunk<
       const filesArray = Array.from(Array(files.length).keys())
         .map((i) => files.item(i))
         .filter((f) => f);
-      await api.doImportFullPrivacy(filesArray as File[]);
+      await api.doImportFullPrivacy(filesArray as File[], minPlayedSeconds);
     } else {
       await api.retryImport(id);
     }
@@ -109,6 +116,13 @@ export const startImportFullPrivacy = myAsyncThunk<
         alertMessage({
           level: "error",
           message: i18n.t("messages.import.no_files"),
+        }),
+      );
+    } else if (e?.response?.data?.code === "INVALID_IMPORT_OPTIONS") {
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: i18n.t("messages.import.invalid_options"),
         }),
       );
     }

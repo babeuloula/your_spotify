@@ -474,8 +474,11 @@ export const api = {
     >("/spotify/top/playlists", { start, end, nb, offset }),
   getListenedPlaylists: () => get<ListenedPlaylist[]>("/playlist/listened"),
   getImports: () => get<ImporterState[]>("/imports"),
-  doImportPrivacy: (files: File[]) => {
+  doImportPrivacy: (files: File[], minPlayedSeconds?: number) => {
     const formData = new FormData();
+    if (minPlayedSeconds !== undefined) {
+      formData.append("minPlayedSeconds", String(minPlayedSeconds));
+    }
     files.forEach((file) => {
       formData.append("imports", file);
     });
@@ -483,8 +486,11 @@ export const api = {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
-  doImportFullPrivacy: (files: File[]) => {
+  doImportFullPrivacy: (files: File[], minPlayedSeconds?: number) => {
     const formData = new FormData();
+    if (minPlayedSeconds !== undefined) {
+      formData.append("minPlayedSeconds", String(minPlayedSeconds));
+    }
     files.forEach((file) => {
       formData.append("imports", file);
     });

@@ -26,7 +26,12 @@ import {
 } from "../misc";
 import { Unpack } from "../types";
 import { getFromCache, setToCache, SpotifyTrackCacheItem } from "./cache";
-import { HistoryImporter, PrivacyImporterState } from "./types";
+import {
+  DEFAULT_MIN_PLAYED_SECONDS,
+  HistoryImporter,
+  ImporterOptions,
+  PrivacyImporterState,
+} from "./types";
 
 // Spotify now also ships StreamingHistory_podcast_X.json next to the music
 // files: its entries have podcastName/episodeName instead of
@@ -55,12 +60,15 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
 
   private blacklistedArtists: Set<string>;
 
+  private minPlayedMs: number;
+
   constructor(user: User) {
     this.id = "";
     this.userId = user._id.toString();
     this.blacklistedArtists = new Set(user.settings.blacklistedArtists);
     this.elements = null;
     this.currentItem = 0;
+    this.minPlayedMs = DEFAULT_MIN_PLAYED_SECONDS * 1000;
     this.spotifyApi = new SpotifyAPI(this.userId);
   }
 
@@ -169,9 +177,11 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
   init = async (
     existingState: PrivacyImporterState | null,
     filePaths: string[],
+    options: ImporterOptions,
   ) => {
     try {
       this.currentItem = existingState?.current ?? 0;
+      this.minPlayedMs = options.minPlayedSeconds * 1000;
       const success = await this.initWithFiles(filePaths);
       if (success) {
         return { total: this.elements!.length };
@@ -216,8 +226,8 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
         // Podcast episode or entry without metadata
         continue;
       }
-      if (content.msPlayed < 30 * 1000) {
-        // If track was played for less than 30 seconds
+      if (content.msPlayed < this.minPlayedMs) {
+        // If track was played for less than the minimum listening time
         logger.info(
           `Track ${trackName} - ${artistName
           } was passed, only listened for ${Math.floor(

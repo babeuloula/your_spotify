@@ -106,7 +106,12 @@
           "unknown": "erreur inattendue"
         }
       },
-      "zip_hint": "Vous pouvez aussi sélectionner directement l'archive .zip envoyée par Spotify, les fichiers d'historique en seront extraits."
+      "zip_hint": "Vous pouvez aussi sélectionner directement l'archive .zip envoyée par Spotify, les fichiers d'historique en seront extraits.",
+      "min_played": {
+        "label": "Durée d'écoute minimale (secondes)",
+        "help": "Les écoutes plus courtes sont ignorées (entre 0 et 600, 30 par défaut). Cela ne concerne que l'historique importé : l'historique récent de Spotify, utilisé pour synchroniser votre compte toutes les quelques minutes, ne contient que les écoutes que Spotify considère comme jouées.",
+        "invalid": "Saisissez un nombre entier entre 0 et 600"
+      }
     },
     "export_history": {
       "title": "Exporter l'historique",
@@ -162,6 +167,11 @@
       "description": "Format des dates dans toute l'application pour cet utilisateur.",
       "label": "Format de date",
       "follow_language": "Suivre la langue"
+    },
+    "count_featured_artists": {
+      "title": "Artistes invités",
+      "description": "Par défaut, un titre ne compte que pour son artiste principal. Une fois activé, il compte aussi pour chaque artiste invité : le top artistes, les classements d'artistes, le top genres et le bilan annuel prennent en compte tous les artistes d'un titre. La page d'un artiste compte toujours tous les titres sur lesquels il apparaît.",
+      "label": "Compter les artistes invités"
     },
     "stat_measurement": {
       "title": "Mesure des statistiques",
@@ -525,6 +535,7 @@
       "cleaned_up": "Import nettoyé avec succès",
       "cleanup_error": "Impossible de nettoyer votre import",
       "no_files": "Aucun fichier d'historique d'écoute n'a été trouvé dans les fichiers sélectionnés",
+      "invalid_options": "Les options d'import ne sont pas valides",
       "auto_retry_cancelled": "Nouvelles tentatives automatiques annulées, vous pouvez toujours relancer l'import vous-même",
       "auto_retry_cancel_error": "Impossible d'annuler les nouvelles tentatives automatiques"
     },
@@ -544,7 +555,8 @@
       "date_format_updated": "Format de date modifié : {{format}}",
       "date_format_error": "Impossible de changer le format de date en {{format}}",
       "stat_measurement_updated": "Mesure des statistiques modifiée : {{measurement}}",
-      "stat_measurement_error": "Impossible de changer la mesure des statistiques en {{measurement}}"
+      "stat_measurement_error": "Impossible de changer la mesure des statistiques en {{measurement}}",
+      "count_featured_artists_error": "Impossible de modifier le réglage des artistes invités"
     },
     "user": {
       "renamed": "Nom d'utilisateur modifié : {{name}}",

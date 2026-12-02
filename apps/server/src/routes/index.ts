@@ -97,6 +97,7 @@ const settingsSchema = z.object({
   language: z.enum(["default", "en", "fr"]).optional(),
   savedIntervals: savedIntervalsSchema.optional(),
   profilePublic: z.preprocess(toBoolean, z.boolean()).optional(),
+  countFeaturedArtists: z.preprocess(toBoolean, z.boolean()).optional(),
 });
 
 router.post("/settings", logged, async (req, res) => {

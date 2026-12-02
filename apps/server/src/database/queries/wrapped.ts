@@ -9,6 +9,7 @@ import {
 } from "./stats";
 import {
   basicMatch,
+  creditedArtistsStages,
   getTrackSortType,
   lightAlbumLookupPipeline,
   lightTrackLookupPipeline,
@@ -86,6 +87,7 @@ const getYearOverview = async (
         id: 1,
         albumId: 1,
         primaryArtistId: 1,
+        artistIds: 1,
         durationMs: 1,
         played_at: 1,
         month: { $month: date },
@@ -98,7 +100,10 @@ const getYearOverview = async (
       $facet: {
         totals: [{ $group: { _id: null, ...sumPlays } }],
         tracks: countDistinct("$id"),
-        artists: countDistinct("$primaryArtistId"),
+        artists: [
+          ...creditedArtistsStages(user),
+          ...countDistinct("$primaryArtistId"),
+        ],
         albums: countDistinct("$albumId"),
         days: countDistinct("$day"),
         months: [
@@ -175,6 +180,7 @@ const getDiscoveries = async (user: User, start: Date, end: Date) => {
         played_at: { $lt: end },
       },
     },
+    ...creditedArtistsStages(user),
     {
       $group: {
         _id: "$primaryArtistId",

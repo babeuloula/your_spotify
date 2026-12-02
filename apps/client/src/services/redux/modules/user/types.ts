@@ -56,6 +56,7 @@ export interface User {
     blacklistedPlaylists?: string[];
     savedIntervals?: SavedInterval[];
     profilePublic?: boolean;
+    countFeaturedArtists?: boolean;
   };
   publicToken: string | null;
   firstListenedAt: string;

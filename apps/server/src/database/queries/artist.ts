@@ -3,6 +3,7 @@ import { Timesplit } from "../../tools/types";
 import { ArtistModel, InfosModel } from "../Models";
 import { User } from "../schemas/user";
 import {
+  creditedArtistsStages,
   getGroupByDateProjection,
   getGroupingByTimeSplit,
   sortByTimeSplit,
@@ -25,7 +26,8 @@ const intervalMatch = (interval?: StatsInterval) =>
 // The artist page counts every play the artist appears on (`artistIds`), not
 // only the ones attributed to it (`primaryArtistId`), so that featured artists
 // see their collaborations. Rankings among artists (top artists, rank, rank
-// timeline) keep using the primary artist: a play counts for one artist only.
+// timeline) use the primary artist (a play counts for one artist only), or
+// every artist of the track with the "count featured artists" setting.
 
 // The plays are already matched on the artist: no need to check the track's
 // artists again (its first artist may be "Various Artists", or differ on the
@@ -307,6 +309,7 @@ export const getRankTimelineOfArtist = (
         ],
       },
     },
+    ...creditedArtistsStages(user, artistId),
     {
       $project: {
         ...getGroupByDateProjection(user.settings.timezone),

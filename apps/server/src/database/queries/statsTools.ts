@@ -198,3 +198,36 @@ export const lightArtistLookupPipeline = (
   from: "artists",
   as: "artist",
 });
+
+// With the "count featured artists" setting, a play is credited to every
+// artist of its track instead of its primary artist only: the play is
+// duplicated once per artist and `primaryArtistId` is replaced by each
+// credited artist, so that the following stages work unchanged. Must be
+// placed right after the initial $match (before a $project dropping
+// `artistIds`). Plays are blacklisted by primary artist only, so blacklisted
+// artists credited as featured are dropped here (except `keepArtistId`).
+export const creditedArtistsStages = (
+  user: User,
+  keepArtistId?: string,
+): PipelineStage.FacetPipelineStage[] => {
+  if (!user.settings.countFeaturedArtists) {
+    return [];
+  }
+  const blacklisted = (user.settings.blacklistedArtists ?? []).filter(
+    (id) => id !== keepArtistId,
+  );
+  return [
+    // Deduplicated in case Spotify lists an artist twice
+    { $set: { artistIds: { $setUnion: [{ $ifNull: ["$artistIds", []] }] } } },
+    // Old plays without artistIds keep their primary artist
+    { $unwind: { path: "$artistIds", preserveNullAndEmptyArrays: true } },
+    {
+      $set: {
+        primaryArtistId: { $ifNull: ["$artistIds", "$primaryArtistId"] },
+      },
+    },
+    ...(blacklisted.length > 0
+      ? [{ $match: { primaryArtistId: { $nin: blacklisted } } }]
+      : []),
+  ];
+};

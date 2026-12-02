@@ -16,7 +16,10 @@ import {
   runImporter,
 } from "../tools/importers/importer";
 import { MAX_AUTO_RETRIES } from "../tools/importers/retryPolicy";
-import { ImporterStateType } from "../tools/importers/types";
+import {
+  ImporterStateType,
+  MAX_MIN_PLAYED_SECONDS,
+} from "../tools/importers/types";
 import {
   extractMatchingEntries,
   isZipFile,
@@ -72,12 +75,29 @@ async function prepareImportFiles(
   return paths;
 }
 
+// Multipart fields sent along with the files (strings)
+const uploadOptionsSchema = z.object({
+  minPlayedSeconds: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(MAX_MIN_PLAYED_SECONDS)
+    .optional(),
+});
+
 function startUploadImport(type: ImporterStateType) {
   return async (req: Request, res: Response) => {
     const { files, user } = req as LoggedRequest;
 
     if (!files || !Array.isArray(files) || files.length === 0) {
       res.status(400).end();
+      return;
+    }
+
+    const options = uploadOptionsSchema.safeParse(req.body ?? {});
+    if (!options.success) {
+      await Promise.all(files.map((f) => unlink(f.path).catch(() => {})));
+      res.status(400).send({ code: "INVALID_IMPORT_OPTIONS" });
       return;
     }
 
@@ -99,13 +119,20 @@ function startUploadImport(type: ImporterStateType) {
       return;
     }
 
-    runImporter(null, type, user._id.toString(), paths, (success) => {
-      if (success) {
-        res.status(200).send({ code: "IMPORT_STARTED" });
-        return;
-      }
-      res.status(400).send({ code: "IMPORT_INIT_FAILED" });
-    }).catch(logger.error);
+    runImporter(
+      null,
+      type,
+      user._id.toString(),
+      paths,
+      (success) => {
+        if (success) {
+          res.status(200).send({ code: "IMPORT_STARTED" });
+          return;
+        }
+        res.status(400).send({ code: "IMPORT_INIT_FAILED" });
+      },
+      options.data,
+    ).catch(logger.error);
   };
 }
 

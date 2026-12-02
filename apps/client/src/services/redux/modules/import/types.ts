@@ -29,6 +29,7 @@ export interface BaseImporterState {
   current: number;
   total: number;
   status: ImporterStateStatus;
+  minPlayedSeconds?: number;
   autoRetries?: number;
   maxAutoRetries?: number;
   /** Set while an automatic retry is scheduled */

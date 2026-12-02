@@ -6,6 +6,7 @@ import {
   LinearProgress,
   MenuItem,
   Select,
+  TextField,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -34,6 +35,17 @@ const REFRESH_AFTER_RETRY_DELAY = 3000;
 // Longest delay setTimeout accepts
 const MAX_TIMEOUT = 2 ** 31 - 1;
 
+const DEFAULT_MIN_PLAYED_SECONDS = 30;
+const MAX_MIN_PLAYED_SECONDS = 600;
+
+function parseMinPlayedSeconds(value: string) {
+  if (!/^\d+$/.test(value.trim())) {
+    return null;
+  }
+  const seconds = Number(value);
+  return seconds <= MAX_MIN_PLAYED_SECONDS ? seconds : null;
+}
+
 export default function Importer() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
@@ -41,6 +53,10 @@ export default function Importer() {
   const [importType, setImportType] = useState<ImporterStateType>(
     ImporterStateType.privacy,
   );
+  const [minPlayed, setMinPlayed] = useState(
+    String(DEFAULT_MIN_PLAYED_SECONDS),
+  );
+  const minPlayedSeconds = parseMinPlayedSeconds(minPlayed);
 
   // eslint-disable-next-line react-no-manual-memo/no-hook-memo
   const fetch = useCallback(
@@ -150,7 +166,24 @@ export default function Importer() {
               ))}
             </Select>
           </FormControl>
-          {Component && <Component />}
+          <TextField
+            className={s.minplayed}
+            type="number"
+            size="small"
+            label={t("settings.importer.min_played.label")}
+            value={minPlayed}
+            onChange={(ev) => setMinPlayed(ev.target.value)}
+            error={minPlayedSeconds === null}
+            helperText={
+              minPlayedSeconds === null
+                ? t("settings.importer.min_played.invalid")
+                : t("settings.importer.min_played.help")
+            }
+            slotProps={{
+              htmlInput: { min: 0, max: MAX_MIN_PLAYED_SECONDS, step: 1 },
+            }}
+          />
+          {Component && <Component minPlayedSeconds={minPlayedSeconds} />}
         </div>
       )}
       {imports.length > 0 && <ImportHistory />}

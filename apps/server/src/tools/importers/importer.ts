@@ -24,7 +24,9 @@ import {
   shouldAutoRetry,
 } from "./retryPolicy";
 import {
+  DEFAULT_MIN_PLAYED_SECONDS,
   HistoryImporter,
+  ImporterOptions,
   ImporterStateFromType,
   ImporterStateType,
 } from "./types";
@@ -242,6 +244,7 @@ export async function runImporter<T extends ImporterStateType>(
   userId: string,
   requiredInitData: ImporterStateFromType<T>["metadata"],
   initDone: (success: boolean) => void,
+  options?: Partial<ImporterOptions>,
 ) {
   const failBeforeStart = async (code: "spotify_auth" | "unknown") => {
     Metrics.importsTotal
@@ -279,7 +282,16 @@ export async function runImporter<T extends ImporterStateType>(
     if (existingStateId) {
       existingState = (await getImporterState<T>(existingStateId)) ?? null;
     }
-    const initedMetadata = await instance.init(existingState, requiredInitData);
+    // A retried import keeps the value it was started with
+    const minPlayedSeconds =
+      existingState?.minPlayedSeconds ??
+      options?.minPlayedSeconds ??
+      DEFAULT_MIN_PLAYED_SECONDS;
+    const initedMetadata = await instance.init(
+      existingState,
+      requiredInitData,
+      { minPlayedSeconds },
+    );
     if (!initedMetadata) {
       if (existingState) {
         // The files were removed or cannot be read anymore
@@ -304,6 +316,7 @@ export async function runImporter<T extends ImporterStateType>(
         current: 0,
         total: initedMetadata.total,
         metadata: requiredInitData,
+        minPlayedSeconds,
         status: "progress",
         attemptStartedFrom: 0,
       } as ImporterStateFromType<T>;

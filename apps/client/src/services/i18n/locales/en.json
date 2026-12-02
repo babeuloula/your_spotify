@@ -106,7 +106,12 @@
           "unknown": "unexpected error"
         }
       },
-      "zip_hint": "You can also directly select the .zip archive sent by Spotify, the history files will be extracted from it."
+      "zip_hint": "You can also directly select the .zip archive sent by Spotify, the history files will be extracted from it.",
+      "min_played": {
+        "label": "Minimum listening time (seconds)",
+        "help": "Plays shorter than this are skipped (between 0 and 600, 30 by default). This only applies to imported history: Spotify's live history, used to sync your account every few minutes, only contains the plays Spotify considers as played.",
+        "invalid": "Enter a whole number between 0 and 600"
+      }
     },
     "export_history": {
       "title": "Export history",
@@ -162,6 +167,11 @@
       "description": "Format of dates throughout the application for this user.",
       "label": "Date format",
       "follow_language": "Follow language"
+    },
+    "count_featured_artists": {
+      "title": "Featured artists",
+      "description": "By default, a song only counts for its main artist. When enabled, it also counts for every featured artist: top artists, artist ranks, top genres and the yearly recap credit all the artists of a song. The artist page always counts every song the artist appears on.",
+      "label": "Count featured artists"
     },
     "stat_measurement": {
       "title": "Stat measurement used",
@@ -525,6 +535,7 @@
       "cleaned_up": "Successfully cleaned up import",
       "cleanup_error": "Could not clean up your import",
       "no_files": "No listening history file was found in the selected files",
+      "invalid_options": "The import options are invalid",
       "auto_retry_cancelled": "Automatic retries cancelled, you can still retry the import yourself",
       "auto_retry_cancel_error": "Could not cancel the automatic retries"
     },
@@ -544,7 +555,8 @@
       "date_format_updated": "Updated date format to {{format}}",
       "date_format_error": "Could not update date format to {{format}}",
       "stat_measurement_updated": "Updated stat measurement to {{measurement}}",
-      "stat_measurement_error": "Could not update stat measurement to {{measurement}}"
+      "stat_measurement_error": "Could not update stat measurement to {{measurement}}",
+      "count_featured_artists_error": "Could not update the featured artists setting"
     },
     "user": {
       "renamed": "Successfully renamed to {{name}}",

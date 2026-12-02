@@ -6,7 +6,12 @@ import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import s from "./index.module.css";
 
-export default function Privacy() {
+interface PrivacyProps {
+  // null when the value entered is invalid
+  minPlayedSeconds: number | null;
+}
+
+export default function Privacy({ minPlayedSeconds }: PrivacyProps) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [files, setFiles] = useState<FileList | null>(null);
@@ -17,7 +22,9 @@ export default function Privacy() {
     if (!files) {
       return;
     }
-    await dispatch(startImportPrivacy({ files }));
+    await dispatch(
+      startImportPrivacy({ files, minPlayedSeconds: minPlayedSeconds ?? undefined }),
+    );
     setLoading(false);
   };
 
@@ -92,7 +99,10 @@ export default function Privacy() {
       {files && (
         <div className={s.importButton}>
           {!loading && (
-            <Button variant="contained" onClick={() => onImport()}>
+            <Button
+              variant="contained"
+              disabled={minPlayedSeconds === null}
+              onClick={() => onImport()}>
               {t("settings.importer.import")}
             </Button>
           )}
