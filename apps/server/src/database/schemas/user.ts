@@ -49,6 +49,9 @@ export interface User {
     savedIntervals: SavedInterval[];
     // Lets other logged users of the instance view this user's stats
     profilePublic: boolean;
+    // Credit every artist of a track in artist rankings, not only the
+    // primary one
+    countFeaturedArtists: boolean;
   };
   lastImport: string | null;
   publicToken: string | null;
@@ -94,6 +97,7 @@ export const UserSchema = new Schema<User>(
       language: { type: String, default: "default" },
       savedIntervals: { type: [SavedIntervalSchema], default: [] },
       profilePublic: { type: Boolean, default: false },
+      countFeaturedArtists: { type: Boolean, default: false },
     },
     lastImport: { type: String, default: null },
     publicToken: { type: String, default: null, index: true },

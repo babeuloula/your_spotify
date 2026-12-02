@@ -151,6 +151,11 @@
       "label": "Format de date",
       "follow_language": "Suivre la langue"
     },
+    "count_featured_artists": {
+      "title": "Artistes invités",
+      "description": "Par défaut, un titre ne compte que pour son artiste principal. Une fois activé, il compte aussi pour chaque artiste invité : le top artistes, les classements d'artistes, le top genres et le bilan annuel prennent en compte tous les artistes d'un titre. La page d'un artiste compte toujours tous les titres sur lesquels il apparaît.",
+      "label": "Compter les artistes invités"
+    },
     "stat_measurement": {
       "title": "Mesure des statistiques",
       "description": "Mesure utilisée pour calculer les éléments les plus écoutés.",
@@ -528,7 +533,8 @@
       "date_format_updated": "Format de date modifié : {{format}}",
       "date_format_error": "Impossible de changer le format de date en {{format}}",
       "stat_measurement_updated": "Mesure des statistiques modifiée : {{measurement}}",
-      "stat_measurement_error": "Impossible de changer la mesure des statistiques en {{measurement}}"
+      "stat_measurement_error": "Impossible de changer la mesure des statistiques en {{measurement}}",
+      "count_featured_artists_error": "Impossible de modifier le réglage des artistes invités"
     },
     "user": {
       "renamed": "Nom d'utilisateur modifié : {{name}}",

@@ -207,3 +207,22 @@ export const changeLanguage = myAsyncThunk<void, string>(
     }
   },
 );
+
+export const changeCountFeaturedArtists = myAsyncThunk<void, boolean>(
+  "@settings/change-count-featured-artists",
+  async (value, tapi) => {
+    try {
+      await api.setSetting("countFeaturedArtists", value);
+      await tapi.dispatch(checkLogged());
+    } catch (e) {
+      console.error(e);
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: i18n.t("messages.settings.count_featured_artists_error"),
+        }),
+      );
+      throw e;
+    }
+  },
+);

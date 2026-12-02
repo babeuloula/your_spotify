@@ -36,6 +36,7 @@ import { StatMeasurement } from "./StatMeasurement";
 import EnableAffinity from "./EnableAffinity";
 import ExportHistory from "./ExportHistory";
 import ProfilePublic from "./ProfilePublic";
+import CountFeaturedArtists from "./CountFeaturedArtists";
 
 export default function Settings() {
   const { t } = useTranslation();
@@ -141,6 +142,7 @@ export default function Settings() {
                 {!isPublic && <Timezone />}
                 {!isPublic && <DateFormat />}
                 {!isPublic && <StatMeasurement />}
+                {!isPublic && <CountFeaturedArtists />}
               </Masonry>
             }
           />

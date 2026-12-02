@@ -3,6 +3,7 @@ import { InfosModel } from "../Models";
 import { User } from "../schemas/user";
 import {
   basicMatch,
+  creditedArtistsStages,
   getGroupByDateProjection,
   getGroupingByTimeSplit,
   getTrackSortType,
@@ -93,6 +94,7 @@ export const getMostListenedArtist = async (
 ) => {
   const res = await InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
+    ...creditedArtistsStages(user),
     {
       $project: {
         ...getGroupByDateProjection(user.settings.timezone),
@@ -341,6 +343,7 @@ export const differentArtistsPer = async (
 ) => {
   const res = await InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
+    ...creditedArtistsStages(user),
     {
       $project: {
         ...getGroupByDateProjection(user.settings.timezone),
@@ -413,6 +416,7 @@ export const getBestArtistsPer = async (
   // `tracks` lookup is unnecessary.
   const res = await InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
+    ...creditedArtistsStages(user),
     {
       $project: {
         ...getGroupByDateProjection(user.settings.timezone),
@@ -476,6 +480,7 @@ export const getBest = (
 ) =>
   InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
+    ...(itemType === ItemType.artist ? creditedArtistsStages(user) : []),
     {
       $group: {
         _id: itemType.field,
@@ -568,6 +573,7 @@ export const getBestGenres = (
 
   return InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
+    ...creditedArtistsStages(user),
     {
       $group: {
         _id: "$primaryArtistId",
@@ -658,6 +664,7 @@ export const getBestOfHour = async (
 ) => {
   const bestOfHour = await InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
+    ...(itemType === ItemType.artist ? creditedArtistsStages(user) : []),
     {
       $group: {
         _id: {
@@ -837,6 +844,9 @@ export const getRankOf = async (
           : {}),
       },
     },
+    ...(itemType === ItemType.artist
+      ? creditedArtistsStages(user, itemId)
+      : []),
     { $group: { _id: itemType.field, count: { $sum: 1 } } },
     { $sort: { count: -1, _id: 1 } },
     { $group: { _id: 1, array: { $push: { id: "$_id", count: "$count" } } } },
