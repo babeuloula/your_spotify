@@ -19,3 +19,8 @@ minimumReleaseAgeExclude:
 onlyBuiltDependencies:
   - core-js
   - unrs-resolver
+# Security fixes for transitive dependencies (Dependabot alerts)
+overrides:
+  minimatch@>=7.0.0 <11.0.10: ^11.0.10
+  shell-quote@<1.12.0: ^1.12.0
+  tinypool@<2.2.0: ^2.2.0
