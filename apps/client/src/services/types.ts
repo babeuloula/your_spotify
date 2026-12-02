@@ -103,7 +103,8 @@ export interface Track {
 
 export type TrackWithAlbum = Omit<Track, "album"> & { album: Album };
 
-export type TrackWithFullAlbum = Track & { full_album: Album };
+// full_album is null when the album is not in the database
+export type TrackWithFullAlbum = Track & { full_album: Album | null };
 
 export type TrackWithFullArtistAlbum = TrackWithFullAlbum & {
   full_artists: Array<Artist>;
@@ -121,7 +122,8 @@ export interface TrackInfo {
 }
 
 export type TrackInfoWithFullArtistAlbum = TrackInfo & {
-  track: Track & { full_album: Album; full_artists: Artist[] };
+  // full_album is missing when the album is not in the database
+  track: Track & { full_album?: Album; full_artists: Artist[] };
 };
 
 export interface DateId {

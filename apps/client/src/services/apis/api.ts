@@ -141,14 +141,15 @@ export type ArtistStatsResponse = {
     count: number;
     total: number;
   }[];
+  // album is missing when it is not in the database
   firstLast: {
     first: TrackInfo & {
       artistInfos: { trackId: string; artistId: string };
-      track: TrackWithAlbum;
+      track: Omit<TrackWithAlbum, "album"> & { album?: Album };
     };
     last: TrackInfo & {
       artistInfos: { trackId: string; artistId: string };
-      track: TrackWithAlbum;
+      track: Omit<TrackWithAlbum, "album"> & { album?: Album };
     };
   };
   mostListened: { _id: string; count: number; track: TrackWithAlbum }[];
@@ -161,7 +162,8 @@ export type ArtistStatsResponse = {
 export type TrackStatsResponse = {
   track: Track;
   artists: Artist[];
-  album: Album;
+  // Missing when the album of the track is not in the database
+  album?: Album;
   listenedOn: {
     count: number;
     album: Album;

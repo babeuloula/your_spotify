@@ -55,3 +55,23 @@ export const getMissingArtistIds = async () => {
   ]);
   return [...new Set([...fromAlbums, ...fromTracks].map((e) => e._id))];
 };
+
+// Ids of the listened releases (Infos.albumId) missing from the albums
+// collection: the release can differ from the album of the canonical track,
+// so getTracksWithoutAlbum does not cover it
+export const getMissingInfoAlbumIds = async () => {
+  const res = await InfosModel.aggregate<{ _id: string }>([
+    { $group: { _id: "$albumId" } },
+    {
+      $lookup: {
+        from: "albums",
+        as: "full_album",
+        localField: "_id",
+        foreignField: "id",
+      },
+    },
+    { $match: { full_album: { $size: 0 } } },
+    { $project: { _id: 1 } },
+  ]);
+  return res.map((e) => e._id);
+};
