@@ -1,5 +1,4 @@
-![Build CI](https://github.com/Yooooomi/your_spotify/workflows/Nightly%20build%20CI/badge.svg)
-![Release CI](https://github.com/Yooooomi/your_spotify/workflows/Release%20CI/badge.svg)
+![CI](https://github.com/babeuloula/your_spotify/actions/workflows/ci.yml/badge.svg)
 [![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/donate/?hosted_button_id=BLAPT49PK9A8G)
 
 <p align='center'>
@@ -11,20 +10,57 @@
 **YourSpotify** is a self-hosted application that tracks what you listen and offers you a dashboard to explore statistics about it!
 It's composed of a web server which polls the Spotify API every now and then and a web application on which you can explore your statistics.
 
+> **This is a fork** of [Yooooomi/your_spotify](https://github.com/Yooooomi/your_spotify) (all credit for the project goes to its author).
+> It integrates pending upstream pull requests, fixes many upstream issues, adds a French translation and new features.
+> See [What's new in this fork](#whats-new-in-this-fork). Docker images are **not** published for this fork: build them from source (see [Installation](#using-docker-compose)).
+
+# What's new in this fork
+
+**Languages**
+- The interface is translated (English, **French**); the language follows the browser or can be chosen per user in *Settings › Account*. Dates, durations and numbers follow the language.
+
+**New features**
+- **Wrapped**: a personal yearly recap (top artists, songs, albums, genres, rhythm, longest session, discoveries…).
+- **Top genres** page, and a **most / least listened** toggle on the top songs, artists and albums.
+- **Artist page**: stats follow the selected period, plus a timeline of the artist's rank among your artists.
+- **Community**: users can opt in to let the other users of the instance view their stats (admins can view everyone).
+- **Saved date ranges**: the selected period is remembered, custom ranges can be saved with a name.
+- **History**: delete plays from the history; export it as **JSON** (Spotify's extended streaming history format) or as a **Last.fm** scrobble CSV.
+- **Duplicate songs merged by ISRC**: the same recording released on a single, an album or a deluxe edition counts as one song (album stats still count per release). Existing data can be migrated, see [Merging duplicate songs](#merging-duplicate-songs-isrc).
+- Search ignores case, accents and special characters; listening durations are shown in an adapted unit (min / h / days).
+- "Open in Spotify" links and Spotify attribution.
+
+**Fixes and robustness**
+- No more login loop or hanging requests when Spotify refuses a user or rate limits the application; expired Spotify authorizations (6 months) are detected and the user is asked to reconnect.
+- The sync loop can no longer get stuck after a database or network error (Spotify requests time out after 30 s).
+- Imports: plays are no longer dropped when a Spotify lookup fails, current export files (podcasts, videos) no longer fail the whole import, no more duplicate key errors, blacklisted artists are respected.
+- Large histories: aggregations can use disk, plays are indexed by user and date, stats responses are cached (30 min, invalidated on any new play).
+- Charts: titles and labels no longer cut off, y axis from 0, long numbers wrap.
+- Missing artists are repaired at startup, missing global preferences are recreated instead of breaking the login.
+
+**Deployment**
+- Node 24 LTS images, running as a **non-root** user; the web container listens on IPv6 when available.
+- `GET /health` endpoint, optional login rate limit, optional URL prefix (`CLIENT_BASE_PATH`), versioned `variables.js` (no stale `API_ENDPOINT` in browser caches).
+
 # Table of contents
 
+- [What's new in this fork](#whats-new-in-this-fork)
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
   - [Using docker](#using-docker-compose)
   - [Installing locally](#installing-locally-not-recommended)
   - [Environment](#environment)
+  - [Health check](#health-check)
   - [Advanced CORS settings](#advanced-cors-settings)
+  - [Behind an HTTP proxy](#behind-an-http-proxy)
 - [Creating the Spotify application](#creating-the-spotify-application)
 - [Importing past history](#importing-past-history)
   - [Supported import methods](#supported-import-methods)
     - [Privacy data](#privacy-data)
     - [Full privacy data](#full-privacy-data-recommended)
   - [Troubleshoot](#troubleshoot)
+  - [Merging duplicate songs (ISRC)](#merging-duplicate-songs-isrc)
+- [Exporting your history](#exporting-your-history)
 - [FAQ](#faq)
 - [External guides](#external-guides)
 - [Contributing](#contributing)
@@ -42,12 +78,15 @@ It's composed of a web server which polls the Spotify API every now and then and
 
 ## Using `docker-compose`
 
-Follow the [docker-compose-example.yml](https://github.com/Yooooomi/your_spotify/blob/master/docker-compose-example.yml) to host your application through docker.
+Docker images are not published for this fork: let `docker compose` build them from the repository (a local clone with `context: .` works too).
+The upstream images (`yooooomi/your_spotify_server` / `yooooomi/your_spotify_client`) do **not** contain the changes of this fork.
 
 ```yml
 services:
   server:
-    image: yooooomi/your_spotify_server
+    build:
+      context: https://github.com/babeuloula/your_spotify.git#master
+      dockerfile: Dockerfile.server.production
     restart: always
     ports:
       - "8080:8080"
@@ -56,18 +95,20 @@ services:
     depends_on:
       - mongo
     environment:
-      API_ENDPOINT: http://localhost:8080 # This MUST be included as a valid URL in the spotify dashboard (see below)
-      CLIENT_ENDPOINT: http://localhost:3000
+      API_ENDPOINT: http://127.0.0.1:8080 # This MUST be included as a valid URL in the spotify dashboard (see below)
+      CLIENT_ENDPOINT: http://127.0.0.1:3000
       SPOTIFY_PUBLIC: __your_spotify_client_id__
       SPOTIFY_SECRET: __your_spotify_secret__
 
   web:
-    image: yooooomi/your_spotify_client
+    build:
+      context: https://github.com/babeuloula/your_spotify.git#master
+      dockerfile: Dockerfile.client.production
     restart: always
     ports:
       - "3000:3000"
     environment:
-      API_ENDPOINT: http://localhost:8080
+      API_ENDPOINT: http://127.0.0.1:8080
 
   mongo:
     container_name: mongo
@@ -76,6 +117,8 @@ services:
       - ./your_spotify_db:/data/db
 
 ```
+
+Update with `docker compose build --pull && docker compose up -d`.
 
 ## Installing locally (not recommended)
 
@@ -108,6 +151,10 @@ You can follow the instructions [here](https://github.com/Yooooomi/your_spotify/
 
 `GET /health` on the server answers `200 {"status":"ok","database":"up"}`, or `503 {"status":"error","database":"down"}` when the database cannot be reached. It is public and does not expose any detail, so it can be used by Docker healthchecks or uptime monitors.
 
+## Behind an HTTP proxy
+
+If the server must go through an HTTP proxy to reach Spotify, set on the **server** container `NODE_USE_ENV_PROXY=1` together with the usual `HTTPS_PROXY` / `HTTP_PROXY` (and `NO_PROXY=mongo` if needed): Node.js 24 then routes its requests through the proxy.
+
 ## Advanced CORS settings
 
 **Manually specifying CORS configuration is not required for typical deployments.**  
@@ -124,7 +171,8 @@ To do so, you need to create a **Spotify application** [here](https://developer.
 1. Click on **Create app**.
 2. Fill out all the information.
 3. Set the redirect URI, corresponding to your **server** location on the internet (or your local network) adding the suffix **/oauth/spotify/callback** (**/api/oauth/spotify/callback** if using the [linuxserver](https://github.com/linuxserver/docker-your_spotify) image).
-- i.e: `http://localhost:8080/oauth/spotify/callback` or `http://home.mydomain.com/your_spotify_backend/oauth/spotify/callback`
+- i.e: `http://127.0.0.1:8080/oauth/spotify/callback` or `https://home.mydomain.com/your_spotify_backend/oauth/spotify/callback`
+- Spotify's [redirect URI rules](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri): the URI must use **HTTPS**, except for loopback addresses (`http://127.0.0.1:PORT`, `http://[::1]:PORT`); `localhost` is **not** accepted. The redirect URI must match `API_ENDPOINT` + `/oauth/spotify/callback` exactly, otherwise Spotify answers `INVALID_CLIENT: Invalid redirect URI`.
 4. Check **Web API**
 5. Check **I understand and agree**
 6. Hit **Settings** at the top right corner
@@ -173,6 +221,26 @@ A failed import can be retried in the **Settings** page. Be sure to clean your f
 
 It is safer to import data at account creation. Though **YourSpotify** detects duplicates, some may still be inserted.
 
+When Spotify rate limits the application during a long import, the import waits and resumes on its own; the pause and its duration are written in the server logs.
+
+## Merging duplicate songs (ISRC)
+
+New plays are automatically attached to the existing song with the same ISRC. To merge the duplicates already in your database, run the migration (dry-run by default, it only writes a report):
+
+```sh
+docker compose exec server node /app/apps/server/build/index.js --merge-tracks-by-isrc
+# then, to apply it
+docker compose exec server node /app/apps/server/build/index.js --merge-tracks-by-isrc --apply
+```
+
+Details in [ISRC_DEDUPLICATION.md](apps/server/ISRC_DEDUPLICATION.md).
+
+# Exporting your history
+
+From *Settings › Account*:
+- **JSON**: your whole history in Spotify's extended streaming history format (`ts`, `ms_played`, `master_metadata_track_name`…), which can be imported back with the *Extended streaming history* method. `ms_played` is the length of the song, the actual listening time of each play is not stored.
+- **Last.fm**: a CSV for bulk scrobbling tools (e.g. Universal Scrobbler). Last.fm only accepts scrobbles from the last 14 days, hence the *Last 14 days* button.
+
 # FAQ
 
 > How can I block new registrations?
@@ -187,6 +255,10 @@ This can happen if you revoked access on your Spotify account. To re-sync the so
 
 This means that your web application can't connect to the backend. Check that your **API_ENDPOINT** env variable is reachable from the device you're using the platform from.
 
+> How do I change the language?
+
+In *Settings › Account › Language*: *Follow browser* (default), English or Français.
+
 > A specific user does not use the application in the same timezone as the server, how can I set a specific timezone for him?
 
 Any user can set his proper timezone in the settings, it will be used for any computed statistics. The timezone of the device will be used for everything else, such as song history.
@@ -197,7 +269,7 @@ Any user can set his proper timezone in the settings, it will be used for any co
 
 # Contributing
 
-If you have any issue or any idea that could make the project better, feel free to open an [issue](https://github.com/Yooooomi/your_spotify/issues/new/choose). I'd love to hear about new ideas or bugs you are encountering.
+For issues specific to this fork, open an [issue on the fork](https://github.com/babeuloula/your_spotify/issues). For the project in general, see the [upstream repository](https://github.com/Yooooomi/your_spotify/issues/new/choose).
 
 # Sponsoring
 

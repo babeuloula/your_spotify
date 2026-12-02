@@ -1,6 +1,9 @@
 services:
   server:
-    image: yooooomi/your_spotify_server
+    # This fork does not publish images: build them from the repository
+    build:
+      context: https://github.com/babeuloula/your_spotify.git#master
+      dockerfile: Dockerfile.server.production
     restart: always
     ports:
       - "8080:8080"
@@ -22,7 +25,9 @@ services:
       - ./your_spotify_db:/data/db
 
   web:
-    image: yooooomi/your_spotify_client
+    build:
+      context: https://github.com/babeuloula/your_spotify.git#master
+      dockerfile: Dockerfile.client.production
     restart: always
     ports:
       - "3000:3000"
