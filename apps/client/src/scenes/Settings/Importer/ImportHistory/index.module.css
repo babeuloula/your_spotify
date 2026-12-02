@@ -17,3 +17,9 @@
 .right > span {
   margin-right: 8px;
 }
+
+.retryinfo {
+  display: block;
+  font-weight: normal;
+  margin-top: 2px;
+}

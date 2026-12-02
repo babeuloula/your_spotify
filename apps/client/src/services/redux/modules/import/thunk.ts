@@ -152,3 +152,26 @@ export const cleanupImport = myAsyncThunk<void, string>(
     }
   },
 );
+
+export const cancelImportAutoRetry = myAsyncThunk<void, string>(
+  "@import/cancel-auto-retry",
+  async (id, tapi) => {
+    try {
+      await api.cancelImportAutoRetry(id);
+      tapi.dispatch(
+        alertMessage({
+          level: "success",
+          message: i18n.t("messages.import.auto_retry_cancelled"),
+        }),
+      );
+    } catch {
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: i18n.t("messages.import.auto_retry_cancel_error"),
+        }),
+      );
+    }
+    tapi.dispatch(getImports(true)).catch(console.error);
+  },
+);

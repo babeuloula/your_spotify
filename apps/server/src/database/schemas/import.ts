@@ -15,6 +15,11 @@ export const ImporterStateSchema = new Schema<ImporterState>(
       enum: ["progress", "success", "failure", "failure-removed"],
       default: "progress",
     },
+    autoRetries: { type: Number, default: 0 },
+    noProgressAttempts: { type: Number, default: 0 },
+    attemptStartedFrom: { type: Number },
+    nextRetryAt: { type: Date, default: null },
+    lastError: { type: String, default: null },
   },
   { timestamps: true },
 );

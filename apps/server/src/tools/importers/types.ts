@@ -8,6 +8,7 @@ export const MAX_MIN_PLAYED_SECONDS = 600;
 export interface ImporterOptions {
   minPlayedSeconds: number;
 }
+import { ImportErrorCode } from "./retryPolicy";
 
 export interface HistoryImporter<T extends ImporterStateType> {
   init: (
@@ -36,6 +37,15 @@ export interface BaseImporterState {
   status: ImporterStateStatus;
   // Missing on imports started before it was configurable (30 s)
   minPlayedSeconds?: number;
+  /** Automatic retries already done after transient failures */
+  autoRetries?: number;
+  /** Failed attempts in a row that did not import anything new */
+  noProgressAttempts?: number;
+  /** `current` when the last attempt started, to measure its progress */
+  attemptStartedFrom?: number;
+  /** Set while an automatic retry is scheduled */
+  nextRetryAt?: Date | null;
+  lastError?: ImportErrorCode | null;
 }
 export interface PrivacyImporterState extends BaseImporterState {
   type: "privacy";

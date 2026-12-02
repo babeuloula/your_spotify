@@ -8,8 +8,8 @@ import { DateFormatter } from "../../../services/date";
 import s from "./index.module.css";
 
 interface FirstAndLastProps {
-  firstImages: SpotifyImage[];
-  lastImages: SpotifyImage[];
+  firstImages: SpotifyImage[] | undefined;
+  lastImages: SpotifyImage[] | undefined;
   firstDate: Date;
   lastDate: Date;
   firstElement: ReactNode;

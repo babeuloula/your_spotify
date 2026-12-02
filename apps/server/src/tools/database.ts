@@ -13,6 +13,7 @@ import {
   getAdminUser,
   getTracksWithoutAlbum,
   getMissingArtistIds,
+  getMissingInfoAlbumIds,
   getInfosWithoutTracks,
 } from "../database/queries/tools";
 import {
@@ -38,11 +39,24 @@ export class Database {
     if (getWithDefault("MONGO_NO_ADMIN_RIGHTS", false)) {
       return;
     }
-    const infos = await getMongoInfos();
+    let infos: Awaited<ReturnType<typeof getMongoInfos>>;
+    let compatibility: Awaited<ReturnType<typeof getCompatibilityVersion>>;
+    try {
+      infos = await getMongoInfos();
+      compatibility = await getCompatibilityVersion();
+    } catch (e) {
+      // Restricted users and managed databases (MongoDB Atlas free tier)
+      // cannot run these admin commands, do not prevent the server from
+      // starting (upstream #242, #298, #324)
+      logger.warn(
+        "Could not read the MongoDB version, skipping the compatibility upgrade. Set MONGO_NO_ADMIN_RIGHTS=true to hide this warning",
+        e,
+      );
+      return;
+    }
     const [major, minor] = infos.versionArray;
-    const [compatibilityMajor, compatibilityMinor] = (
-      await getCompatibilityVersion()
-    ).featureCompatibilityVersion.version.split(".");
+    const [compatibilityMajor, compatibilityMinor] =
+      compatibility.featureCompatibilityVersion.version.split(".");
     if (
       compatibilityMajor === undefined ||
       compatibilityMinor === undefined ||
@@ -98,12 +112,24 @@ export class Database {
             .join(",")}`,
         );
       }
-      const albumIds = validIds(allTracks.map((t) => t.album));
-      if (albumIds.length > 0) {
+      const trackAlbumIds = validIds(allTracks.map((t) => t.album));
+      if (trackAlbumIds.length > 0) {
         const tracksToFix = allTracks.filter((t) => isValidId(t.album));
         logger.info(
-          `Fixing missing albums for tracks ${tracksToFix.map((track) => track.id).join(",")} (${albumIds.join(",")})`,
+          `Fixing missing albums for tracks ${tracksToFix.map((track) => track.id).join(",")} (${trackAlbumIds.join(",")})`,
         );
+      }
+      // Listened releases of the plays, can differ from the track album
+      const infoAlbumIds = validIds(await getMissingInfoAlbumIds()).filter(
+        (id) => !trackAlbumIds.includes(id),
+      );
+      if (infoAlbumIds.length > 0) {
+        logger.info(
+          `Fixing missing listened albums (${infoAlbumIds.join(",")})`,
+        );
+      }
+      const albumIds = [...trackAlbumIds, ...infoAlbumIds];
+      if (albumIds.length > 0) {
         const albums = await getAlbums(user._id.toString(), albumIds);
         await storeTrackAlbumArtist({ albums });
       }

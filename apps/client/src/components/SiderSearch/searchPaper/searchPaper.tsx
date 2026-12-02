@@ -89,7 +89,7 @@ export function SearchPaper({
                 item.name,
                 item.full_artists.map((artist) => artist.name).join(", "),
               ]}
-              getImages={(item) => item.full_album.images}
+              getImages={(item) => item.full_album?.images}
               onClick={onTrackClick}
             />
             <Section

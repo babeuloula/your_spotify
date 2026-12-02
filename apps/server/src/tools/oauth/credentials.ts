@@ -14,6 +14,10 @@ export const credentials = {
       "user-follow-read",
       "user-read-playback-state",
       "user-read-currently-playing",
+      // Liked songs playlist
+      "user-library-read",
+      "playlist-read-private",
+      "ugc-image-upload",
     ].join(" "),
     redirectUri: `${get("API_ENDPOINT")}/oauth/spotify/callback`,
   },

@@ -87,7 +87,24 @@
           "success": "Success"
         },
         "retry": "Retry",
-        "clean_up": "Clean up"
+        "clean_up": "Clean up",
+        "retry_now": "Retry now",
+        "cancel_auto_retry": "Cancel automatic retries",
+        "last_error": "Error: {{error}}",
+        "next_retry": "automatic retry {{attempt}}/{{max}} at {{date}}",
+        "auto_retry_running": "Automatic retry {{attempt}}/{{max}}",
+        "errors": {
+          "rate_limited": "Spotify rate limit reached",
+          "spotify_unavailable": "Spotify is temporarily unavailable",
+          "timeout": "Spotify did not answer in time",
+          "network": "network error",
+          "database": "database temporarily unavailable",
+          "interrupted": "interrupted by a server restart",
+          "files_unavailable": "the import files are missing or unreadable",
+          "spotify_auth": "the Spotify authorization is no longer valid, log in to Spotify again",
+          "spotify_error": "Spotify refused the request",
+          "unknown": "unexpected error"
+        }
       },
       "zip_hint": "You can also directly select the .zip archive sent by Spotify, the history files will be extracted from it.",
       "min_played": {
@@ -284,7 +301,10 @@
     "command_error": "Spotify could not apply this command"
   },
   "common": {
-    "no_data": "No data"
+    "no_data": "No data",
+    "unknown_artist": "Unknown artist",
+    "unknown_album": "Unknown album",
+    "unknown_track": "Unknown track"
   },
   "home": {
     "welcome": "Welcome, {{username}} 🎉",
@@ -515,7 +535,9 @@
       "cleaned_up": "Successfully cleaned up import",
       "cleanup_error": "Could not clean up your import",
       "no_files": "No listening history file was found in the selected files",
-      "invalid_options": "The import options are invalid"
+      "invalid_options": "The import options are invalid",
+      "auto_retry_cancelled": "Automatic retries cancelled, you can still retry the import yourself",
+      "auto_retry_cancel_error": "Could not cancel the automatic retries"
     },
     "settings": {
       "server_unreachable": "The web application can't communicate with the server",
@@ -906,6 +928,31 @@
       "pick_item_one": "{{name}} ({{count, number}} play)",
       "pick_item_other": "{{name}} ({{count, number}} plays)",
       "none": "You have not blacklisted any playlist"
+    }
+  },
+  "liked_songs": {
+    "title": "Liked songs playlist",
+    "help": "Copies your liked songs into a public playlist of your Spotify account, so you can share it. It is kept in sync every night: songs you like are added at the top, songs you unlike are removed. Disabling it keeps the playlist on Spotify.",
+    "label": "Sync my liked songs",
+    "open": "Open in Spotify",
+    "sync_now": "Sync now",
+    "preview": "Preview of the liked songs playlist",
+    "status": {
+      "label": "Sync status",
+      "syncing": "Syncing…",
+      "synced_one": "{{date}}, {{count, number}} song",
+      "synced_other": "{{date}}, {{count, number}} songs",
+      "failed": {
+        "SPOTIFY_SCOPE_MISSING": "Failed: log out and log in again with Spotify to grant the new permissions.",
+        "SPOTIFY_REAUTH_REQUIRED": "Failed: your Spotify authorization expired, log in again with Spotify.",
+        "SPOTIFY_RATE_LIMITED": "Failed: Spotify is limiting requests, it will be tried again tomorrow.",
+        "UNKNOWN": "Failed, it will be tried again tomorrow."
+      }
+    },
+    "errors": {
+      "scope_missing": "This feature needs new Spotify permissions: log out and log in again with Spotify, then enable it.",
+      "rate_limited": "Spotify is limiting requests, try again later.",
+      "request": "Could not update the liked songs playlist"
     }
   }
 }

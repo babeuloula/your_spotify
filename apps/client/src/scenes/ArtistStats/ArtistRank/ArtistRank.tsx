@@ -65,7 +65,7 @@ export default function ArtistRank({ artistId }: ArtistRankProps) {
             k +
             (artistRank.isMax ? 1 : 0) +
             (artistRank.isMin ? -1 : 0)}{" "}
-          <InlineArtist size="normal" artist={getArtist(rank.id)!} noStyle />
+          <InlineArtist size="normal" artist={getArtist(rank.id)} noStyle />
         </div>
       ))}
     </div>

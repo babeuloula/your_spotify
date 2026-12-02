@@ -87,7 +87,24 @@
           "success": "Réussi"
         },
         "retry": "Réessayer",
-        "clean_up": "Nettoyer"
+        "clean_up": "Nettoyer",
+        "retry_now": "Réessayer maintenant",
+        "cancel_auto_retry": "Annuler les nouvelles tentatives automatiques",
+        "last_error": "Erreur : {{error}}",
+        "next_retry": "nouvelle tentative automatique {{attempt}}/{{max}} à {{date}}",
+        "auto_retry_running": "Nouvelle tentative automatique {{attempt}}/{{max}}",
+        "errors": {
+          "rate_limited": "limite de requêtes Spotify atteinte",
+          "spotify_unavailable": "Spotify est temporairement indisponible",
+          "timeout": "Spotify n'a pas répondu à temps",
+          "network": "erreur réseau",
+          "database": "base de données temporairement indisponible",
+          "interrupted": "interrompu par un redémarrage du serveur",
+          "files_unavailable": "les fichiers d'import sont manquants ou illisibles",
+          "spotify_auth": "l'autorisation Spotify n'est plus valide, reconnectez-vous à Spotify",
+          "spotify_error": "Spotify a refusé la requête",
+          "unknown": "erreur inattendue"
+        }
       },
       "zip_hint": "Vous pouvez aussi sélectionner directement l'archive .zip envoyée par Spotify, les fichiers d'historique en seront extraits.",
       "min_played": {
@@ -284,7 +301,10 @@
     "command_error": "Spotify n'a pas pu appliquer cette commande"
   },
   "common": {
-    "no_data": "Aucune donnée"
+    "no_data": "Aucune donnée",
+    "unknown_artist": "Artiste inconnu",
+    "unknown_album": "Album inconnu",
+    "unknown_track": "Titre inconnu"
   },
   "home": {
     "welcome": "Bienvenue, {{username}} 🎉",
@@ -515,7 +535,9 @@
       "cleaned_up": "Import nettoyé avec succès",
       "cleanup_error": "Impossible de nettoyer votre import",
       "no_files": "Aucun fichier d'historique d'écoute n'a été trouvé dans les fichiers sélectionnés",
-      "invalid_options": "Les options d'import ne sont pas valides"
+      "invalid_options": "Les options d'import ne sont pas valides",
+      "auto_retry_cancelled": "Nouvelles tentatives automatiques annulées, vous pouvez toujours relancer l'import vous-même",
+      "auto_retry_cancel_error": "Impossible d'annuler les nouvelles tentatives automatiques"
     },
     "settings": {
       "server_unreachable": "L'application web ne parvient pas à communiquer avec le serveur",
@@ -906,6 +928,31 @@
       "pick_item_one": "{{name}} ({{count, number}} écoute)",
       "pick_item_other": "{{name}} ({{count, number}} écoutes)",
       "none": "Vous n'avez mis aucune playlist sur liste noire"
+    }
+  },
+  "liked_songs": {
+    "title": "Playlist des titres likés",
+    "help": "Copie vos titres likés dans une playlist publique de votre compte Spotify, pour pouvoir la partager. Elle est synchronisée chaque nuit : les titres que vous likez sont ajoutés en haut, ceux que vous retirez de vos titres likés en sont supprimés. La désactivation conserve la playlist sur Spotify.",
+    "label": "Synchroniser mes titres likés",
+    "open": "Ouvrir dans Spotify",
+    "sync_now": "Synchroniser maintenant",
+    "preview": "Aperçu de la playlist des titres likés",
+    "status": {
+      "label": "État de la synchronisation",
+      "syncing": "Synchronisation…",
+      "synced_one": "{{date}}, {{count, number}} titre",
+      "synced_other": "{{date}}, {{count, number}} titres",
+      "failed": {
+        "SPOTIFY_SCOPE_MISSING": "Échec : déconnectez-vous puis reconnectez-vous avec Spotify pour accorder les nouvelles autorisations.",
+        "SPOTIFY_REAUTH_REQUIRED": "Échec : votre autorisation Spotify a expiré, reconnectez-vous avec Spotify.",
+        "SPOTIFY_RATE_LIMITED": "Échec : Spotify limite les requêtes, une nouvelle tentative aura lieu demain.",
+        "UNKNOWN": "Échec, une nouvelle tentative aura lieu demain."
+      }
+    },
+    "errors": {
+      "scope_missing": "Cette fonctionnalité nécessite de nouvelles autorisations Spotify : déconnectez-vous puis reconnectez-vous avec Spotify, puis activez-la.",
+      "rate_limited": "Spotify limite les requêtes, réessayez plus tard.",
+      "request": "Impossible de modifier la playlist des titres likés"
     }
   }
 }

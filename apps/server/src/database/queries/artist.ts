@@ -72,7 +72,14 @@ export const getFirstAndLastListened = async (user: User, artistId: string) => {
             as: `${e}.track.album`,
           },
         },
-        { $unwind: `$${e}.track.album` },
+        // Keep the play when its album is missing from the database, the
+        // artist page would otherwise say it was never listened to
+        {
+          $unwind: {
+            path: `$${e}.track.album`,
+            preserveNullAndEmptyArrays: true,
+          },
+        },
       ])
       .flat(1),
   ]);

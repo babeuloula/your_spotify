@@ -22,6 +22,25 @@ const SavedIntervalSchema = new Schema<SavedInterval>(
   { _id: false },
 );
 
+export type LikedSongsSyncStatus = "idle" | "syncing" | "failed";
+export type LikedSongsSyncError =
+  | "SPOTIFY_SCOPE_MISSING"
+  | "SPOTIFY_REAUTH_REQUIRED"
+  | "SPOTIFY_RATE_LIMITED"
+  | "UNKNOWN";
+
+/** Copy of the liked songs of the user into a public playlist (opt-in) */
+export interface LikedSongsSync {
+  enabled: boolean;
+  playlistId: string | null;
+  status: LikedSongsSyncStatus;
+  error: LikedSongsSyncError | null;
+  // Last attempt, successful or not, used to schedule the next one
+  lastAttemptAt: Date | null;
+  lastSyncAt: Date | null;
+  trackCount: number | null;
+}
+
 export interface User {
   _id: Types.ObjectId;
   username: string;
@@ -56,6 +75,7 @@ export interface User {
   lastImport: string | null;
   publicToken: string | null;
   firstListenedAt?: Date;
+  likedSongsSync: LikedSongsSync;
 }
 
 export const UserSchema = new Schema<User>(
@@ -102,6 +122,19 @@ export const UserSchema = new Schema<User>(
     lastImport: { type: String, default: null },
     publicToken: { type: String, default: null, index: true },
     firstListenedAt: { type: Date },
+    likedSongsSync: {
+      enabled: { type: Boolean, default: false },
+      playlistId: { type: String, default: null },
+      status: {
+        type: String,
+        enum: ["idle", "syncing", "failed"],
+        default: "idle",
+      },
+      error: { type: String, default: null },
+      lastAttemptAt: { type: Date, default: null },
+      lastSyncAt: { type: Date, default: null },
+      trackCount: { type: Number, default: null },
+    },
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );

@@ -9,10 +9,13 @@ import {
   getUserImporterState,
 } from "../database/queries/importer";
 import {
+  cancelAutoRetry,
   canUserImport,
   cleanupImport,
+  prepareManualRetry,
   runImporter,
 } from "../tools/importers/importer";
+import { MAX_AUTO_RETRIES } from "../tools/importers/retryPolicy";
 import {
   ImporterStateType,
   MAX_MIN_PLAYED_SECONDS,
@@ -167,6 +170,7 @@ router.post("/import/retry", logged, notAlreadyImporting, async (req, res) => {
     return;
   }
 
+  await prepareManualRetry(importState._id.toString());
   runImporter(
     importState._id.toString(),
     importState.type,
@@ -181,6 +185,23 @@ router.post("/import/retry", logged, notAlreadyImporting, async (req, res) => {
       return;
     },
   ).catch(logger.error);
+});
+
+router.post("/import/cancel-retry", logged, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { existingStateId } = validate(req.body, retrySchema);
+
+  const importState = await getImporterState(existingStateId);
+  if (!importState || importState.user.toString() !== user._id.toString()) {
+    res.status(404).end();
+    return;
+  }
+  if (importState.status !== "failure") {
+    res.status(400).end();
+    return;
+  }
+  await cancelAutoRetry(importState._id.toString());
+  res.status(204).end();
 });
 
 const cleanupImportSchema = z.object({ id: z.string() });
@@ -207,6 +228,11 @@ router.get("/imports", logged, async (req, res) => {
 
   // Polled by the client while an import is running
   res.setHeader("Cache-Control", "no-store");
-  const state = await getUserImporterState(user._id.toString());
-  res.status(200).send(state);
+  const states = await getUserImporterState(user._id.toString());
+  res.status(200).send(
+    states.map((state) => ({
+      ...state.toJSON(),
+      maxAutoRetries: MAX_AUTO_RETRIES,
+    })),
+  );
 });

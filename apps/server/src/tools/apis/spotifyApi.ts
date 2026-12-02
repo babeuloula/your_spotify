@@ -218,29 +218,137 @@ export class SpotifyAPI {
     return items;
   }
 
-  private async handleAddIdsToPlaylist(id: string, ids: string[]) {
+  // When a position is given, the tracks are inserted there, in the given
+  // order. Otherwise they are appended.
+  private async handleAddIdsToPlaylist(
+    id: string,
+    ids: string[],
+    position?: number,
+  ) {
     const chunks = chunk(ids, 100);
-    for (let i = 0; i < chunks.length; i += 1) {
-      const chk = chunks[i]!;
-
+    if (position !== undefined) {
+      // Each chunk is inserted before the previous one
+      chunks.reverse();
+    }
+    for (const chk of chunks) {
       const client = await this.checkToken();
-      await client.post(`/playlists/${id}/tracks`, {
-        data: { uris: chk.map((trackId) => `spotify:track:${trackId}`) },
+      await client.post(`/playlists/${encodeURIComponent(id)}/items`, {
+        data: {
+          uris: chk.map((trackId) => `spotify:track:${trackId}`),
+          ...(position !== undefined ? { position } : {}),
+        },
       });
     }
   }
 
-  public async addToPlaylist(id: string, ids: string[]) {
+  public async addToPlaylist(id: string, ids: string[], position?: number) {
     await this.checkToken();
-    return this.handleAddIdsToPlaylist(id, ids);
+    return this.handleAddIdsToPlaylist(id, ids, position);
   }
 
-  public async createPlaylist(name: string, ids: string[]) {
+  public async removeFromPlaylist(id: string, ids: string[]) {
+    for (const chk of chunk(ids, 100)) {
+      const client = await this.checkToken();
+      await client.delete(`/playlists/${encodeURIComponent(id)}/items`, {
+        data: {
+          items: chk.map((trackId) => ({ uri: `spotify:track:${trackId}` })),
+        },
+      });
+    }
+  }
+
+  // Returns the id of the new playlist
+  public async createPlaylist(
+    name: string,
+    ids: string[],
+    options: { public?: boolean; description?: string } = {},
+  ) {
     const client = await this.checkToken();
-    const { data } = await client.post(`/me/playlists`, {
-      data: { name, public: true, collaborative: false, description: "" },
+    const { data } = await client.post<{ id: string }>(`/me/playlists`, {
+      data: {
+        name,
+        public: options.public ?? true,
+        collaborative: false,
+        description: options.description ?? "",
+      },
     });
-    return this.handleAddIdsToPlaylist(data.id, ids);
+    await this.handleAddIdsToPlaylist(data.id, ids);
+    return data.id;
+  }
+
+  // Base64 encoded JPEG, 256 KB max
+  public async uploadPlaylistCover(id: string, jpegBase64: string) {
+    const client = await this.checkToken();
+    await client.put(`/playlists/${encodeURIComponent(id)}/images`, {
+      data: jpegBase64,
+      rawBody: true,
+      headers: { "Content-Type": "image/jpeg" },
+    });
+  }
+
+  // Number of liked songs. Also fails if the authorization lacks the
+  // permission to read the library.
+  public async savedTracksTotal() {
+    const client = await this.checkToken();
+    const res = await client.get<{ total: number }>("/me/tracks?limit=1", {
+      priority: "high",
+      maxRetryAfterMs: USER_FACING_MAX_RETRY_AFTER_MS,
+    });
+    return res.data.total;
+  }
+
+  // Ids of the liked songs, most recently liked first. Throws if any page
+  // fails: a partial list must not be mistaken for the whole library.
+  public async savedTrackIds() {
+    const ids: string[] = [];
+    let nextUrl: string | null = "/me/tracks?limit=50";
+    while (nextUrl) {
+      const client = await this.checkToken();
+      const res: {
+        data: {
+          items: { track: { id: string | null; is_local?: boolean } | null }[];
+          next: string | null;
+        };
+      } = await client.get(nextUrl);
+      for (const item of res.data.items) {
+        if (item.track?.id && !item.track.is_local) {
+          ids.push(item.track.id);
+        }
+      }
+      nextUrl = res.data.next;
+    }
+    return ids;
+  }
+
+  // Ids of the tracks of a playlist owned by the user, in order. Episodes and
+  // local files are left out.
+  public async playlistTrackIds(id: string) {
+    type Entry = { id: string | null; type?: string } | null | undefined;
+    const ids: string[] = [];
+    let nextUrl: string | null =
+      `/playlists/${encodeURIComponent(id)}/items?limit=50`;
+    while (nextUrl) {
+      const client = await this.checkToken();
+      const res: {
+        data: {
+          // `track` is the deprecated name of `item`
+          items: { is_local?: boolean; item?: Entry; track?: Entry }[];
+          next: string | null;
+        };
+      } = await client.get(nextUrl);
+      for (const entry of res.data.items) {
+        const track = entry.item ?? entry.track;
+        if (
+          track?.id &&
+          !entry.is_local &&
+          (track.type === undefined || track.type === "track")
+        ) {
+          ids.push(track.id);
+        }
+      }
+      nextUrl = res.data.next;
+    }
+    return ids;
   }
 
   // Only a missing or invalid id means the item does not exist. Any other

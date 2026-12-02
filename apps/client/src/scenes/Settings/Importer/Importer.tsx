@@ -30,6 +30,10 @@ const ImportTypeToComponent = {
 } as const satisfies Record<ImporterStateType, unknown>;
 
 const REFRESH_IF_RUNNING_INTERVAL = 2000;
+// Leaves the server the time to start the scheduled retry
+const REFRESH_AFTER_RETRY_DELAY = 3000;
+// Longest delay setTimeout accepts
+const MAX_TIMEOUT = 2 ** 31 - 1;
 
 const DEFAULT_MIN_PLAYED_SECONDS = 30;
 const MAX_MIN_PLAYED_SECONDS = 600;
@@ -96,6 +100,28 @@ export default function Importer() {
       clearTimeout(timeout);
     };
   }, [fetch, isAtLeastOneImportRunning]);
+
+  // Reload the list when the next automatic retry is due, so that the
+  // progress polling above takes over once it has started
+  const nextRetryAt = imports
+    ?.map((st) => (st.status === "failure" ? st.nextRetryAt : null))
+    .filter((date): date is string => Boolean(date))
+    .sort()[0];
+
+  useEffect(() => {
+    if (!nextRetryAt || isAtLeastOneImportRunning) {
+      return;
+    }
+    const delay = Math.min(
+      Math.max(new Date(nextRetryAt).getTime() - Date.now(), 0) +
+        REFRESH_AFTER_RETRY_DELAY,
+      MAX_TIMEOUT,
+    );
+    const timeout = setTimeout(() => {
+      fetch(true).catch(console.error);
+    }, delay);
+    return () => clearTimeout(timeout);
+  }, [fetch, nextRetryAt, isAtLeastOneImportRunning]);
 
   if (!imports) {
     return <CircularProgress />;
