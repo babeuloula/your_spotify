@@ -59,8 +59,9 @@ h6 {
   --hover: rgb(43, 43, 43);
   --selected: rgb(60, 60, 60);
 
-  --background: rgb(0, 0, 0);
-  --content-background: rgb(0, 0, 0);
+  /* Dark grey surfaces rather than pure black, easier on the eyes */
+  --background: rgb(30, 30, 30);
+  --content-background: rgb(18, 18, 18);
 
   --text-on-light: rgb(255, 255, 255);
   --text-on-dark: rgb(255, 255, 255);
