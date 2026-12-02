@@ -114,7 +114,7 @@ export default function Sider({ className, isDrawer }: SiderProps) {
         {updateAvailable && (
           <Tooltip title={t("sider.update_available")}>
             <a
-              href="https://github.com/Yooooomi/your_spotify/releases"
+              href="https://github.com/babeuloula/your_spotify/releases"
               target="_blank"
               rel="noreferrer">
               <Text onDark size="normal">

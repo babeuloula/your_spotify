@@ -4,7 +4,9 @@ export class Version {
   private constructor(private readonly parts: number[]) {}
 
   static from(version: string) {
-    return new Version(version.split(".").map((entry) => Number(entry)));
+    // Accepts tags like "v1.21.0" and pre-releases like "1.21.0-rc.1"
+    const [core = ""] = version.replace(/^v/, "").split("-");
+    return new Version(core.split(".").map((entry) => Number(entry)));
   }
 
   static thisOne() {

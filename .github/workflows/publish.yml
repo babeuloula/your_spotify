@@ -1,34 +1,110 @@
 ---
 
-name: Publish Docker images
+name: Release
 
-# Builds the server and client images for linux/amd64 and linux/arm64 on
-# native runners and publishes them to the GitHub Container Registry as
-# multi-arch images (Docker pulls the variant matching the host).
+# One entry point for a release, two ways to start it:
+# - push a tag (`git tag 1.21.0 && git push origin 1.21.0`, or create a
+#   release with a new tag in the GitHub UI);
+# - run this workflow from the Actions tab with a version: it tags the head
+#   of master itself.
+# The workflow then creates the GitHub release (generated notes) if it does
+# not exist yet, and builds the server and client images for linux/amd64 and
+# linux/arm64 on native runners. They are published to the GitHub Container
+# Registry as multi-arch images (Docker pulls the variant matching the host).
+# The version of the packages is taken from the tag at build time: there is
+# nothing to bump in package.json beforehand.
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+*"
+      - "v[0-9]+.[0-9]+.[0-9]+*"
   workflow_dispatch:
     inputs:
-      tag:
-        description: Existing release tag to (re)publish, e.g. 1.21.0
+      version:
+        description: Version to release (e.g. 1.21.0, or 1.21.0-rc.1 for a pre-release). Tags the head of master unless the tag already exists.
         required: true
 
 permissions:
   contents: read
-  packages: write
-
-env:
-  TAG: ${{ github.event.release.tag_name || inputs.tag }}
 
 concurrency:
-  group: publish-${{ github.event.release.tag_name || inputs.tag }}
+  group: release-${{ inputs.version || github.ref_name }}
 
 jobs:
+  release:
+    name: tag and release
+    if: github.repository == 'babeuloula/your_spotify'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Resolve the tag
+        id: tag
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_VERSION"
+          else
+            TAG="$GITHUB_REF_NAME"
+          fi
+          VERSION="${TAG#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::$TAG is not a version like 1.21.0 or 1.21.0-rc.1"
+            exit 1
+          fi
+          PRERELEASE=false
+          if [[ "$VERSION" == *-* ]]; then
+            PRERELEASE=true
+          fi
+          {
+            echo "tag=$TAG"
+            echo "version=$VERSION"
+            echo "prerelease=$PRERELEASE"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create the tag on master
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            echo "Tag $TAG already exists, using it"
+          else
+            git tag "$TAG" HEAD
+            git push origin "refs/tags/$TAG"
+          fi
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          PRERELEASE: ${{ steps.tag.outputs.prerelease }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists, keeping it"
+          else
+            FLAGS=(--verify-tag --generate-notes --title "$TAG")
+            if [ "$PRERELEASE" = "true" ]; then
+              FLAGS+=(--prerelease)
+            fi
+            gh release create "$TAG" "${FLAGS[@]}"
+          fi
+
   build:
     name: build ${{ matrix.image }} (${{ matrix.arch }})
-    if: github.repository == 'babeuloula/your_spotify'
+    needs: release
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: true
@@ -40,21 +116,25 @@ jobs:
             runner: ubuntu-24.04
           - arch: arm64
             runner: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ needs.release.outputs.tag }}
+      VERSION: ${{ needs.release.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          ref: refs/tags/${{ env.TAG }}
+          ref: refs/tags/${{ needs.release.outputs.tag }}
 
-      - name: Check that the tag matches package.json
+      # The app reads its version from package.json (shown in the interface,
+      # compared with the latest release)
+      - name: Set the version from the tag
         run: |
-          VERSION="${TAG#v}"
           for PKG in package.json apps/client/package.json apps/server/package.json; do
-            PKG_VERSION="$(jq -r .version "$PKG")"
-            if [ "$PKG_VERSION" != "$VERSION" ]; then
-              echo "::error::$PKG version $PKG_VERSION does not match tag $TAG"
-              exit 1
-            fi
+            jq --arg v "$VERSION" '.version = $v' "$PKG" > "$PKG.tmp"
+            mv "$PKG.tmp" "$PKG"
           done
 
       - name: Image name
@@ -105,8 +185,13 @@ jobs:
 
   merge:
     name: publish ${{ matrix.image }}
-    needs: build
+    needs: [release, build]
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ needs.release.outputs.tag }}
     strategy:
       matrix:
         image: [server, client]
@@ -132,7 +217,7 @@ jobs:
           tags: |
             type=semver,pattern={{version}},value=${{ env.TAG }}
             type=semver,pattern={{major}}.{{minor}},value=${{ env.TAG }}
-            type=raw,value=latest,enable=${{ github.event_name == 'release' && !github.event.release.prerelease }}
+            type=raw,value=latest,enable=${{ needs.release.outputs.prerelease != 'true' }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
