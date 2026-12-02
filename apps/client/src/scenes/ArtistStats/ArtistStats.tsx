@@ -79,6 +79,13 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                 <Text element="strong" size="big">
                   {stats.total.count}
                 </Text>
+                {stats.total.featured > 0 && (
+                  <Text size="normal">
+                    {t("artist.featured_count", {
+                      count: stats.total.featured,
+                    })}
+                  </Text>
+                )}
                 {stats.total.count === 0 && (
                   <Text size="normal">
                     {t("artist.no_listening_in_period")}

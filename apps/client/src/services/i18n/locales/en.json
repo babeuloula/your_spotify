@@ -584,6 +584,8 @@
     "not_found": "You never listened to this artist, might be someone else registered",
     "image_alt": "Artist",
     "songs_listened": "Songs listened",
+    "featured_count_one": "including {{count, number}} as a featured artist, not counted in the rankings",
+    "featured_count_other": "including {{count, number}} as a featured artist, not counted in the rankings",
     "top_two_months": "Top two months you listened to {{name}}",
     "period_count_one": "{{count}} time ({{percent}}% of total time)",
     "period_count_other": "{{count}} times ({{percent}}% of total time)",

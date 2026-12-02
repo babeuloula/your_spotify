@@ -22,6 +22,11 @@ export interface StatsInterval {
 const intervalMatch = (interval?: StatsInterval) =>
   interval ? { played_at: { $gt: interval.start, $lt: interval.end } } : {};
 
+// The artist page counts every play the artist appears on (`artistIds`), not
+// only the ones attributed to it (`primaryArtistId`), so that featured artists
+// see their collaborations. Rankings among artists (top artists, rank, rank
+// timeline) keep using the primary artist: a play counts for one artist only.
+
 // The plays are already matched on the artist: no need to check the track's
 // artists again (its first artist may be "Various Artists", or differ on the
 // canonical release of the track)
@@ -36,7 +41,7 @@ export const getArtistInfos = (artistId: string) => [
 export const getFirstAndLastListened = async (user: User, artistId: string) => {
   // Non sense to compute blacklist here
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, primaryArtistId: artistId } },
+    { $match: { owner: user._id, artistIds: artistId } },
     ...getArtistInfos(artistId),
     { $sort: { played_at: 1 } },
     {
@@ -83,7 +88,7 @@ export const getMostListenedSongOfArtist = async (
     {
       $match: {
         owner: user._id,
-        primaryArtistId: artistId,
+        artistIds: artistId,
         ...intervalMatch(interval),
       },
     },
@@ -123,7 +128,7 @@ export const bestPeriodOfArtist = async (
     {
       $match: {
         owner: user._id,
-        primaryArtistId: artistId,
+        artistIds: artistId,
         ...intervalMatch(interval),
       },
     },
@@ -162,19 +167,28 @@ export const getTotalListeningOfArtist = async (
     {
       $match: {
         owner: user._id,
-        primaryArtistId: artistId,
+        artistIds: artistId,
         ...intervalMatch(interval),
       },
     },
     ...getArtistInfos(artistId),
     {
-      $group: { _id: 1, count: { $sum: 1 }, differents: { $addToSet: "$id" } },
+      $group: {
+        _id: 1,
+        count: { $sum: 1 },
+        // Plays where the artist is only featured
+        featured: {
+          $sum: { $cond: [{ $eq: ["$primaryArtistId", { $literal: artistId }] }, 0, 1] },
+        },
+        differents: { $addToSet: "$id" },
+      },
     },
     { $unwind: "$differents" },
     {
       $group: {
         _id: "$_id",
         count: { $first: "$count" },
+        featured: { $first: "$featured" },
         differents: { $sum: 1 },
       },
     },
@@ -191,7 +205,7 @@ export const getMostListenedAlbumOfArtist = async (
     {
       $match: {
         owner: user._id,
-        primaryArtistId: artistId,
+        artistIds: artistId,
         ...intervalMatch(interval),
       },
     },
@@ -226,7 +240,7 @@ export const getDayRepartitionOfArtist = (
     {
       $match: {
         owner: user._id,
-        primaryArtistId: artistId,
+        artistIds: artistId,
         ...intervalMatch(interval),
       },
     },

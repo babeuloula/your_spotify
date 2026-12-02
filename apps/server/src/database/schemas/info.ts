@@ -35,6 +35,8 @@ export const InfosSchema = new Schema<Infos>(
 
 // Almost every stats query matches a user's plays over a period
 InfosSchema.index({ owner: 1, played_at: 1 });
+// Artist pages match every play an artist appears on (multikey index)
+InfosSchema.index({ owner: 1, artistIds: 1 });
 
 InfosSchema.virtual("track", {
   ref: "Track",

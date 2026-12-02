@@ -86,7 +86,7 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
     mostListened,
     albumMostListened,
     bestPeriod,
-    total: total ?? { _id: 1, count: 0, differents: 0 },
+    total: total ?? { _id: 1, count: 0, featured: 0, differents: 0 },
     dayRepartition,
   });
 });
