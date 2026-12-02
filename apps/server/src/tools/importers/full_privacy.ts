@@ -117,7 +117,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
         // Same as the sync loop: plays of a blacklisted artist are stored but
         // flagged, so they stay out of the stats
         ...(this.blacklistedArtists.has(primaryArtist.id)
-          ? { blacklistedBy: "artist" as const }
+          ? { blacklistedBy: ["artist" as const] }
           : {}),
       });
     }

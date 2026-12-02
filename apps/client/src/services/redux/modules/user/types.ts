@@ -35,6 +35,7 @@ export interface User {
     dateFormat: string;
     language?: string;
     blacklistedArtists: string[] | undefined;
+    blacklistedPlaylists?: string[];
     savedIntervals?: SavedInterval[];
     profilePublic?: boolean;
   };

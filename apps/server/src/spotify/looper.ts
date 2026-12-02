@@ -1,7 +1,7 @@
 import { MongoServerSelectionError } from "mongodb";
 
 import { getCloseTrackId, getUser, getUserCount } from "../database";
-import { Infos } from "../database/schemas/info";
+import { BlacklistReason, Infos } from "../database/schemas/info";
 import { RecentlyPlayedTrack } from "../database/schemas/track";
 import { User } from "../database/schemas/user";
 import { HttpError } from "../tools/apis/queueHttpClient";
@@ -10,8 +10,9 @@ import { SpotifyAPI } from "../tools/apis/spotifyApi";
 import { SpotifyReauthRequiredError } from "../tools/errors/Spotify";
 import { logger } from "../tools/logger";
 import { Metrics } from "../tools/metrics";
-import { retryPromise, wait } from "../tools/misc";
+import { retryPromise, uniq, wait } from "../tools/misc";
 import { getTracksAlbumsArtists, storeIterationOfLoop } from "./dbTools";
+import { getPlaylistIdFromContext, refreshPlaylists } from "./playlists";
 
 const RETRY = 10;
 
@@ -69,9 +70,17 @@ const loop = async (user: User) => {
       if (!primaryArtist) {
         continue;
       }
-      const isBlacklisted = user.settings.blacklistedArtists.includes(
-        primaryArtist.id,
-      );
+      const playlistId = getPlaylistIdFromContext(item.context);
+      const blacklistedBy: BlacklistReason[] = [];
+      if (user.settings.blacklistedArtists.includes(primaryArtist.id)) {
+        blacklistedBy.push("artist");
+      }
+      if (
+        playlistId &&
+        (user.settings.blacklistedPlaylists ?? []).includes(playlistId)
+      ) {
+        blacklistedBy.push("playlist");
+      }
       infos.push({
         played_at: new Date(item.played_at),
         durationMs: item.track.duration_ms,
@@ -79,7 +88,11 @@ const loop = async (user: User) => {
         primaryArtistId: primaryArtist.id,
         artistIds: item.track.artists.map((e) => e.id),
         id: track.id,
-        ...(isBlacklisted ? { blacklistedBy: "artist" } : {}),
+        ...(item.context
+          ? { contextType: item.context.type, contextUri: item.context.uri }
+          : {}),
+        ...(playlistId ? { playlistId } : {}),
+        ...(blacklistedBy.length > 0 ? { blacklistedBy } : {}),
       });
     }
   }
@@ -94,6 +107,17 @@ const loop = async (user: User) => {
   logger.info(
     `[${user.username}]: ${tracks.length} tracks, ${albums.length} albums, ${artists.length} artists`,
   );
+
+  // Names of the playlists listened from. Not critical: a failure must not
+  // fail the sync, missing names are fetched again on the next one.
+  const playlistIds = uniq(
+    infos.flatMap((info) => (info.playlistId ? [info.playlistId] : [])),
+  );
+  try {
+    await refreshPlaylists(spotifyApi, playlistIds);
+  } catch (error) {
+    logger.error(`[${user.username}]: could not fetch playlists`, error);
+  }
 };
 
 const WAIT_MS = 120 * 1000;

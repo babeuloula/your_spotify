@@ -30,6 +30,7 @@ import {
   getCollaborativeBestArtists,
   getCollaborativeBestSongs,
 } from "../database/queries/collaborative";
+import { getBestPlaylists } from "../database/queries/playlist";
 import { getWrapped } from "../database/queries/wrapped";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
 import { logger } from "../tools/logger";
@@ -380,6 +381,17 @@ router.get("/top/genres", isLoggedOrGuest, async (req, res) => {
   );
 
   const result = await getBestGenres(user, start, end, nb, offset);
+  res.status(200).send(result);
+});
+
+router.get("/top/playlists", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, nb, offset } = validate(
+    req.query,
+    intervalPerSchemaNbOffset,
+  );
+
+  const result = await getBestPlaylists(user, start, end, nb, offset);
   res.status(200).send(result);
 });
 

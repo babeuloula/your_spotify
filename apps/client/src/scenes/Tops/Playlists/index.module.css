@@ -1,0 +1,10 @@
+@media screen and (min-width: 960px) {
+  .content {
+    padding: var(--page-padding);
+  }
+}
+
+.notice {
+  display: block;
+  margin-bottom: 16px;
+}

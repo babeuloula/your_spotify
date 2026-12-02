@@ -165,6 +165,7 @@
     "top_artists": "Top artistes",
     "top_albums": "Top albums",
     "top_genres": "Top genres",
+    "top_playlists": "Top playlists",
     "with_people": "À plusieurs",
     "affinity": "Affinités",
     "settings_category": "Paramètres",
@@ -497,7 +498,9 @@
       "play_error": "Impossible de lire le titre",
       "blacklist_error": "Impossible de mettre cet artiste sur liste noire",
       "unblacklist_error": "Impossible de retirer cet artiste de la liste noire",
-      "saved_intervals_error": "Impossible d'enregistrer vos périodes"
+      "saved_intervals_error": "Impossible d'enregistrer vos périodes",
+      "blacklist_playlist_error": "Impossible de mettre cette playlist sur liste noire",
+      "unblacklist_playlist_error": "Impossible de retirer cette playlist de la liste noire"
     }
   },
   "affinity": {
@@ -823,6 +826,37 @@
       "title_other": "{{count, number}} nouveaux artistes découverts",
       "first_year": "Votre historique commence cette année : tous les artistes comptent donc comme des découvertes.",
       "best": "Votre plus belle découverte"
+    }
+  },
+  "playlists": {
+    "top": {
+      "title": "Top playlists",
+      "subtitle": "Voici les playlists que vous avez le plus écoutées",
+      "notice": "La playlist depuis laquelle un titre est lu n'est connue que pour les écoutes enregistrées par YourSpotify depuis l'ajout de cette fonctionnalité : l'historique importé ne la contient pas. Les pourcentages portent sur l'ensemble de vos écoutes de la période.",
+      "empty": "Aucune écoute depuis une playlist sur cette période."
+    },
+    "column": "Playlist",
+    "cover_alt": "Pochette de la playlist",
+    "unknown": "Playlist inconnue",
+    "unknown_hint": "Spotify ne permet pas à YourSpotify de lire cette playlist (playlist privée d'un autre utilisateur, playlist générée par Spotify…), ou elle n'a pas encore été récupérée",
+    "blacklist": {
+      "action": "Mettre cette playlist sur liste noire",
+      "unaction": "Retirer cette playlist de la liste noire",
+      "confirm_title": "Voulez-vous vraiment mettre {{name}} sur liste noire ?",
+      "confirm_message": "Les titres lus depuis cette playlist seront masqués de toutes les statistiques et de l'historique d'écoute, y compris les écoutes déjà enregistrées.",
+      "confirm_button": "J'ai compris, mettre {{name}} sur liste noire",
+      "unconfirm_title": "Voulez-vous vraiment retirer {{name}} de la liste noire ?",
+      "unconfirm_message": "Les titres lus depuis cette playlist réapparaîtront dans les statistiques et l'historique d'écoute.",
+      "unconfirm_button": "J'ai compris, retirer {{name}} de la liste noire"
+    },
+    "settings": {
+      "title": "Playlists sur liste noire",
+      "description": "Les écoutes depuis une playlist sur liste noire n'apparaissent jamais dans les statistiques. Seules les écoutes enregistrées par YourSpotify connaissent leur playlist, l'historique importé n'est pas concerné.",
+      "pick": "Choisissez une playlist à mettre sur liste noire",
+      "pick_empty": "Aucune écoute depuis une playlist enregistrée pour l'instant",
+      "pick_item_one": "{{name}} ({{count, number}} écoute)",
+      "pick_item_other": "{{name}} ({{count, number}} écoutes)",
+      "none": "Vous n'avez mis aucune playlist sur liste noire"
     }
   }
 }

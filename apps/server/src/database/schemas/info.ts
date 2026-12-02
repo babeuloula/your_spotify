@@ -8,8 +8,19 @@ export interface Infos {
   artistIds: string[];
   durationMs: number;
   played_at: Date;
-  blacklistedBy?: "artist";
+  blacklistedBy?: BlacklistReason[];
+  // Where the track was played from (playlist, album, artist, liked
+  // songs...), as given by Spotify. Only known for plays recorded by the sync
+  // loop: imported history does not contain it.
+  contextType?: string;
+  contextUri?: string;
+  // Id of the playlist the track was played from, when contextType is
+  // "playlist"
+  playlistId?: string;
 }
+
+export const BLACKLIST_REASONS = ["artist", "playlist"] as const;
+export type BlacklistReason = (typeof BLACKLIST_REASONS)[number];
 
 export const InfosSchema = new Schema<Infos>(
   {
@@ -25,10 +36,13 @@ export const InfosSchema = new Schema<Infos>(
     played_at: { type: Date, index: true },
     blacklistedBy: {
       type: [String],
-      enum: ["artist"],
+      enum: [...BLACKLIST_REASONS],
       required: false,
       default: undefined,
     },
+    contextType: { type: String, required: false },
+    contextUri: { type: String, required: false },
+    playlistId: { type: String, required: false },
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );
@@ -37,6 +51,11 @@ export const InfosSchema = new Schema<Infos>(
 InfosSchema.index({ owner: 1, played_at: 1 });
 // Artist pages match every play an artist appears on (multikey index)
 InfosSchema.index({ owner: 1, artistIds: 1 });
+// Top playlists and the playlist blacklist only look at plays with a playlist
+InfosSchema.index(
+  { owner: 1, playlistId: 1 },
+  { partialFilterExpression: { playlistId: { $exists: true } } },
+);
 
 InfosSchema.virtual("track", {
   ref: "Track",
