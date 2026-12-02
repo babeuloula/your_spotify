@@ -674,6 +674,14 @@
       "label": "Number of items",
       "custom": "Custom",
       "custom_placeholder": "Custom amount"
+    },
+    "min_count": {
+      "label": "Minimum number of plays",
+      "helper": "Only songs listened at least this many times in the period (leave empty for no minimum)"
+    },
+    "messages": {
+      "no_tracks": "No song matches these criteria, nothing was added",
+      "error": "Could not add the songs to the playlist"
     }
   },
   "search": {

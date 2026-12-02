@@ -1,4 +1,6 @@
 import { api } from "../../../apis/api";
+import i18n from "../../../i18n";
+import { alertMessage } from "../message/reducer";
 import { myAsyncThunk } from "../../tools";
 import { Playlist, PlaylistContext } from "./types";
 
@@ -29,8 +31,17 @@ export const addToPlaylist = myAsyncThunk<void, AddToPlaylistPayload>(
         payload.context,
       );
       tapi.dispatch(fetchPlaylists()).catch(console.error);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
+      const noTracks = e?.response?.data?.code === "NO_TRACKS";
+      tapi.dispatch(
+        alertMessage({
+          level: noTracks ? "info" : "error",
+          message: i18n.t(
+            noTracks ? "playlist.messages.no_tracks" : "playlist.messages.error",
+          ),
+        }),
+      );
     }
   },
 );

@@ -674,6 +674,14 @@
       "label": "Nombre de titres",
       "custom": "Personnalisé",
       "custom_placeholder": "Nombre personnalisé"
+    },
+    "min_count": {
+      "label": "Nombre minimum d'écoutes",
+      "helper": "Uniquement les titres écoutés au moins ce nombre de fois sur la période (laissez vide pour ne pas fixer de minimum)"
+    },
+    "messages": {
+      "no_tracks": "Aucun titre ne correspond à ces critères, rien n'a été ajouté",
+      "error": "Impossible d'ajouter les titres à la playlist"
     }
   },
   "search": {

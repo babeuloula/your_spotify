@@ -536,6 +536,7 @@ const createPlaylistFromTop = z.object({
     ),
   }),
   nb: z.number(),
+  minCount: z.number().int().min(1).max(100_000).optional(),
 });
 
 const createPlaylistFromAffinity = z.object({
@@ -582,7 +583,7 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
   let playlistName = body.name;
   let spotifyIds: string[];
   if (body.type === "top") {
-    const { interval: intervalData, nb } = body;
+    const { interval: intervalData, nb, minCount } = body;
     const items = await getBest(
       ItemType.track,
       user,
@@ -590,6 +591,8 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
       intervalData.end,
       nb,
       0,
+      "desc",
+      minCount,
     );
     spotifyIds = items.map((item) => item.track.id);
     if (!playlistName) {
@@ -631,6 +634,11 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
       playlistName = `Your Spotify Playlist • ${DateFormatter.toDayMonthYear(user.settings.dateFormat, new Date())}`;
     }
     spotifyIds = uniq(body.songIds);
+  }
+  if (spotifyIds.length === 0) {
+    // e.g. no song reaches the minimum play count in the period
+    res.status(400).send({ code: "NO_TRACKS" });
+    return;
   }
   if (body.playlistId) {
     await client.addToPlaylist(body.playlistId, spotifyIds);
