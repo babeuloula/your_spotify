@@ -292,7 +292,10 @@ export class QueuedHttpClient {
       return;
     }
 
-    const data = await response.json();
+    // Some endpoints answer without a body (204 No Content, or an empty 200
+    // for some Spotify player commands)
+    const text = await response.text();
+    const data = text ? JSON.parse(text) : undefined;
     queueItem.resolve({
       data,
       status: response.status,

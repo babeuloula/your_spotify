@@ -6,6 +6,13 @@
   margin-bottom: 16px;
 }
 
+.title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
 .cover {
   border-radius: var(--radius);
 }

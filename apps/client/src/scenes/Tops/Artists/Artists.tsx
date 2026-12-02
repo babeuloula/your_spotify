@@ -6,6 +6,7 @@ import Header from "../../../components/Header";
 import Loader from "../../../components/Loader";
 import TitleCard from "../../../components/TitleCard";
 import { api } from "../../../services/apis/api";
+import { useFollowedArtists } from "../../../services/hooks/followedArtists";
 import { useInfiniteScroll } from "../../../services/hooks/scrolling";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import Artist from "./Artist";
@@ -24,6 +25,7 @@ export default function Artists() {
     undefined,
     order,
   );
+  const followed = useFollowedArtists(items.map((item) => item.artist.id));
 
   return (
     <div>
@@ -53,6 +55,7 @@ export default function Artists() {
                   key={item.artist.id}
                   rank={rank + 1}
                   artist={item.artist}
+                  followed={followed.has(item.artist.id)}
                   count={item.count}
                   totalCount={item.total_count}
                   duration={item.duration_ms}
