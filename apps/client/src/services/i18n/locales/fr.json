@@ -88,7 +88,8 @@
         },
         "retry": "Réessayer",
         "clean_up": "Nettoyer"
-      }
+      },
+      "zip_hint": "Vous pouvez aussi sélectionner directement l'archive .zip envoyée par Spotify, les fichiers d'historique en seront extraits."
     },
     "export_history": {
       "title": "Exporter l'historique",
@@ -473,7 +474,8 @@
       "already_importing": "Un import est déjà en cours sur ce compte",
       "init_failed": "L'initialisation a échoué, vos fichiers sont peut-être mal formatés",
       "cleaned_up": "Import nettoyé avec succès",
-      "cleanup_error": "Impossible de nettoyer votre import"
+      "cleanup_error": "Impossible de nettoyer votre import",
+      "no_files": "Aucun fichier d'historique d'écoute n'a été trouvé dans les fichiers sélectionnés"
     },
     "settings": {
       "server_unreachable": "L'application web ne parvient pas à communiquer avec le serveur",

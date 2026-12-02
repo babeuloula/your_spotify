@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   CircularProgress,
   FormControl,
@@ -44,8 +44,10 @@ export default function Importer() {
     [dispatch],
   );
 
+  // Always reload the list when the card is displayed: the stored one may be
+  // stale (import started or finished while on another page)
   useEffect(() => {
-    fetch().catch(console.error);
+    fetch(true).catch(console.error);
   }, [fetch]);
 
   const running = imports?.find((st) => st.status === "progress");
@@ -55,22 +57,28 @@ export default function Importer() {
 
   const isAtLeastOneImportRunning = Boolean(running);
 
-  const timeout = useRef<NodeJS.Timeout | undefined>(undefined);
-
+  // Poll the imports while one is running so that the progress updates live,
+  // and stop as soon as it is over (or the card is unmounted)
   useEffect(() => {
     if (!isAtLeastOneImportRunning) {
       return;
     }
+    let cancelled = false;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+
     async function refresh() {
       await fetch(true).catch(console.error);
-      timeout.current = setTimeout(refresh, REFRESH_IF_RUNNING_INTERVAL);
+      if (!cancelled) {
+        timeout = setTimeout(refresh, REFRESH_IF_RUNNING_INTERVAL);
+      }
     }
 
-    timeout.current = setTimeout(async () => {
-      await refresh();
-    }, REFRESH_IF_RUNNING_INTERVAL);
+    timeout = setTimeout(refresh, REFRESH_IF_RUNNING_INTERVAL);
 
-    return () => clearTimeout(timeout.current);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [fetch, isAtLeastOneImportRunning]);
 
   if (!imports) {
