@@ -18,6 +18,7 @@ import {
 import { SpotifyMe } from "../tools/apis/spotifyApi";
 import { get, getWithDefault } from "../tools/env";
 import { logger } from "../tools/logger";
+import { Metrics } from "../tools/metrics";
 import {
   logged,
   loginRateLimit,
@@ -140,6 +141,7 @@ router.get("/spotify/callback", withGlobalPreferences, async (req, res) => {
       spotifyAuthDate: new Date(),
       spotifyReauthRequired: false,
     });
+    Metrics.setReauthRequired(user._id.toString(), user.username, false);
     const privateData = await getPrivateData();
     if (!privateData?.jwtPrivateKey) {
       throw new Error("No private data found, cannot sign JWT");

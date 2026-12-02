@@ -8,6 +8,7 @@ import { HttpError } from "../tools/apis/queueHttpClient";
 import { SpotifyAPI } from "../tools/apis/spotifyApi";
 import { SpotifyReauthRequiredError } from "../tools/errors/Spotify";
 import { logger } from "../tools/logger";
+import { Metrics } from "../tools/metrics";
 import { retryPromise, wait } from "../tools/misc";
 import { getTracksAlbumsArtists, storeIterationOfLoop } from "./dbTools";
 
@@ -108,6 +109,7 @@ export const dbLoop = async () => {
         for (const us of users) {
           try {
             await loop(us);
+            Metrics.setSyncSucceeded(us._id.toString(), us.username);
           } catch (error) {
             logger.error(`[${us.username}]: Error during refresh`, error);
             if (error instanceof SpotifyReauthRequiredError) {

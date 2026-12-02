@@ -26,6 +26,13 @@ import { longWriteDbLock } from "./lock";
 import { logger } from "./logger";
 import { uniq } from "./misc";
 
+const isValidId = (id: string | null | undefined): id is string =>
+  typeof id === "string" && id.trim().length > 0;
+
+// Drops null, undefined and empty ids, Spotify answers 400 to them
+const validIds = (ids: (string | null | undefined)[]) =>
+  uniq(ids.filter(isValidId));
+
 export class Database {
   static async detectUpgrade() {
     if (getWithDefault("MONGO_NO_ADMIN_RIGHTS", false)) {
@@ -74,29 +81,40 @@ export class Database {
     }
     try {
       const allInfos = await getInfosWithoutTracks();
-      if (allInfos.length > 0) {
-        const trackIds = uniq(allInfos.map((e) => e.id));
+      const trackIds = validIds(allInfos.map((e) => e.id));
+      if (trackIds.length > 0) {
         logger.info(`Fixing missing tracks (${trackIds.join(",")})`);
         const tracks = await getTracks(user._id.toString(), trackIds);
         await storeTrackAlbumArtist({ tracks });
       }
       const allTracks = await getTracksWithoutAlbum();
-      if (allTracks.length > 0) {
-        const albumIds = uniq(allTracks.map((t) => t.album));
+      // A track can reference no album at all (null or empty), asking
+      // Spotify for an empty id fails the whole repair (upstream #426)
+      const tracksWithNoAlbumId = allTracks.filter((t) => !isValidId(t.album));
+      if (tracksWithNoAlbumId.length > 0) {
+        logger.warn(
+          `Tracks without any album id, cannot fix them: ${tracksWithNoAlbumId
+            .map((t) => t.id)
+            .join(",")}`,
+        );
+      }
+      const albumIds = validIds(allTracks.map((t) => t.album));
+      if (albumIds.length > 0) {
+        const tracksToFix = allTracks.filter((t) => isValidId(t.album));
         logger.info(
-          `Fixing missing albums for tracks ${allTracks.map((track) => track.id).join(",")} (${albumIds.join(",")})`,
+          `Fixing missing albums for tracks ${tracksToFix.map((track) => track.id).join(",")} (${albumIds.join(",")})`,
         );
         const albums = await getAlbums(user._id.toString(), albumIds);
         await storeTrackAlbumArtist({ albums });
       }
-      const artistIds = await getMissingArtistIds();
+      const artistIds = validIds(await getMissingArtistIds());
       if (artistIds.length > 0) {
         logger.info(`Fixing missing artists (${artistIds.join(",")})`);
         const artists = await getArtists(user._id.toString(), artistIds);
         await storeTrackAlbumArtist({ artists });
       }
-      if (allInfos.length > 0 || allTracks.length > 0 || artistIds.length > 0) {
-        const total = allInfos.length + allTracks.length + artistIds.length;
+      const total = trackIds.length + albumIds.length + artistIds.length;
+      if (total > 0) {
         logger.info(`Database fixed ${total} missing entries`);
       }
     } catch (e) {

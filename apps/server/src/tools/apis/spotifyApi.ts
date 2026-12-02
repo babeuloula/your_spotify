@@ -6,6 +6,7 @@ import { SpotifyArtist } from "../../database/schemas/artist";
 import { SpotifyTrack } from "../../database/schemas/track";
 import { SpotifyReauthRequiredError } from "../errors/Spotify";
 import { logger } from "../logger";
+import { Metrics } from "../metrics";
 import { chunk } from "../misc";
 import { spotifyProvider } from "../oauth/Provider";
 import { HttpError } from "./queueHttpClient";
@@ -32,6 +33,7 @@ export class SpotifyAPI {
       refreshToken: null,
       spotifyReauthRequired: true,
     });
+    Metrics.setReauthRequired(userId.toString(), username, true);
     return new SpotifyReauthRequiredError(username);
   }
 

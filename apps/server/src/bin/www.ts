@@ -6,6 +6,7 @@ import { fixRunningImportsAtStart } from "../database/queries/importer";
 import { dbLoop } from "../spotify/looper";
 import { get, getWithDefault } from "../tools/env";
 import { logger } from "../tools/logger";
+import { Metrics } from "../tools/metrics";
 
 export function startServer() {
   const port = getWithDefault("PORT", 8080);
@@ -49,6 +50,7 @@ export function startServer() {
       server.on("listening", onListening);
       fixRunningImportsAtStart().catch(logger.error);
       checkBlacklistConsistency().catch(logger.error);
+      Metrics.initFromDatabase().catch(logger.error);
       const domain = get("CLIENT_ENDPOINT");
       if (domain.toLowerCase().includes("spotify")) {
         logger.warn(
