@@ -14,6 +14,7 @@ import ImageTwoLines from "../../components/ImageTwoLines";
 import { msToDuration } from "../../services/stats";
 import s from "./index.module.css";
 import AlbumRank from "./AlbumRank";
+import AlbumTracklist from "./AlbumTracklist";
 
 interface AlbumStatsProps {
   stats: AlbumStatsResponse;
@@ -132,6 +133,9 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
                 </div>
               ))}
             </TitleCard>
+          </Grid>
+          <Grid size={{ xs: 12 }}>
+            <AlbumTracklist albumId={stats.album.id} />
           </Grid>
         </Grid>
       </div>

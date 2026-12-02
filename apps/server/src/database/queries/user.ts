@@ -12,6 +12,7 @@ import {
 import { Infos } from "../schemas/info";
 import { User } from "../schemas/user";
 import { EXPORT_BATCH_SIZE, NameCache } from "./lastfm";
+import { basicMatchUsers } from "./statsTools";
 
 export const getUserFromField = async <F extends keyof User>(
   field: F,
@@ -533,4 +534,45 @@ export const getViewableProfiles = async (viewer: User) => {
     profilePublic: user.settings?.profilePublic ?? false,
     plays: counts.find((count) => count._id.equals(user._id))?.count ?? 0,
   }));
+};
+
+// Listening time and number of plays over a period of the users who share
+// their stats (`profilePublic`) and of the viewer. Unlike the community list,
+// admins don't see private profiles here: the leaderboard is a comparison
+// between people who opted in, not an administration tool.
+export const getListeningLeaderboard = async (
+  viewer: User,
+  start: Date,
+  end: Date,
+) => {
+  const users = await UserModel.find(
+    { $or: [{ _id: viewer._id }, { "settings.profilePublic": true }] },
+    "username",
+  ).lean();
+  const totals = await InfosModel.aggregate<{
+    _id: Types.ObjectId;
+    count: number;
+    durationMs: number;
+  }>([
+    { $match: basicMatchUsers(users.map((user) => user._id), start, end) },
+    {
+      $group: {
+        _id: "$owner",
+        count: { $sum: 1 },
+        durationMs: { $sum: "$durationMs" },
+      },
+    },
+  ]);
+  return users
+    .map((user) => {
+      const total = totals.find((t) => t._id.equals(user._id));
+      return {
+        id: user._id.toString(),
+        username: user.username,
+        me: user._id.equals(viewer._id),
+        count: total?.count ?? 0,
+        durationMs: total?.durationMs ?? 0,
+      };
+    })
+    .sort((a, b) => b.durationMs - a.durationMs || b.count - a.count);
 };

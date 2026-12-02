@@ -7,6 +7,7 @@ import {
   ListItemButton,
   ListItemText,
 } from "@mui/material";
+import clsx from "clsx";
 import { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -21,6 +22,7 @@ import { setViewAs } from "../../services/redux/modules/user/reducer";
 import { selectViewAs } from "../../services/redux/modules/user/selector";
 import { useAppDispatch } from "../../services/redux/tools";
 import s from "./index.module.css";
+import Leaderboard from "./Leaderboard";
 
 function profileDetails(t: TFunction, profile: CommunityProfile) {
   const plays = t("community.plays", { count: profile.plays });
@@ -50,9 +52,9 @@ export default function Community() {
       <Header
         title={t("community.title")}
         subtitle={t("community.subtitle")}
-        hideInterval
       />
-      <div className={s.content}>
+      <div className={clsx(s.content, s.cards)}>
+        <Leaderboard />
         {!profiles && <CircularProgress className={s.loader} />}
         {profiles && (
           <TitleCard title={t("community.users")}>

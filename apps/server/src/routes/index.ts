@@ -7,6 +7,7 @@ import {
   changeSetting,
   getAllAdmins,
   getAllUsers,
+  getListeningLeaderboard,
   getUserFromField,
   getViewableProfiles,
   setUserAdmin,
@@ -24,10 +25,11 @@ import {
   optionalLoggedOrGuest,
   validate,
 } from "../tools/middleware";
+import { clearStatsCache, statsCache } from "../tools/statsCache";
 import { LoggedRequest, OptionalLoggedRequest } from "../tools/types";
 import { deleteUser } from "../tools/user";
 import { Version } from "../tools/version";
-import { toBoolean, toNumber } from "../tools/zod";
+import { toBoolean, toDate, toNumber } from "../tools/zod";
 
 export const router = Router();
 
@@ -101,6 +103,10 @@ router.post("/settings", logged, async (req, res) => {
   const payload = validate(req.body, settingsSchema);
 
   await changeSetting("_id", user._id, payload);
+  if (payload.profilePublic !== undefined) {
+    // The cached community leaderboards include or exclude this user
+    clearStatsCache();
+  }
   res.status(200).end();
 });
 
@@ -148,6 +154,27 @@ router.get("/community", logged, async (req, res) => {
   res.status(200).send(await getViewableProfiles(user));
 });
 
+const leaderboardSchema = z.object({
+  start: z.preprocess(toDate, z.date()),
+  end: z.preprocess(
+    toDate,
+    z.date().default(() => new Date()),
+  ),
+});
+
+// Only users who share their stats, plus the logged user. Not available to
+// guests nor through `viewAs` (`logged` only reads the session cookie).
+router.get(
+  "/community/leaderboard",
+  logged,
+  statsCache,
+  async (req, res) => {
+    const { user } = req as LoggedRequest;
+    const { start, end } = validate(req.query, leaderboardSchema);
+    res.status(200).send(await getListeningLeaderboard(user, start, end));
+  },
+);
+
 const setAdmin = z.object({ id: z.string() });
 
 const setAdminBody = z.object({ status: z.preprocess(toBoolean, z.boolean()) });
@@ -186,6 +213,8 @@ router.put("/rename", logged, async (req, res) => {
   const { newName } = validate(req.body, rename);
 
   await storeInUser("_id", user._id, { username: newName });
+  // Usernames are part of the cached community leaderboards
+  clearStatsCache();
   res.status(204).end();
 });
 
