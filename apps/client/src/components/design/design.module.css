@@ -183,8 +183,9 @@
 
 /* List row */
 .row {
+  --cover: 40px;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: var(--cover) minmax(0, 1fr) auto;
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-2) var(--space-5);
@@ -194,7 +195,52 @@
 }
 
 .withrank {
-  grid-template-columns: 28px 40px minmax(0, 1fr) auto;
+  grid-template-columns: 28px var(--cover) minmax(0, 1fr) auto;
+}
+
+.coverlarge {
+  --cover: 44px;
+}
+
+/* Grid columns: [rank] [cover] texts aside [actions] */
+.nocover {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.withrank.nocover {
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+}
+
+.withactions {
+  grid-template-columns: var(--cover) minmax(0, 1fr) auto auto;
+}
+
+.withrank.withactions {
+  grid-template-columns: 28px var(--cover) minmax(0, 1fr) auto auto;
+}
+
+.withrank.nocover.withactions {
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+}
+
+.rowactions {
+  display: flex;
+  align-items: center;
+  margin: -8px -8px -8px 0;
+}
+
+.titlelink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.titlelink:hover {
+  text-decoration: underline;
+}
+
+.titlelink:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .rowlink:hover {
@@ -208,6 +254,13 @@
 
 .rowhighlighted {
   background: var(--color-accent-subtle);
+}
+
+/* Touch: no callout nor text selection on long press */
+@media (hover: none) {
+  .row {
+    -webkit-touch-callout: none;
+  }
 }
 
 .rank {
@@ -227,8 +280,8 @@
 }
 
 .cover {
-  width: 40px;
-  height: 40px;
+  width: var(--cover);
+  height: var(--cover);
   border-radius: var(--radius-1);
   background-color: var(--color-skeleton);
   background-size: cover;
