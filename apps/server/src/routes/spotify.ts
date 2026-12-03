@@ -14,6 +14,7 @@ import {
   getAlbumDecades,
   getDayRepartition,
   getDiscovery,
+  getRanksOf,
   getWeekdayHourRepartition,
   getBestArtistsPer,
   getLongestListeningSession,
@@ -511,6 +512,37 @@ router.get("/top/albums", isLoggedOrGuest, async (req, res) => {
     offset,
     order,
   );
+  res.status(200).send(result);
+});
+
+const ranksSchema = z.object({
+  start: z.preprocess(toDate, z.date()),
+  end: z.preprocess(
+    toDate,
+    z.date().default(() => new Date()),
+  ),
+  ids: z
+    .string()
+    .transform((ids) => ids.split(",").filter(Boolean))
+    .pipe(z.array(z.string()).max(100)),
+});
+
+const rankItemTypes = {
+  songs: ItemType.track,
+  artists: ItemType.artist,
+  albums: ItemType.album,
+} as const;
+
+// Ranks of items over a period (the previous one, for the evolution)
+router.get("/top/:type/ranks", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { type } = validate(
+    req.params,
+    z.object({ type: z.enum(["songs", "artists", "albums"]) }),
+  );
+  const { start, end, ids } = validate(req.query, ranksSchema);
+
+  const result = await getRanksOf(rankItemTypes[type], user, start, end, ids);
   res.status(200).send(result);
 });
 

@@ -463,6 +463,18 @@ export const api = {
         album_artists: Artist[];
       }[]
     >("/spotify/top/albums", { start, end, nb, offset, order }),
+  // Rank of each item over a period, null when not listened then
+  getRanks: (
+    type: "songs" | "artists" | "albums",
+    start: Date,
+    end: Date,
+    ids: string[],
+  ) =>
+    get<Record<string, number | null>>(`/spotify/top/${type}/ranks`, {
+      start,
+      end,
+      ids: ids.join(","),
+    }),
   getBestGenres: (start: Date, end: Date, nb: number, offset: number) =>
     get<
       {

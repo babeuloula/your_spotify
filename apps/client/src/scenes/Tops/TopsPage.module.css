@@ -205,3 +205,24 @@
   background: var(--color-surface);
   color: var(--color-text);
 }
+
+/* Evolution of the rank against the previous period */
+.evolution {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.up {
+  color: var(--color-success);
+}
+
+.down {
+  color: var(--color-error);
+}
+
+.new {
+  font-weight: 600;
+  color: var(--color-accent);
+}
