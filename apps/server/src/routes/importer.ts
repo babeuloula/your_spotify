@@ -20,6 +20,7 @@ import {
   ImporterStateType,
   MAX_MIN_PLAYED_SECONDS,
 } from "../tools/importers/types";
+import { detectImportType } from "../tools/importers/detect";
 import {
   extractMatchingEntries,
   isZipFile,
@@ -42,23 +43,35 @@ const upload = multer({
   },
 });
 
+// Tried in this order when the archive has no file of the requested type
+const IMPORT_TYPES = Object.keys(zipEntryMatchers) as ImporterStateType[];
+
 // Uploaded zip archives (Spotify privacy export) are replaced by the history
-// files they contain, other files are kept as is
+// files they contain, other files are kept as is. The importer is then picked
+// from the content of the files: choosing the wrong kind of export in the
+// form must not make the import fail
 async function prepareImportFiles(
   files: Express.Multer.File[],
-  type: ImporterStateType,
+  requested: ImporterStateType,
 ) {
   const paths: string[] = [];
   try {
     for (const file of files) {
       if (await isZipFile(file.path)) {
-        paths.push(
-          ...(await extractMatchingEntries(
+        for (const type of [
+          requested,
+          ...IMPORT_TYPES.filter((t) => t !== requested),
+        ]) {
+          const extracted = await extractMatchingEntries(
             file.path,
             UPLOAD_DIR,
             zipEntryMatchers[type],
-          )),
-        );
+          );
+          paths.push(...extracted);
+          if (extracted.length > 0) {
+            break;
+          }
+        }
         await unlink(file.path).catch(() => {});
       } else {
         paths.push(file.path);
@@ -72,7 +85,13 @@ async function prepareImportFiles(
     );
     throw e;
   }
-  return paths;
+  const type = await detectImportType(paths, requested);
+  if (type !== requested) {
+    logger.info(
+      `Uploaded files look like a "${type}" export, not "${requested}": importing them as such`,
+    );
+  }
+  return { paths, type };
 }
 
 // Multipart fields sent along with the files (strings)
@@ -85,7 +104,7 @@ const uploadOptionsSchema = z.object({
     .optional(),
 });
 
-function startUploadImport(type: ImporterStateType) {
+function startUploadImport(requestedType: ImporterStateType) {
   return async (req: Request, res: Response) => {
     const { files, user } = req as LoggedRequest;
 
@@ -107,8 +126,9 @@ function startUploadImport(type: ImporterStateType) {
     }
 
     let paths: string[];
+    let type: ImporterStateType;
     try {
-      paths = await prepareImportFiles(files, type);
+      ({ paths, type } = await prepareImportFiles(files, requestedType));
     } catch (e) {
       logger.error("Could not extract the uploaded archive", e);
       res.status(400).send({ code: "IMPORT_INIT_FAILED" });
