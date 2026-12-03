@@ -31,14 +31,13 @@ export async function detectHistoryFileType(
 }
 
 /**
- * The importer to use for these files: the one their content matches when
- * they all agree, the requested one otherwise (an empty file, unknown or
- * mixed formats are left to the importer's own validation).
+ * The importer matching the content of these files when they all agree,
+ * null otherwise (no recognized file, or mixed kinds of export). Unknown
+ * files are left to the importer's own validation.
  */
 export async function detectImportType(
   paths: string[],
-  requested: ImporterStateType,
-): Promise<ImporterStateType> {
+): Promise<ImporterStateType | null> {
   const detected = new Set<ImporterStateType>();
   for (const path of paths) {
     const type = await detectHistoryFileType(path).catch(() => null);
@@ -47,5 +46,5 @@ export async function detectImportType(
     }
   }
   const [only] = detected;
-  return detected.size === 1 && only ? only : requested;
+  return detected.size === 1 && only ? only : null;
 }

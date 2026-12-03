@@ -1,60 +1,61 @@
 import { useState } from "react";
 import { Button, CircularProgress } from "@mui/material";
 import { Trans, useTranslation } from "react-i18next";
-import { startImportPrivacy } from "../../../../services/redux/modules/import/thunk";
+import { startImport } from "../../../../services/redux/modules/import/thunk";
 import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import s from "./index.module.css";
 
-interface PrivacyProps {
+interface UploadProps {
   // null when the value entered is invalid
   minPlayedSeconds: number | null;
 }
 
-export default function Privacy({ minPlayedSeconds }: PrivacyProps) {
+// Account data (StreamingHistory0.json, StreamingHistory_music_0.json),
+// extended streaming history (Streaming_History_Audio_2020.json) or the zip
+// archive sent by Spotify, extracted server-side. The kind of export is
+// detected by the server.
+function looksLikeHistoryFile(name: string) {
+  return (
+    name.startsWith("StreamingHistory") ||
+    name.startsWith("Streaming_History_Audio") ||
+    name.toLowerCase().endsWith(".zip")
+  );
+}
+
+export default function Upload({ minPlayedSeconds }: UploadProps) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [files, setFiles] = useState<FileList | null>(null);
   const [loading, setLoading] = useState(false);
 
   const onImport = async () => {
-    setLoading(true);
     if (!files) {
       return;
     }
+    setLoading(true);
     await dispatch(
-      startImportPrivacy({ files, minPlayedSeconds: minPlayedSeconds ?? undefined }),
+      startImport({ files, minPlayedSeconds: minPlayedSeconds ?? undefined }),
     );
     setLoading(false);
   };
 
-  const wrongFiles = (() => {
-    if (!files) {
-      return false;
-    }
-    return Array.from(Array(files.length).keys()).some(
-      (i) => {
-        const name = files.item(i)?.name ?? "";
-        // A zip archive is extracted server-side
-        return (
-          !name.startsWith("StreamingHistory") &&
-          !name.toLowerCase().endsWith(".zip")
-        );
-      },
-    );
-  })();
+  const wrongFiles =
+    files !== null &&
+    Array.from(files).some((file) => !looksLikeHistoryFile(file.name));
 
   return (
     <div>
       <Text className={s.import} size="normal">
         <Trans
-          i18nKey="settings.importer.privacy.description"
+          i18nKey="settings.importer.upload.description"
           components={{
             code: <code />,
+            br: <br />,
             link: (
               <a
                 target="_blank"
-                href="https://www.spotify.com/us/account/privacy/"
+                href="https://www.spotify.com/account/privacy/"
                 rel="noreferrer"
               />
             ),
@@ -74,19 +75,19 @@ export default function Privacy({ minPlayedSeconds }: PrivacyProps) {
           onChange={(ev) => setFiles(ev.target.files)}
         />
         <Button component="span">
-          {t("settings.importer.privacy.select_files")}
+          {t("settings.importer.upload.select_files")}
         </Button>
       </label>
       {files &&
-        Array.from(Array(files.length).keys()).map((i) => (
+        Array.from(files).map((file, i) => (
           <Text key={i} element="div" size="normal">
-            {files.item(i)?.name}
+            {file.name}
           </Text>
         ))}
       {wrongFiles && (
         <Text className={s.alert} size="normal">
           <Trans
-            i18nKey="settings.importer.privacy.wrong_files"
+            i18nKey="settings.importer.upload.wrong_files"
             components={{ code: <code /> }}
           />
         </Text>

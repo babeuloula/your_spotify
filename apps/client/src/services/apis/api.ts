@@ -474,7 +474,7 @@ export const api = {
     >("/spotify/top/playlists", { start, end, nb, offset }),
   getListenedPlaylists: () => get<ListenedPlaylist[]>("/playlist/listened"),
   getImports: () => get<ImporterState[]>("/imports"),
-  doImportPrivacy: (files: File[], minPlayedSeconds?: number) => {
+  doImport: (files: File[], minPlayedSeconds?: number) => {
     const formData = new FormData();
     if (minPlayedSeconds !== undefined) {
       formData.append("minPlayedSeconds", String(minPlayedSeconds));
@@ -482,19 +482,7 @@ export const api = {
     files.forEach((file) => {
       formData.append("imports", file);
     });
-    return axios.post("/import/privacy", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-  },
-  doImportFullPrivacy: (files: File[], minPlayedSeconds?: number) => {
-    const formData = new FormData();
-    if (minPlayedSeconds !== undefined) {
-      formData.append("minPlayedSeconds", String(minPlayedSeconds));
-    }
-    files.forEach((file) => {
-      formData.append("imports", file);
-    });
-    return axios.post("/import/full-privacy", formData, {
+    return axios.post("/import", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },

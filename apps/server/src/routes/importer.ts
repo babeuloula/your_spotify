@@ -44,24 +44,24 @@ const upload = multer({
 });
 
 // Tried in this order when the archive has no file of the requested type
-const IMPORT_TYPES = Object.keys(zipEntryMatchers) as ImporterStateType[];
+const IMPORT_TYPES: ImporterStateType[] = ["full-privacy", "privacy"];
 
 // Uploaded zip archives (Spotify privacy export) are replaced by the history
 // files they contain, other files are kept as is. The importer is then picked
-// from the content of the files: choosing the wrong kind of export in the
-// form must not make the import fail
+// from the content of the files, `requested` (legacy routes) is only a
+// fallback when it cannot be told
 async function prepareImportFiles(
   files: Express.Multer.File[],
-  requested: ImporterStateType,
+  requested: ImporterStateType | null,
 ) {
   const paths: string[] = [];
   try {
     for (const file of files) {
       if (await isZipFile(file.path)) {
-        for (const type of [
-          requested,
-          ...IMPORT_TYPES.filter((t) => t !== requested),
-        ]) {
+        const order = requested
+          ? [requested, ...IMPORT_TYPES.filter((t) => t !== requested)]
+          : IMPORT_TYPES;
+        for (const type of order) {
           const extracted = await extractMatchingEntries(
             file.path,
             UPLOAD_DIR,
@@ -85,13 +85,13 @@ async function prepareImportFiles(
     );
     throw e;
   }
-  const type = await detectImportType(paths, requested);
-  if (type !== requested) {
+  const detected = await detectImportType(paths);
+  if (detected && requested && detected !== requested) {
     logger.info(
-      `Uploaded files look like a "${type}" export, not "${requested}": importing them as such`,
+      `Uploaded files look like a "${detected}" export, not "${requested}": importing them as such`,
     );
   }
-  return { paths, type };
+  return { paths, type: detected ?? requested };
 }
 
 // Multipart fields sent along with the files (strings)
@@ -104,7 +104,7 @@ const uploadOptionsSchema = z.object({
     .optional(),
 });
 
-function startUploadImport(requestedType: ImporterStateType) {
+function startUploadImport(requestedType: ImporterStateType | null) {
   return async (req: Request, res: Response) => {
     const { files, user } = req as LoggedRequest;
 
@@ -126,7 +126,7 @@ function startUploadImport(requestedType: ImporterStateType) {
     }
 
     let paths: string[];
-    let type: ImporterStateType;
+    let type: ImporterStateType | null;
     try {
       ({ paths, type } = await prepareImportFiles(files, requestedType));
     } catch (e) {
@@ -136,6 +136,11 @@ function startUploadImport(requestedType: ImporterStateType) {
     }
     if (paths.length === 0) {
       res.status(400).send({ code: "NO_IMPORT_FILES" });
+      return;
+    }
+    if (!type) {
+      await Promise.all(paths.map((path) => unlink(path).catch(() => {})));
+      res.status(400).send({ code: "UNRECOGNIZED_IMPORT_FILES" });
       return;
     }
 
@@ -156,6 +161,16 @@ function startUploadImport(requestedType: ImporterStateType) {
   };
 }
 
+// The kind of export is detected from the uploaded files
+router.post(
+  "/import",
+  logged,
+  notAlreadyImporting,
+  upload.array("imports", 50),
+  startUploadImport(null),
+);
+
+// Legacy routes, the requested kind is only used when it cannot be detected
 router.post(
   "/import/privacy",
   logged,
