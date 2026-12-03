@@ -196,24 +196,30 @@
       "error": "Could not load the server logs"
     }
   },
-  "sider": {
+  "nav": {
+    "label": "Main navigation",
     "general": "General",
     "home": "Home",
-    "longest_sessions": "Longest sessions",
+    "sessions": "Longest sessions",
     "wrapped": "Wrapped",
     "all_stats": "All stats",
     "tops": "Tops",
-    "top_songs": "Top songs",
-    "top_artists": "Top artists",
-    "top_albums": "Top albums",
-    "top_genres": "Top genres",
-    "top_playlists": "Top playlists",
-    "with_people": "With people",
+    "songs": "Songs",
+    "artists": "Artists",
+    "albums": "Albums",
+    "genres": "Genres",
+    "playlists": "Playlists",
+    "with_others": "With others",
+    "community": "Community",
     "affinity": "Affinity",
-    "settings_category": "Settings",
-    "share": "Share this page",
     "settings": "Settings",
-    "logout": "Logout",
+    "logout": "Log out",
+    "share": "Share this page",
+    "stats": "Stats",
+    "search": "Search",
+    "more": "More"
+  },
+  "sider": {
     "no_public_token": "No public token generated, go to the settings page to generate one",
     "copied_share_link": "Copied current page to clipboard with public token",
     "update_available": "An update is available"

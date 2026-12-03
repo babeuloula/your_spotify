@@ -1,8 +1,9 @@
-import React, { useState } from "react";
-import { Button, Drawer } from "@mui/material";
+import React, { useEffect, useRef, useState } from "react";
+import { Button } from "@mui/material";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
+import { getVersion } from "../../services/redux/modules/settings/thunk";
 import { setViewAs } from "../../services/redux/modules/user/reducer";
 import {
   selectPublicToken,
@@ -12,66 +13,81 @@ import { useAppDispatch } from "../../services/redux/tools";
 import PlayerBar from "../PlayerBar";
 import Text from "../Text";
 import s from "./index.module.css";
-import Sider from "./Sider";
-import { LayoutContext } from "./LayoutContext";
+import MobileNav from "./MobileNav";
+import Sidebar from "./Sidebar";
 import { useSider } from "./useSider";
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
+/** Height of an element, kept up to date */
+function useHeight<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [height, setHeight] = useState(0);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) {
+      return undefined;
+    }
+    const observer = new ResizeObserver(() =>
+      setHeight(element.getBoundingClientRect().height),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, height] as const;
+}
+
 export default function Layout({ children }: LayoutProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const { siderAllowed, siderIsDrawer } = useSider();
+  const dispatch = useAppDispatch();
+  // Mobile below 900 px: tab bar at the bottom instead of the sidebar
+  const { siderAllowed, siderIsDrawer: mobile } = useSider();
+  const [dockRef, dockHeight] = useHeight<HTMLDivElement>();
 
   const publicToken = useSelector(selectPublicToken);
   const viewAs = useSelector(selectViewAs);
-  const dispatch = useAppDispatch();
 
-  const layoutContextValue = {
-    openDrawer: () => setOpen(true),
-    closeDrawer: () => setOpen(false),
-  };
+  useEffect(() => {
+    dispatch(getVersion()).catch(console.error);
+  }, [dispatch]);
+
+  const withSidebar = siderAllowed && !mobile;
 
   return (
-    <LayoutContext.Provider value={layoutContextValue}>
-      <div className={s.root}>
-        {siderAllowed && siderIsDrawer && (
-          <Drawer open={open} anchor="left" onClose={() => setOpen(false)}>
-            <Sider isDrawer />
-          </Drawer>
+    <div
+      className={clsx(s.root, withSidebar && s.withsidebar)}
+      // The end of the page stays reachable above the fixed bottom dock
+      style={{ "--dock-height": `${dockHeight}px` } as React.CSSProperties}>
+      {withSidebar && <Sidebar />}
+      <main className={s.content}>
+        {publicToken && (
+          <div className={s.banner}>
+            <Text size="normal">{t("layout.viewing_as_guest")}</Text>
+          </div>
         )}
-        <section className={s.sider}>
-          {siderAllowed && !siderIsDrawer && <Sider />}
-        </section>
-        <section
-          className={clsx({
-            [s.content]: true,
-            [s.contentdrawer]: siderAllowed && !siderIsDrawer,
-          })}>
-          {publicToken && (
-            <div className={s.publictoken}>
-              <Text size="normal">{t("layout.viewing_as_guest")}</Text>
-            </div>
-          )}
-          {viewAs && (
-            <div className={s.viewas}>
-              <Text size="normal">
-                {t("community.viewing_as", { username: viewAs.username })}
-              </Text>
-              <Button size="small" onClick={() => dispatch(setViewAs(null))}>
-                {t("community.back_to_mine")}
-              </Button>
-            </div>
-          )}
-          {/* Remount the page so its data is fetched again for the new user */}
-          <React.Fragment key={viewAs?.id ?? "self"}>
-            {children}
-          </React.Fragment>
-          <PlayerBar withSider={siderAllowed && !siderIsDrawer} />
-        </section>
-      </div>
-    </LayoutContext.Provider>
+        {viewAs && (
+          <div className={s.banner}>
+            <Text size="normal">
+              {t("community.viewing_as", { username: viewAs.username })}
+            </Text>
+            <Button size="small" onClick={() => dispatch(setViewAs(null))}>
+              {t("community.back_to_mine")}
+            </Button>
+          </div>
+        )}
+        {/* Remount the page so its data is fetched again for the new user */}
+        <React.Fragment key={viewAs?.id ?? "self"}>{children}</React.Fragment>
+      </main>
+      {siderAllowed && (
+        <div ref={dockRef} className={s.dock}>
+          <PlayerBar />
+          {mobile && <MobileNav />}
+        </div>
+      )}
+    </div>
   );
 }

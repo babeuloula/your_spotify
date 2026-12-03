@@ -1,41 +1,46 @@
-.spacer {
-  height: 60px;
-}
-
 .root {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  background-color: var(--background);
-  border-top: 1px solid var(--divider);
-}
-
-.withsider {
-  left: 250px;
-}
-
-.progress {
-  height: 2px !important;
-}
-
-.content {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: var(--space-3);
   align-items: center;
-  gap: 12px;
-  height: 58px;
-  padding: 0 16px;
+  min-height: var(--miniplayer-height);
+  padding: 6px var(--space-2) 6px var(--space-3);
+  background: var(--color-surface-raised);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Progress of the track, on the top edge */
+.progress {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  height: 2px;
+  background: var(--color-accent);
+  transition: width 1s linear;
 }
 
 .cover {
-  flex-shrink: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-1);
+  object-fit: cover;
 }
 
 .texts {
-  flex: 1 1 auto;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 500;
+}
+
+.sub {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--color-text-secondary);
 }
 
 .link {
@@ -47,24 +52,39 @@
   text-decoration: underline;
 }
 
-.time {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-}
-
 .controls {
   display: flex;
-  align-items: center;
-  flex-shrink: 0;
 }
 
-@media screen and (max-width: 600px) {
-  .content {
-    gap: 8px;
-    padding: 0 8px;
-  }
+.control {
+  width: var(--hit-min);
+  height: var(--hit-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
 
-  .time {
-    display: none;
+.control:hover {
+  background: var(--color-surface);
+}
+
+.control:disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress {
+    transition: none;
   }
 }

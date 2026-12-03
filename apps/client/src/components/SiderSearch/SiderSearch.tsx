@@ -17,6 +17,10 @@ interface SiderSearchProps {
   onAlbumClick?: (album: Album) => void;
   inputClassname?: string;
   showShortcut: boolean;
+  /** No search field: the search is opened from elsewhere (open prop) */
+  hideInput?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export default function SiderSearch({
@@ -25,6 +29,9 @@ export default function SiderSearch({
   onAlbumClick,
   inputClassname,
   showShortcut,
+  hideInput,
+  open: controlledOpen,
+  onOpenChange,
 }: SiderSearchProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
@@ -33,7 +40,12 @@ export default function SiderSearch({
     api.search,
     search,
   );
-  const [open, setOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = (value: boolean) => {
+    setLocalOpen(value);
+    onOpenChange?.(value);
+  };
 
   if (showShortcut) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
@@ -68,15 +80,17 @@ export default function SiderSearch({
 
   return (
     <>
-      <div
-        className={clsx(s.input, inputClassname)}
-        role="button"
-        onClick={() => setOpen(true)}>
-        {t("search.button")}
-        {showShortcut && (
-          <AbsoluteShortcut sequence="Meta+k" right={8} top={8} />
-        )}
-      </div>
+      {!hideInput && (
+        <button
+          type="button"
+          className={clsx(s.input, inputClassname)}
+          onClick={() => setOpen(true)}>
+          {t("search.button")}
+          {showShortcut && (
+            <AbsoluteShortcut sequence="Meta+k" right={8} top={8} />
+          )}
+        </button>
+      )}
 
       <div
         ref={wrapperRef}
@@ -100,7 +114,7 @@ export default function SiderSearch({
           slotProps={{
             paper: {
               style: {
-                borderRadius: 20,
+                borderRadius: 14,
                 overflow: "hidden",
                 width: "min(600px, 95vw)",
               },

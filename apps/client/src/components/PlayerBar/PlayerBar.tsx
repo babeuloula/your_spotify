@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, PlayArrow, SkipNext, SkipPrevious } from "@mui/icons-material";
-import { IconButton, LinearProgress } from "@mui/material";
+import { Pause, Play, SkipBack, SkipForward } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -17,7 +16,6 @@ import {
   useSpotifyScopeHint,
 } from "../../services/spotifyScopes";
 import IdealImage from "../IdealImage";
-import Text from "../Text";
 import s from "./index.module.css";
 
 const POLL_PLAYING_MS = 7_000;
@@ -47,11 +45,7 @@ const currentProgress = ({ player, receivedAt }: Snapshot, now: number) =>
     player.progressMs + (player.isPlaying ? Math.max(0, now - receivedAt) : 0),
   );
 
-interface PlayerBarContentProps {
-  withSider: boolean;
-}
-
-function PlayerBarContent({ withSider }: PlayerBarContentProps) {
+function PlayerBarContent() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const showScopeHint = useSpotifyScopeHint();
@@ -214,106 +208,99 @@ function PlayerBarContent({ withSider }: PlayerBarContentProps) {
   const artists = track.artists.map((artist) => artist.name).join(", ");
 
   return (
-    <>
-      {/* Keeps the end of the page reachable above the fixed bar */}
-      <div className={s.spacer} />
-      <div
-        className={clsx(s.root, withSider && s.withsider)}
-        role="region"
-        aria-label={t("player.label")}>
-        <LinearProgress
-          variant="determinate"
-          value={percent}
-          className={s.progress}
-        />
-        <div className={s.content}>
-          <IdealImage
-            images={track.album.images}
-            size={40}
-            width={40}
-            height={40}
-            className={s.cover}
-            alt={t("player.cover_alt")}
-          />
-          <div
-            className={s.texts}
-            title={
-              player.device
-                ? t("player.on_device", { device: player.device.name })
-                : undefined
-            }>
-            <Text size="normal" element="div" className="otext">
-              {track.known && track.id ? (
-                <Link to={`/song/${track.id}`} className={s.link}>
-                  {track.name}
-                </Link>
-              ) : (
-                track.name
-              )}
-            </Text>
-            <Text size="small" element="div" greyed className="otext">
-              {artists}
-            </Text>
-          </div>
-          <Text size="small" greyed className={s.time}>
-            {formatTime(progress)} / {formatTime(track.durationMs)}
-          </Text>
-          {!controlsHidden && (
-            <div className={s.controls}>
-              <IconButton
-                size="small"
-                aria-label={t("player.previous")}
-                title={t("player.previous")}
-                disabled={disallows.skippingPrev}
-                onClick={() => sendCommand("previous")}>
-                <SkipPrevious />
-              </IconButton>
-              {player.isPlaying ? (
-                <IconButton
-                  aria-label={t("player.pause")}
-                  title={t("player.pause")}
-                  disabled={disallows.pausing}
-                  onClick={() => sendCommand("pause")}>
-                  <Pause />
-                </IconButton>
-              ) : (
-                <IconButton
-                  aria-label={t("player.play")}
-                  title={t("player.play")}
-                  disabled={disallows.resuming}
-                  onClick={() => sendCommand("play")}>
-                  <PlayArrow />
-                </IconButton>
-              )}
-              <IconButton
-                size="small"
-                aria-label={t("player.next")}
-                title={t("player.next")}
-                disabled={disallows.skippingNext}
-                onClick={() => sendCommand("next")}>
-                <SkipNext />
-              </IconButton>
-            </div>
+    <div
+      className={s.root}
+      role="region"
+      aria-label={t("player.label")}>
+      <span
+        className={s.progress}
+        style={{ width: `${percent}%` }}
+        aria-hidden="true"
+      />
+      <IdealImage
+        images={track.album.images}
+        size={40}
+        width={40}
+        height={40}
+        className={s.cover}
+        alt={t("player.cover_alt")}
+      />
+      <span
+        className={s.texts}
+        title={
+          player.device
+            ? t("player.on_device", { device: player.device.name })
+            : undefined
+        }>
+        <span className={clsx("tr", s.name)}>
+          {track.known && track.id ? (
+            <Link to={`/song/${track.id}`} className={s.link}>
+              {track.name}
+            </Link>
+          ) : (
+            track.name
           )}
-        </div>
-      </div>
-    </>
+        </span>
+        <span className={clsx("tr tn", s.sub)}>
+          {artists} · {formatTime(progress)} / {formatTime(track.durationMs)}
+        </span>
+      </span>
+      {!controlsHidden && (
+        <span className={s.controls}>
+          <button
+            type="button"
+            className={s.control}
+            aria-label={t("player.previous")}
+            title={t("player.previous")}
+            disabled={disallows.skippingPrev}
+            onClick={() => sendCommand("previous")}>
+            <SkipBack size={20} weight="fill" aria-hidden />
+          </button>
+          {player.isPlaying ? (
+            <button
+              type="button"
+              className={s.control}
+              aria-label={t("player.pause")}
+              title={t("player.pause")}
+              disabled={disallows.pausing}
+              onClick={() => sendCommand("pause")}>
+              <Pause size={24} weight="fill" aria-hidden />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={s.control}
+              aria-label={t("player.play")}
+              title={t("player.play")}
+              disabled={disallows.resuming}
+              onClick={() => sendCommand("play")}>
+              <Play size={24} weight="fill" aria-hidden />
+            </button>
+          )}
+          <button
+            type="button"
+            className={s.control}
+            aria-label={t("player.next")}
+            title={t("player.next")}
+            disabled={disallows.skippingNext}
+            onClick={() => sendCommand("next")}>
+            <SkipForward size={20} weight="fill" aria-hidden />
+          </button>
+        </span>
+      )}
+    </div>
   );
-}
-
-interface PlayerBarProps {
-  // The fixed sider is displayed on the left
-  withSider: boolean;
 }
 
 // What the logged user is listening to on Spotify, with basic controls.
 // Not shown to guests, nor when nothing is playing.
-export default function PlayerBar({ withSider }: PlayerBarProps) {
+// Placed by the layout, at the bottom of the screen.
+export default function PlayerBar() {
   const user = useSelector(selectUser);
   const isPublic = useSelector(selectIsPublic);
 
   if (!user || user.isGuest || isPublic) {
     return null;
   }
-  return <PlayerBarContent withSider={withSider} />;
+  return <PlayerBarContent />;
 }
