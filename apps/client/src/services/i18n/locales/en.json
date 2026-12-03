@@ -674,18 +674,16 @@
   "tops": {
     "songs": {
       "title": "Top songs",
-      "subtitle": "Here are the songs you listened to the most",
-      "subtitle_asc": "Here are the songs you listened to the least (among those listened to at least once over this period)"
+      "summary_one": "{{songs}} different songs · {{plays}} play",
+      "summary_other": "{{songs}} different songs · {{plays}} plays"
     },
     "artists": {
       "title": "Top artists",
-      "subtitle": "Here are the artists you listened to the most",
-      "subtitle_asc": "Here are the artists you listened to the least (among those listened to at least once over this period)"
+      "summary_one": "{{artists}} different artist · {{time}}",
+      "summary_other": "{{artists}} different artists · {{time}}"
     },
     "albums": {
-      "title": "Top albums",
-      "subtitle": "Here are the albums you listened to the most",
-      "subtitle_asc": "Here are the albums you listened to the least (among those listened to at least once over this period)"
+      "title": "Top albums"
     },
     "order": {
       "label": "Sort order",
@@ -694,22 +692,17 @@
     },
     "genres": {
       "title": "Top genres",
-      "subtitle": "Here are the genres you listened to the most. A play counts for every genre of its main artist.",
-      "empty": "No genre found for this period. Genres come from Spotify and are not available for every artist."
-    },
-    "columns": {
-      "title": "Title",
-      "album_name": "Album name",
-      "artist_name": "Artist name",
-      "genres": "Genres",
-      "genre": "Genre",
-      "top_artists": "Top artists",
-      "duration": "Duration",
-      "count": "Count",
-      "total": "Total"
+      "empty": "No genre found for this period. Genres come from Spotify and are not available for every artist.",
+      "notice": "A play counts for every genre of its main artist."
     },
     "album_cover": "Album cover",
-    "artist_cover": "Artist cover"
+    "artist_cover": "Artist cover",
+    "title": "Tops",
+    "tabs": "Rankings",
+    "sort_plays": "Plays",
+    "show_next": "Show the next {{count}}",
+    "plays_time_one": "{{plays}} play · {{time}}",
+    "plays_time_other": "{{plays}} plays · {{time}}"
   },
   "artist": {
     "loading": "Loading your stats",

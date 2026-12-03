@@ -1,5 +1,11 @@
 import { debounce, useMediaQuery } from "@mui/material";
-import { RefObject, TouchEvent, useEffect, useRef, useState } from "react";
+import {
+  MouseEvent,
+  RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { detailIntervalToQuery } from "../intervals";
@@ -146,26 +152,47 @@ export function useMobile(): [boolean, boolean, boolean] {
   ];
 }
 
-export function useLongPress(callback: () => void, ms = 300) {
+/**
+ * Long press on touch screens. A tap still goes through (links, buttons):
+ * only the click that follows a long press is swallowed.
+ */
+export function useLongPress(callback: () => void, ms = 400) {
   const currentTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
+  const fired = useRef(false);
 
   function stop() {
-    document.removeEventListener("scroll", stop);
+    document.removeEventListener("scroll", stop, true);
     clearTimeout(currentTimeout.current);
     currentTimeout.current = undefined;
   }
 
-  function start(event: TouchEvent<HTMLDivElement>) {
-    document.addEventListener("scroll", stop);
-    event.preventDefault();
-    event.stopPropagation();
+  function start() {
+    fired.current = false;
+    document.addEventListener("scroll", stop, true);
     clearTimeout(currentTimeout.current);
-    currentTimeout.current = setTimeout(callback, ms);
+    currentTimeout.current = setTimeout(() => {
+      fired.current = true;
+      currentTimeout.current = undefined;
+      callback();
+    }, ms);
   }
 
-  return { onTouchStart: start, onTouchEnd: stop };
+  function onClickCapture(event: MouseEvent) {
+    if (fired.current) {
+      fired.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  return {
+    onTouchStart: start,
+    onTouchEnd: stop,
+    onTouchMove: stop,
+    onClickCapture,
+  };
 }
 
 export function useBooleanState(): [boolean, () => void, () => void] {

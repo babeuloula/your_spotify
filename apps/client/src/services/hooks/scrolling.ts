@@ -31,9 +31,13 @@ export function useInfiniteScroll<T>(
   filter?: (item: T) => boolean,
   // Any other value the list depends on: changing it reloads from scratch
   resetKey?: unknown,
+  // Loads pages until the screen is filled (infinite scroll). Off for the
+  // lists loaded with a "show more" button.
+  autoFill = true,
 ) {
   const [items, setItems] = useState<T[]>([]);
   const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [autoFillCycle, setAutoFillCycle] = useState(0);
 
   const ref = useRef<(force?: boolean) => Promise<void>>(async () => {});
@@ -49,6 +53,7 @@ export function useInfiniteScroll<T>(
 
     const generation = generationRef.current;
     isFetchingRef.current = true;
+    setLoading(true);
     try {
       const result = await call(
         interval.start,
@@ -79,6 +84,7 @@ export function useInfiniteScroll<T>(
     } finally {
       if (generation === generationRef.current) {
         isFetchingRef.current = false;
+        setLoading(false);
       }
     }
   };
@@ -104,7 +110,7 @@ export function useInfiniteScroll<T>(
   }, [interval, resetKey]);
 
   useEffect(() => {
-    if (autoFillCycle === 0 || !hasMore) return;
+    if (!autoFill || autoFillCycle === 0 || !hasMore) return;
     if (isFetchingRef.current) return;
     if (isSentinelClear()) return;
 
@@ -114,7 +120,7 @@ export function useInfiniteScroll<T>(
     }, 0);
 
     return () => clearTimeout(timeout);
-  }, [autoFillCycle, hasMore]);
+  }, [autoFill, autoFillCycle, hasMore]);
 
   // Removes items that were deleted server side, keeping the scroll position.
   // The offset of the next page is shifted accordingly.
@@ -129,5 +135,5 @@ export function useInfiniteScroll<T>(
     setAutoFillCycle((prev) => prev + 1);
   };
 
-  return { items, hasMore, onNext, removeItems };
+  return { items, hasMore, loading, onNext, removeItems };
 }

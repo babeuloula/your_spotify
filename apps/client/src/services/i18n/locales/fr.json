@@ -674,18 +674,16 @@
   "tops": {
     "songs": {
       "title": "Top titres",
-      "subtitle": "Voici les titres que vous avez le plus écoutés",
-      "subtitle_asc": "Voici les titres que vous avez le moins écoutés (parmi ceux écoutés au moins une fois sur cette période)"
+      "summary_one": "{{songs}} titres différents · {{plays}} écoute",
+      "summary_other": "{{songs}} titres différents · {{plays}} écoutes"
     },
     "artists": {
       "title": "Top artistes",
-      "subtitle": "Voici les artistes que vous avez le plus écoutés",
-      "subtitle_asc": "Voici les artistes que vous avez le moins écoutés (parmi ceux écoutés au moins une fois sur cette période)"
+      "summary_one": "{{artists}} artiste différent · {{time}}",
+      "summary_other": "{{artists}} artistes différents · {{time}}"
     },
     "albums": {
-      "title": "Top albums",
-      "subtitle": "Voici les albums que vous avez le plus écoutés",
-      "subtitle_asc": "Voici les albums que vous avez le moins écoutés (parmi ceux écoutés au moins une fois sur cette période)"
+      "title": "Top albums"
     },
     "order": {
       "label": "Ordre de tri",
@@ -694,22 +692,17 @@
     },
     "genres": {
       "title": "Top genres",
-      "subtitle": "Voici les genres que vous avez le plus écoutés. Une écoute compte pour chaque genre de son artiste principal.",
-      "empty": "Aucun genre trouvé pour cette période. Les genres proviennent de Spotify et ne sont pas disponibles pour tous les artistes."
-    },
-    "columns": {
-      "title": "Titre",
-      "album_name": "Nom de l'album",
-      "artist_name": "Nom de l'artiste",
-      "genres": "Genres",
-      "genre": "Genre",
-      "top_artists": "Artistes principaux",
-      "duration": "Durée",
-      "count": "Écoutes",
-      "total": "Total"
+      "empty": "Aucun genre trouvé pour cette période. Les genres proviennent de Spotify et ne sont pas disponibles pour tous les artistes.",
+      "notice": "Une écoute compte pour chaque genre de son artiste principal."
     },
     "album_cover": "Pochette de l'album",
-    "artist_cover": "Photo de l'artiste"
+    "artist_cover": "Photo de l'artiste",
+    "title": "Tops",
+    "tabs": "Classements",
+    "sort_plays": "Écoutes",
+    "show_next": "Afficher les {{count}} suivants",
+    "plays_time_one": "{{plays}} écoute · {{time}}",
+    "plays_time_other": "{{plays}} écoutes · {{time}}"
   },
   "artist": {
     "loading": "Chargement de vos statistiques",
