@@ -192,6 +192,7 @@ export function IntervalSelector({
         className={s.header}
         aria-label={ariaLabel}
         aria-haspopup="dialog"
+        data-period-trigger
         onClick={() => setListOpen(true)}>
         <span className={s.headertexts}>
           <span className={clsx("d tr", s.headerlabel)}>{label}</span>
@@ -210,6 +211,7 @@ export function IntervalSelector({
         className={s.compact}
         aria-label={ariaLabel}
         aria-haspopup="dialog"
+        data-period-trigger
         onClick={() => setListOpen(true)}>
         <span className="tr">{label}</span>
         {/* A custom range already shows its dates as label */}
