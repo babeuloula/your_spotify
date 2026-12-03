@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Button } from "@mui/material";
 import clsx from "clsx";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { getVersion } from "../../services/redux/modules/settings/thunk";
 import { setViewAs } from "../../services/redux/modules/user/reducer";
@@ -11,7 +10,6 @@ import {
 } from "../../services/redux/modules/user/selector";
 import { useAppDispatch } from "../../services/redux/tools";
 import PlayerBar from "../PlayerBar";
-import Text from "../Text";
 import s from "./index.module.css";
 import MobileNav from "./MobileNav";
 import Sidebar from "./Sidebar";
@@ -57,6 +55,14 @@ export default function Layout({ children }: LayoutProps) {
 
   const withSidebar = siderAllowed && !mobile;
 
+  // On <html> too: toasts and sheets are rendered outside of the layout
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--dock-height",
+      `${siderAllowed ? dockHeight : 0}px`,
+    );
+  }, [dockHeight, siderAllowed]);
+
   return (
     <div
       className={clsx(s.root, withSidebar && s.withsidebar)}
@@ -65,18 +71,27 @@ export default function Layout({ children }: LayoutProps) {
       {withSidebar && <Sidebar />}
       <main className={s.content}>
         {publicToken && (
-          <div className={s.banner}>
-            <Text size="normal">{t("layout.viewing_as_guest")}</Text>
+          <div role="status" className={s.banner}>
+            <span className={clsx("tr", s.bannertext)}>
+              {t("layout.viewing_as_guest")}
+            </span>
           </div>
         )}
         {viewAs && (
-          <div className={s.banner}>
-            <Text size="normal">
-              {t("community.viewing_as", { username: viewAs.username })}
-            </Text>
-            <Button size="small" onClick={() => dispatch(setViewAs(null))}>
-              {t("community.back_to_mine")}
-            </Button>
+          <div role="status" className={s.banner}>
+            <span className={clsx("tr", s.bannertext)}>
+              <Trans
+                i18nKey="community.viewing_profile"
+                values={{ username: viewAs.username }}
+                components={{ strong: <strong /> }}
+              />
+            </span>
+            <button
+              type="button"
+              className={s.bannerbutton}
+              onClick={() => dispatch(setViewAs(null))}>
+              {t("community.my_profile")}
+            </button>
           </div>
         )}
         {/* Remount the page so its data is fetched again for the new user */}

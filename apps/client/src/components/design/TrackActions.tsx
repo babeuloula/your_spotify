@@ -2,22 +2,16 @@ import { useRef, useState } from "react";
 import { Popover } from "@mui/material";
 import { DotsThree } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
-import { useIsGuest } from "../../services/hooks/hooks";
 import { Track } from "../../services/types";
-import { MenuTitle } from "../MenuTitle/MenuTitle";
 import TrackOptionsContent from "../TrackOptionsContent";
 import s from "./detail.module.css";
 
 /** Round "⋯" button of a song page: play, queue, add to a playlist */
 export default function TrackActions({ track }: { track: Track }) {
   const { t } = useTranslation();
-  const isGuest = useIsGuest();
   const ref = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 
-  if (isGuest) {
-    return null;
-  }
   return (
     <>
       <button
@@ -34,8 +28,11 @@ export default function TrackActions({ track }: { track: Track }) {
         onClose={() => setOpen(false)}
         anchorEl={ref.current}
         anchorOrigin={{ horizontal: "left", vertical: "bottom" }}>
-        <MenuTitle>{track.name}</MenuTitle>
-        <TrackOptionsContent track={track} onClose={() => setOpen(false)} />
+        <TrackOptionsContent
+          variant="menu"
+          track={track}
+          onClose={() => setOpen(false)}
+        />
       </Popover>
     </>
   );

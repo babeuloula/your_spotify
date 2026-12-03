@@ -295,7 +295,9 @@
     "you": "· you",
     "top_artist": "#1: {{name}}",
     "others": "Other profiles",
-    "affinity_cta": "Compare your tastes with {{names}}…"
+    "affinity_cta": "Compare your tastes with {{names}}…",
+    "viewing_profile": "You are viewing the profile of <strong>{{username}}</strong>",
+    "my_profile": "My profile"
   },
   "logout": {
     "in_progress": "You are being logged out"
@@ -357,7 +359,8 @@
     "no_data": "No data",
     "unknown_artist": "Unknown artist",
     "unknown_album": "Unknown album",
-    "unknown_track": "Unknown track"
+    "unknown_track": "Unknown track",
+    "close": "Close"
   },
   "home": {
     "title": "Home",
@@ -957,7 +960,11 @@
       "queued": "Added to your queue",
       "queue_no_active_device": "Could not add the song to the queue, no active player detected",
       "queue_error": "Could not add the song to the queue"
-    }
+    },
+    "see_artist": "See the artist",
+    "blacklist_named": "Blacklist {{name}}",
+    "unblacklist_named": "Remove {{name}} from the blacklist",
+    "label": "Actions on {{name}}"
   },
   "blacklist": {
     "action": "Blacklist",
