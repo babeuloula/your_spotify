@@ -594,15 +594,37 @@ export const getListeningLeaderboard = async (
       },
     },
   ]);
+  // Most listened artist of each user over the period
+  const tops = await InfosModel.aggregate<{
+    _id: Types.ObjectId;
+    artistId: string;
+  }>([
+    { $match: basicMatchUsers(users.map((user) => user._id), start, end) },
+    {
+      $group: {
+        _id: { owner: "$owner", artist: "$primaryArtistId" },
+        durationMs: { $sum: "$durationMs" },
+      },
+    },
+    { $sort: { durationMs: -1 } },
+    { $group: { _id: "$_id.owner", artistId: { $first: "$_id.artist" } } },
+  ]);
+  const topArtists = await ArtistModel.find(
+    { id: { $in: tops.map((top) => top.artistId) } },
+    "id name",
+  ).lean();
   return users
     .map((user) => {
       const total = totals.find((t) => t._id.equals(user._id));
+      const topId = tops.find((top) => top._id.equals(user._id))?.artistId;
+      const topArtist = topArtists.find((artist) => artist.id === topId);
       return {
         id: user._id.toString(),
         username: user.username,
         me: user._id.equals(viewer._id),
         count: total?.count ?? 0,
         durationMs: total?.durationMs ?? 0,
+        topArtist: topArtist ? { id: topArtist.id, name: topArtist.name } : null,
       };
     })
     .sort((a, b) => b.durationMs - a.durationMs || b.count - a.count);
