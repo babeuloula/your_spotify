@@ -289,7 +289,13 @@
       "label": "Partager mes statistiques avec les autres utilisateurs",
       "help": "Une fois activé, les autres utilisateurs connectés de cette instance peuvent consulter vos statistiques (en lecture seule) depuis la page Communauté. Les administrateurs peuvent toujours consulter les statistiques de tous les utilisateurs.",
       "error": "Impossible de modifier la visibilité de vos statistiques"
-    }
+    },
+    "intro_one": "{{count}} profil sur cette instance, classé par temps d'écoute. Touchez un profil pour le consulter.",
+    "intro_other": "{{count}} profils sur cette instance, classés par temps d'écoute. Touchez un profil pour le consulter.",
+    "you": "· vous",
+    "top_artist": "N° 1 : {{name}}",
+    "others": "Autres profils",
+    "affinity_cta": "Comparer vos goûts avec {{names}}…"
   },
   "logout": {
     "in_progress": "Déconnexion en cours"
@@ -443,7 +449,11 @@
     "empty": "Aucune session",
     "card_title": "Les 5 sessions les plus longues",
     "summary_one": "{{date}} pendant {{duration}} ({{count}} titre)",
-    "summary_other": "{{date}} pendant {{duration}} ({{count}} titres)"
+    "summary_other": "{{date}} pendant {{duration}} ({{count}} titres)",
+    "tiny_title": "Sessions",
+    "intro": "Vos plus longues sessions d'écoute sans interruption sur la période. Touchez-en une pour voir ses titres.",
+    "detail_one": "{{day}} · {{start}}–{{end}} · {{songs}} titre",
+    "detail_other": "{{day}} · {{start}}–{{end}} · {{songs}} titres"
   },
   "benchmarks": {
     "title": "Benchmarks",

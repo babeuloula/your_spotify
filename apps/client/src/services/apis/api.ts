@@ -218,6 +218,8 @@ export interface LeaderboardEntry {
   me: boolean;
   count: number;
   durationMs: number;
+  // Most listened artist over the period
+  topArtist: { id: string; name: string } | null;
 }
 
 export interface CommunityProfile {

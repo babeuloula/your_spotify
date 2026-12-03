@@ -1,4 +1,5 @@
-import { Button, Checkbox, MenuItem, Select } from "@mui/material";
+import { Checkbox } from "@mui/material";
+import clsx from "clsx";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -7,7 +8,6 @@ import { selectAccounts } from "../../../services/redux/modules/admin/selector";
 import { CollaborativeMode } from "../../../services/types";
 import { selectUser } from "../../../services/redux/modules/user/selector";
 import { IntervalSelector } from "../../../components/IntervalSelector";
-import Text from "../../../components/Text";
 import {
   detailIntervalToQuery,
   IntervalDetail,
@@ -17,7 +17,6 @@ import { useNavigateAndSearch } from "../../../services/hooks/hooks";
 import Header from "../../../components/Header";
 import { AFFINITY_PREFIX } from "./types";
 import s from "./index.module.css";
-import { ITooltip } from "../../../components/iTooltip/iTooltip";
 
 export default function Affinity() {
   const { t } = useTranslation();
@@ -48,114 +47,93 @@ export default function Affinity() {
     });
   };
 
-  const content = (
-    <div>
-      <p>
-        <Trans
-          i18nKey="affinity.help.intro"
-          components={{ strong: <strong /> }}
-        />
-      </p>
-      <ul>
-        <li>
-          <Trans
-            i18nKey="affinity.help.average"
-            components={{ strong: <strong /> }}
-          />
-        </li>
-        <li>
-          <Trans
-            i18nKey="affinity.help.minima"
-            components={{ strong: <strong /> }}
-          />
-        </li>
-      </ul>
-      <p>{t("affinity.help.conclusion")}</p>
-    </div>
-  );
+  const modes = [CollaborativeMode.MINIMA, CollaborativeMode.AVERAGE];
+  const types = ["songs", "albums", "artists"];
 
   return (
-    <div className={s.root}>
-      <Header
-        hideInterval
-        title={
-          <div className={s.title}>
-            {t("affinity.title")} <ITooltip content={content} />
-          </div>
-        }
-        subtitle={t("affinity.subtitle")}
-      />
-      <div className={s.content}>
-        <div>
-          <div className={s.accountselection}>
-            <Text element="h2" className={s.section} size="big">
-              {t("affinity.users")}
-            </Text>
-            {accounts.map((account) => (
+    <div>
+      <Header hideInterval title={t("affinity.title")} />
+      <p className={s.intro}>{t("affinity.subtitle")}</p>
+      <section className={s.group}>
+        <h2 className={clsx("cap", s.grouptitle)}>{t("affinity.users")}</h2>
+        {accounts.map((account) => {
+          const me = account.id === user?._id;
+          return (
+            <label key={account.id} className={s.row}>
+              <span className={s.name}>{account.username}</span>
+              <Checkbox
+                checked={ids.has(account.id) || me}
+                disabled={me}
+                onChange={() => add(account)}
+              />
+            </label>
+          );
+        })}
+      </section>
+      <section className={s.group}>
+        <h2 className={clsx("cap", s.grouptitle)}>{t("affinity.mode")}</h2>
+        <div className={s.block}>
+          <div role="radiogroup" aria-label={t("affinity.mode")} className={s.segmented}>
+            {modes.map((value) => (
               <button
+                key={value}
                 type="button"
-                key={account.id}
-                className={s.account}
-                onClick={() => add(account)}>
-                <Text size="normal">{account.username}</Text>
-                <Checkbox
-                  checked={ids.has(account.id) || account.id === user?._id}
-                  disabled={account.id === user?._id}
-                  disableRipple
-                  disableTouchRipple
-                  disableFocusRipple
-                />
+                role="radio"
+                aria-checked={mode === value}
+                className={clsx(s.segment, mode === value && s.segmenton)}
+                onClick={() => setMode(value)}>
+                {t(`affinity.modes.${value}`)}
               </button>
             ))}
           </div>
-          <div className={s.modeselection}>
-            <Text element="h2" className={s.section} size="big">
-              {t("affinity.mode")}
-            </Text>
-            <Select
-              variant="standard"
-              value={mode}
-              onChange={(ev) => setMode(ev.target.value as CollaborativeMode)}>
-              <MenuItem value={CollaborativeMode.MINIMA}>
-                {t("affinity.modes.minima")}
-              </MenuItem>
-              <MenuItem value={CollaborativeMode.AVERAGE}>
-                {t("affinity.modes.average")}
-              </MenuItem>
-            </Select>
-          </div>
-          <div className={s.typeselection}>
-            <Text element="h2" className={s.section} size="big">
-              {t("affinity.type")}
-            </Text>
-            <Select
-              variant="standard"
-              value={statType}
-              onChange={(ev) => setStatType(ev.target.value)}>
-              <MenuItem value="songs">{t("affinity.types.songs")}</MenuItem>
-              <MenuItem value="albums">{t("affinity.types.albums")}</MenuItem>
-              <MenuItem value="artists">
-                {t("affinity.types.artists")}
-              </MenuItem>
-            </Select>
-          </div>
-          <div className={s.timeselection}>
-            <Text element="h2" className={s.section} size="big">
-              {t("affinity.interval")}
-            </Text>
-            <IntervalSelector
-              variant="compact"
-              value={dataInterval}
-              onChange={setDataInterval}
+          <p className={s.help}>
+            <Trans
+              i18nKey={
+                mode === CollaborativeMode.MINIMA
+                  ? "affinity.help.minima"
+                  : "affinity.help.average"
+              }
+              components={{ strong: <strong /> }}
             />
-          </div>
-          <Button
-            onClick={compute}
-            variant="contained"
-            disabled={ids.size === 0}>
-            {t("affinity.compute")}
-          </Button>
+          </p>
         </div>
+      </section>
+      <section className={s.group}>
+        <h2 className={clsx("cap", s.grouptitle)}>{t("affinity.type")}</h2>
+        <div className={s.block}>
+          <div role="radiogroup" aria-label={t("affinity.type")} className={s.segmented}>
+            {types.map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={statType === value}
+                className={clsx(s.segment, statType === value && s.segmenton)}
+                onClick={() => setStatType(value)}>
+                {t(`affinity.types.${value}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className={s.group}>
+        <h2 className={clsx("cap", s.grouptitle)}>{t("affinity.interval")}</h2>
+        <div className={s.block}>
+          <IntervalSelector
+            variant="compact"
+            value={dataInterval}
+            onChange={setDataInterval}
+          />
+        </div>
+      </section>
+      <div className={s.actions}>
+        <button
+          type="button"
+          className={s.primary}
+          onClick={compute}
+          disabled={ids.size === 0}>
+          {t("affinity.compute")}
+        </button>
       </div>
     </div>
   );

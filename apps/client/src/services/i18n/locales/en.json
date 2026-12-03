@@ -289,7 +289,13 @@
       "label": "Share my stats with the other users",
       "help": "When enabled, the other logged-in users of this instance can browse your stats (read-only) from the Community page. Administrators can always view every user's stats.",
       "error": "Could not change the visibility of your stats"
-    }
+    },
+    "intro_one": "{{count}} profile on this instance, ranked by listening time. Tap a profile to view it.",
+    "intro_other": "{{count}} profiles on this instance, ranked by listening time. Tap a profile to view it.",
+    "you": "· you",
+    "top_artist": "#1: {{name}}",
+    "others": "Other profiles",
+    "affinity_cta": "Compare your tastes with {{names}}…"
   },
   "logout": {
     "in_progress": "You are being logged out"
@@ -443,7 +449,11 @@
     "empty": "No longest session",
     "card_title": "5 longest sessions",
     "summary_one": "{{date}} for {{duration}} ({{count}} song)",
-    "summary_other": "{{date}} for {{duration}} ({{count}} songs)"
+    "summary_other": "{{date}} for {{duration}} ({{count}} songs)",
+    "tiny_title": "Sessions",
+    "intro": "Your longest uninterrupted listening sessions over the period. Tap one to see its songs.",
+    "detail_one": "{{day}} · {{start}}–{{end}} · {{songs}} song",
+    "detail_other": "{{day}} · {{start}}–{{end}} · {{songs}} songs"
   },
   "benchmarks": {
     "title": "Benchmarks",
