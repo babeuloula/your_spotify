@@ -11,7 +11,10 @@ import {
   albumDateRatio,
   featRatio,
   differentArtistsPer,
+  getAlbumDecades,
   getDayRepartition,
+  getDiscovery,
+  getWeekdayHourRepartition,
   getBestArtistsPer,
   getLongestListeningSession,
   getBest,
@@ -414,6 +417,30 @@ router.get("/time_per_hour_of_day", isLoggedOrGuest, async (req, res) => {
   const { start, end } = validate(req.query, interval);
 
   const result = await getDayRepartition(user, start, end);
+  res.status(200).send(result);
+});
+
+router.get("/weekday_hour", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end } = validate(req.query, interval);
+
+  const result = await getWeekdayHourRepartition(user, start, end);
+  res.status(200).send(result);
+});
+
+router.get("/discovery", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, timeSplit } = validate(req.query, intervalPerSchema);
+
+  const result = await getDiscovery(user, start, end, timeSplit);
+  res.status(200).send(result);
+});
+
+router.get("/album_decades", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end } = validate(req.query, interval);
+
+  const result = await getAlbumDecades(user, start, end);
   res.status(200).send(result);
 });
 

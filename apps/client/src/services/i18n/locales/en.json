@@ -344,7 +344,53 @@
   },
   "all_stats": {
     "title": "All stats",
-    "subtitle": "You can find here all kind of stats based on the time span on the right"
+    "go_to": "Go to",
+    "anchors": {
+      "volume": "Volume",
+      "habits": "Habits",
+      "discovery": "Discovery",
+      "albums": "Albums"
+    },
+    "time_per": {
+      "hour": "Listening time per hour",
+      "week": "Listening time per week",
+      "month": "Listening time per month",
+      "year": "Listening time per year"
+    },
+    "per": {
+      "hour": "per hour",
+      "week": "per week",
+      "month": "per month",
+      "year": "per year"
+    },
+    "unit_hours": "h",
+    "time_summary": "Listening time per bucket, compared with the previous period. Highest: {{date}} with {{value}} against {{old}}.",
+    "previous_legend": "thin bar: same bucket of the previous period",
+    "heat_title": "Day and hour",
+    "heat_unit": "share of the plays",
+    "heat_summary": "Plays per day of the week and hour of the day. Peak on {{day}} at {{hour}} h.",
+    "less": "less",
+    "more": "more",
+    "peak": "most played slot",
+    "discovery_title": "New songs",
+    "discovery_text": "of the plays are songs never played before",
+    "discovery_summary": "Share of first plays per bucket: {{values}}.",
+    "concentration_title": "Concentration",
+    "concentration_text_one": "of the time for your top {{count}} artist, out of {{total}}",
+    "concentration_text_other": "of the time for your top {{count}} artists, out of {{total}}",
+    "concentration_summary": "Share of the listening time: {{artists}}, the others {{rest}}.",
+    "others_one": "{{count}} other",
+    "others_other": "{{count}} others",
+    "others_rest_one": "{{count}} other · {{share}}",
+    "others_rest_other": "{{count}} others · {{share}}",
+    "age_title": "Age of the albums played",
+    "age_text": "average release year",
+    "age_text_previous": "average release year · {{year}} over the previous period",
+    "before": "before {{year}}",
+    "decade": "{{from}}–{{to}}",
+    "decade_now": "{{year}} →",
+    "decades_summary": "Plays per decade of release: {{values}}.",
+    "more_charts": "More charts"
   },
   "sessions": {
     "title": "Longest sessions",

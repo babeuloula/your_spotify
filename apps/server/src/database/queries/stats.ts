@@ -1,3 +1,4 @@
+import { getWithDefault } from "../../tools/env";
 import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { User } from "../schemas/user";
@@ -872,3 +873,115 @@ export const getRankOf = async (
   ]);
   return res[0];
 };
+
+const userTimezone = (user: User) =>
+  user.settings.timezone ?? getWithDefault("TIMEZONE", "Europe/Paris");
+
+/**
+ * Plays per day of the week (ISO: 1 Monday ... 7 Sunday) and hour of the
+ * day, in the user's timezone
+ */
+export const getWeekdayHourRepartition = (
+  user: User,
+  start: Date,
+  end: Date,
+) =>
+  InfosModel.aggregate<{ _id: { weekday: number; hour: number }; count: number }>([
+    ...basicMatch(user._id, start, end),
+    {
+      $group: {
+        _id: {
+          weekday: {
+            $isoDayOfWeek: { date: "$played_at", timezone: userTimezone(user) },
+          },
+          hour: { $hour: { date: "$played_at", timezone: userTimezone(user) } },
+        },
+        count: { $sum: 1 },
+      },
+    },
+  ]);
+
+/**
+ * Plays and first listens (the very first play of a song in the whole
+ * history) per time bucket
+ */
+export const getDiscovery = async (
+  user: User,
+  start: Date,
+  end: Date,
+  timeSplit = Timesplit.day,
+) => {
+  const ids: string[] = await InfosModel.distinct("id", {
+    owner: user._id,
+    blacklistedBy: { $exists: false },
+    played_at: { $gt: start, $lt: end },
+  });
+  return InfosModel.aggregate<{
+    _id: Record<string, number> | null;
+    plays: number;
+    firsts: number;
+  }>([
+    // Every play of these songs, to know when each was first played
+    { $match: { owner: user._id, id: { $in: ids }, played_at: { $lt: end } } },
+    {
+      $setWindowFields: {
+        partitionBy: "$id",
+        output: { firstPlay: { $min: "$played_at" } },
+      },
+    },
+    {
+      $match: { blacklistedBy: { $exists: 0 }, played_at: { $gt: start } },
+    },
+    {
+      $project: {
+        ...getGroupByDateProjection(user.settings.timezone),
+        first: { $cond: [{ $eq: ["$played_at", "$firstPlay"] }, 1, 0] },
+      },
+    },
+    {
+      $group: {
+        _id: getGroupingByTimeSplit(timeSplit),
+        plays: { $sum: 1 },
+        firsts: { $sum: "$first" },
+      },
+    },
+    { $sort: { "_id.year": 1, "_id.month": 1, "_id.day": 1, "_id.hour": 1 } },
+  ]);
+};
+
+/** Plays per decade of release of their album */
+export const getAlbumDecades = (user: User, start: Date, end: Date) =>
+  InfosModel.aggregate<{ _id: number; count: number }>([
+    ...basicMatch(user._id, start, end),
+    { $group: { _id: "$albumId", plays: { $sum: 1 } } },
+    {
+      $lookup: {
+        from: "albums",
+        localField: "_id",
+        foreignField: "id",
+        as: "album",
+      },
+    },
+    { $unwind: "$album" },
+    {
+      $project: {
+        plays: 1,
+        year: {
+          $convert: {
+            input: { $substrBytes: ["$album.release_date", 0, 4] },
+            to: "int",
+            onError: null,
+            onNull: null,
+          },
+        },
+      },
+    },
+    { $match: { year: { $gt: 0 } } },
+    {
+      $group: {
+        _id: { $multiply: [{ $floor: { $divide: ["$year", 10] } }, 10] },
+        count: { $sum: "$plays" },
+      },
+    },
+    { $sort: { _id: 1 } },
+  ]);

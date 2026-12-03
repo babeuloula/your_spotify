@@ -343,6 +343,24 @@ export const api = {
         count: number;
       }[]
     >("/spotify/time_per_hour_of_day", { start, end }),
+  // weekday: ISO day of the week, 1 Monday ... 7 Sunday
+  weekdayHour: (start: Date, end: Date) =>
+    get<{ _id: { weekday: number; hour: number }; count: number }[]>(
+      "/spotify/weekday_hour",
+      { start, end },
+    ),
+  // firsts: first ever plays of a song
+  discovery: (start: Date, end: Date, timeSplit: Timesplit) =>
+    get<{ _id: DateId | null; plays: number; firsts: number }[]>(
+      "/spotify/discovery",
+      { start, end, timeSplit },
+    ),
+  // _id: first year of the decade
+  albumDecades: (start: Date, end: Date) =>
+    get<{ _id: number; count: number }[]>("/spotify/album_decades", {
+      start,
+      end,
+    }),
   getAlbums: (ids: string[]) => get<Album[]>(`/album/${ids.join(",")}`),
   getAlbumStats: (id: string) =>
     get<AlbumStatsResponse | { code: "NEVER_LISTENED" }>(`/album/${id}/stats`),

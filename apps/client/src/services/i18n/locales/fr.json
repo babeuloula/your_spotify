@@ -344,7 +344,53 @@
   },
   "all_stats": {
     "title": "Toutes les stats",
-    "subtitle": "Retrouvez ici toutes sortes de statistiques sur la période choisie à droite"
+    "go_to": "Aller à",
+    "anchors": {
+      "volume": "Volume",
+      "habits": "Habitudes",
+      "discovery": "Découverte",
+      "albums": "Albums"
+    },
+    "time_per": {
+      "hour": "Temps d'écoute par heure",
+      "week": "Temps d'écoute par semaine",
+      "month": "Temps d'écoute par mois",
+      "year": "Temps d'écoute par année"
+    },
+    "per": {
+      "hour": "par heure",
+      "week": "par semaine",
+      "month": "par mois",
+      "year": "par année"
+    },
+    "unit_hours": "h",
+    "time_summary": "Temps d'écoute par tranche, comparé à la période précédente. Le plus haut : {{date}} avec {{value}} contre {{old}}.",
+    "previous_legend": "barre fine : même tranche, période précédente",
+    "heat_title": "Jour et heure",
+    "heat_unit": "part des écoutes",
+    "heat_summary": "Écoutes par jour et par heure. Pic le {{day}} à {{hour}} h.",
+    "less": "moins",
+    "more": "plus",
+    "peak": "créneau le plus écouté",
+    "discovery_title": "Nouveaux titres",
+    "discovery_text": "des écoutes sont des titres jamais écoutés avant",
+    "discovery_summary": "Part des premières écoutes par tranche : {{values}}.",
+    "concentration_title": "Concentration",
+    "concentration_text_one": "du temps pour votre premier artiste, sur {{total}}",
+    "concentration_text_other": "du temps pour vos {{count}} premiers artistes, sur {{total}}",
+    "concentration_summary": "Part du temps d'écoute : {{artists}}, les autres {{rest}}.",
+    "others_one": "{{count}} autre",
+    "others_other": "{{count}} autres",
+    "others_rest_one": "{{count}} autre · {{share}}",
+    "others_rest_other": "{{count}} autres · {{share}}",
+    "age_title": "Âge des albums écoutés",
+    "age_text": "année de sortie moyenne",
+    "age_text_previous": "année de sortie moyenne · {{year}} sur la période précédente",
+    "before": "avant {{year}}",
+    "decade": "{{from}}–{{to}}",
+    "decade_now": "{{year}} →",
+    "decades_summary": "Écoutes par décennie de sortie : {{values}}.",
+    "more_charts": "Plus de graphiques"
   },
   "sessions": {
     "title": "Sessions les plus longues",
