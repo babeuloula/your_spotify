@@ -24,7 +24,11 @@ function activeTab(pathname: string): Tab {
   if (pathname === "/") {
     return "home";
   }
-  if (TOP_LINKS.some((link) => isLinkActive(pathname, link))) {
+  // Detail pages are reached from the rankings
+  if (
+    TOP_LINKS.some((link) => isLinkActive(pathname, link)) ||
+    ["/artist", "/album", "/song"].some((link) => isLinkActive(pathname, link))
+  ) {
     return "tops";
   }
   if (isLinkActive(pathname, "/all")) {

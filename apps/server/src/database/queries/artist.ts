@@ -1,3 +1,4 @@
+import { getWithDefault } from "../../tools/env";
 import { searchNameFilter, sortBySearchRelevance } from "../../tools/search";
 import { Timesplit } from "../../tools/types";
 import { ArtistModel, InfosModel } from "../Models";
@@ -269,6 +270,40 @@ export const getDayRepartitionOfArtist = (
         _id: "$hour",
         count: { $sum: 1 },
         duration: { $sum: "$track.duration_ms" },
+      },
+    },
+    { $sort: { _id: 1 } },
+  ]);
+
+/**
+ * Plays of an artist per day of the week (ISO: 1 is Monday, 7 is Sunday), in
+ * the user's timezone
+ */
+export const getWeekdayRepartitionOfArtist = (
+  user: User,
+  artistId: string,
+  interval?: StatsInterval,
+) =>
+  InfosModel.aggregate<{ _id: number; count: number; duration: number }>([
+    {
+      $match: {
+        owner: user._id,
+        artistIds: artistId,
+        ...intervalMatch(interval),
+      },
+    },
+    {
+      $group: {
+        _id: {
+          $isoDayOfWeek: {
+            date: "$played_at",
+            timezone:
+              user.settings.timezone ??
+              getWithDefault("TIMEZONE", "Europe/Paris"),
+          },
+        },
+        count: { $sum: 1 },
+        duration: { $sum: "$durationMs" },
       },
     },
     { $sort: { _id: 1 } },

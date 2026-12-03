@@ -157,6 +157,8 @@ export type ArtistStatsResponse = {
   // featured: plays where the artist is not the main artist of the track
   total: { count: number; featured: number };
   dayRepartition: { _id: number; count: number; duration: number }[];
+  // _id is the ISO day of the week: 1 Monday ... 7 Sunday
+  weekdayRepartition: { _id: number; count: number; duration: number }[];
 };
 
 export type TrackStatsResponse = {
