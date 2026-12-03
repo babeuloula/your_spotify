@@ -1,41 +1,95 @@
 .root {
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--space-6) var(--space-5) var(--space-4);
+  background: var(--color-bg);
+}
+
+.titlerow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--text-title-1);
+  line-height: var(--leading-title-1);
+  font-weight: 800;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.avatarlink {
+  width: var(--hit-min);
+  height: var(--hit-min);
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  text-decoration: none;
+}
+
+.right + .avatarlink {
+  margin-left: 0;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+  color: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* One line header, once the full one is scrolled out (mobile) */
+.collapsed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: var(--hit-min);
+  padding: 0 var(--space-2) 0 var(--space-5);
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  background-color: var(--content-background);
-  padding: 16px;
+  gap: var(--space-3);
+  padding-top: env(safe-area-inset-top);
+  box-sizing: content-box;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.left {
-  display: flex;
-  align-items: center;
-}
-
-.texts {
-  display: flex;
-  flex-direction: column;
-}
-
-.texts > h1 {
-  margin-bottom: 8px;
+.collapsedtitle {
+  min-width: 0;
+  font-size: var(--text-heading);
+  line-height: var(--leading-heading);
+  font-weight: 800;
+  font-stretch: var(--font-stretch-heading);
 }
 
 @media screen and (max-width: 900px) {
-  .texts > h1 {
-    margin-bottom: unset;
-  }
-
   .root {
-    padding: 16px 8px;
+    padding: var(--space-4) var(--space-5) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
   }
-}
 
-.texts > span {
-  color: var(--text-grey);
-}
-
-.drawerbutton {
-  margin-right: 8px !important;
+  .titlerow {
+    flex-wrap: nowrap;
+  }
 }

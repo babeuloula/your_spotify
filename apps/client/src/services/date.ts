@@ -138,6 +138,27 @@ export const DateFormatter = {
   },
 };
 
+/**
+ * Short dates of a period: "2 Dec", "3 Nov – 2 Dec 2026" (year at the end
+ * only, unless the period spans several years)
+ */
+export function formatPeriodRange(start: Date, end: Date, withYear = true) {
+  const sameYear = start.getFullYear() === end.getFullYear();
+  const format = new Intl.DateTimeFormat(getLocale(), {
+    day: "numeric",
+    month: "short",
+    ...(withYear || !sameYear ? { year: "numeric" } : {}),
+  });
+  if (
+    start.getFullYear() === end.getFullYear() &&
+    start.getMonth() === end.getMonth() &&
+    start.getDate() === end.getDate()
+  ) {
+    return format.format(start);
+  }
+  return format.formatRange(start, end);
+}
+
 export function intervalToDisplay(start: Date, end: Date) {
   const diff = end.getTime() - start.getTime();
   const days = diff / (1000 * 60 * 60 * 24);

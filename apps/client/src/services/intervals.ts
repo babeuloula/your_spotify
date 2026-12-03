@@ -6,8 +6,13 @@ import {
   startOfMonth,
   startOfWeek,
   startOfYear,
+  subDays,
 } from "date-fns";
-import { getAppropriateTimesplitFromRange } from "./date";
+import {
+  formatPeriodRange,
+  getAppropriateTimesplitFromRange,
+  getLocale,
+} from "./date";
 import i18n from "./i18n";
 import { selectAccounts } from "./redux/modules/admin/selector";
 import {
@@ -25,6 +30,8 @@ const startOfToday = startOfDay(now);
 const startOfThisWeek = startOfWeek(now);
 const startOfThisMonth = startOfMonth(now);
 const startOfThisYear = startOfYear(now);
+const startOf7Days = startOfDay(subDays(now, 6));
+const startOf30Days = startOfDay(subDays(now, 29));
 
 export interface Interval {
   timesplit: Timesplit;
@@ -40,6 +47,8 @@ export interface PresetIntervalDetail {
   labelKey: string;
   unit: string;
   interval: Interval;
+  /** Still understood in URLs and storage, but no longer offered */
+  legacy?: boolean;
 }
 
 export interface CustomIntervalDetail {
@@ -81,17 +90,17 @@ export const presetIntervals = [
   },
   {
     type: "preset",
-    name: "This week",
-    labelKey: "intervals.presets.this_week",
-    unit: "week",
-    interval: { timesplit: Timesplit.day, start: startOfThisWeek, end: now },
+    name: "Last 7 days",
+    labelKey: "intervals.presets.last_7_days",
+    unit: "period",
+    interval: { timesplit: Timesplit.day, start: startOf7Days, end: now },
   },
   {
     type: "preset",
-    name: "This month",
-    labelKey: "intervals.presets.this_month",
-    unit: "month",
-    interval: { timesplit: Timesplit.day, start: startOfThisMonth, end: now },
+    name: "Last 30 days",
+    labelKey: "intervals.presets.last_30_days",
+    unit: "period",
+    interval: { timesplit: Timesplit.day, start: startOf30Days, end: now },
   },
   {
     type: "preset",
@@ -99,6 +108,23 @@ export const presetIntervals = [
     labelKey: "intervals.presets.this_year",
     unit: "year",
     interval: { timesplit: Timesplit.month, start: startOfThisYear, end: now },
+  },
+  // Replaced by the rolling 7 / 30 days, kept for the existing links
+  {
+    type: "preset",
+    name: "This week",
+    labelKey: "intervals.presets.this_week",
+    unit: "week",
+    interval: { timesplit: Timesplit.day, start: startOfThisWeek, end: now },
+    legacy: true,
+  },
+  {
+    type: "preset",
+    name: "This month",
+    labelKey: "intervals.presets.this_month",
+    unit: "month",
+    interval: { timesplit: Timesplit.day, start: startOfThisMonth, end: now },
+    legacy: true,
   },
 ] as const satisfies PresetIntervalDetail[];
 
@@ -120,7 +146,13 @@ export const userBasedIntervals: UserBasedIntervalDetails[] = [
   },
 ];
 
-export const allIntervals = [...presetIntervals, ...userBasedIntervals];
+export const allIntervals: Array<PresetIntervalDetail | UserBasedIntervalDetails> =
+  [...presetIntervals, ...userBasedIntervals];
+
+/** The periods offered by the period selector */
+export const offeredIntervals = allIntervals.filter(
+  (detail) => !(detail.type === "preset" && detail.legacy),
+);
 
 /** Label of an interval in the current language (resolved at call time) */
 export function getIntervalLabel(detail: IntervalDetail) {
@@ -128,6 +160,34 @@ export function getIntervalLabel(detail: IntervalDetail) {
     return i18n.t("intervals.custom");
   }
   return i18n.t(detail.labelKey);
+}
+
+/** Dates of an interval for display, e.g. "3 Nov – 2 Dec 2026" */
+export function getIntervalDates(
+  detail: IntervalDetail,
+  user: { firstListenedAt: string } | null,
+  withYear = true,
+) {
+  if (detail.type === "userbased") {
+    const { start } = detail.interval(user);
+    return i18n.t("intervals.since_month", {
+      date: new Intl.DateTimeFormat(getLocale(), {
+        month: "long",
+        year: "numeric",
+      }).format(start),
+    });
+  }
+  if (detail.type === "preset" && detail.name === "This year") {
+    return i18n.t("intervals.since_day", {
+      date: formatPeriodRange(detail.interval.start, detail.interval.start, false),
+    });
+  }
+  if (detail.type === "custom" && detail.untilNow) {
+    return i18n.t("intervals.since_day", {
+      date: formatPeriodRange(detail.interval.start, detail.interval.start, true),
+    });
+  }
+  return formatPeriodRange(detail.interval.start, detail.interval.end, withYear);
 }
 
 export function getPresetIndexFromIntervalDetail(
