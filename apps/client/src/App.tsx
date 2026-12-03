@@ -9,6 +9,7 @@ import Login from "./scenes/Account/Login";
 import AllStats from "./scenes/AllStats";
 import ArtistStats from "./scenes/ArtistStats";
 import Home from "./scenes/Home";
+import HistoryPage from "./scenes/HistoryPage";
 import Logout from "./scenes/Logout";
 import Settings from "./scenes/Settings";
 import Albums from "./scenes/Tops/Albums";
@@ -63,6 +64,14 @@ function App() {
                   element={
                     <PrivateRoute>
                       <Home />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/history"
+                  element={
+                    <PrivateRoute>
+                      <HistoryPage />
                     </PrivateRoute>
                   }
                 />

@@ -310,9 +310,37 @@
     "unknown_track": "Unknown track"
   },
   "home": {
-    "welcome": "Welcome, {{username}} 🎉",
-    "welcome_short": "Welcome",
-    "subtitle": "Here is what happened for the period you chose on the right"
+    "title": "Home",
+    "loading": "Loading the stats",
+    "key_figures": "Key figures",
+    "time_listened": "Listening time",
+    "songs_listened": "Songs played",
+    "different_artists": "Different artists",
+    "versus": "vs {{range}} · {{perDay}} per day",
+    "time_per": {
+      "hour": "Listening time per hour",
+      "day": "Listening time per day",
+      "week": "Listening time per week",
+      "month": "Listening time per month",
+      "year": "Listening time per year"
+    },
+    "all_stats": "All stats",
+    "average": "avg. {{value}}",
+    "time_chart_summary": "Listening time over the period. Maximum {{date}}: {{max}}. Average: {{average}}.",
+    "hours_title": "Listening hours",
+    "hours_peak": "{{share}} of the plays",
+    "hours_summary": "Plays per hour of the day. Peak at {{hour}} h with {{share}} of the plays.",
+    "leaders_title": "Leading the period",
+    "artist_first": "Artist #1",
+    "song_first": "Song #1",
+    "artist_first_detail_one": "{{plays}} play · {{time}} · {{share}} of the time",
+    "artist_first_detail_other": "{{plays}} plays · {{time}} · {{share}} of the time",
+    "song_first_detail_one": "{{artist}} · {{plays}} play · {{time}}",
+    "song_first_detail_other": "{{artist}} · {{plays}} plays · {{time}}",
+    "recent_title": "Recent history",
+    "see_all": "See all",
+    "today_day": "Today · {{date}}",
+    "yesterday_day": "Yesterday · {{date}}"
   },
   "all_stats": {
     "title": "All stats",
@@ -977,5 +1005,23 @@
   },
   "header": {
     "profile": "Profile and settings"
+  },
+  "format": {
+    "percent": "{{value}}%",
+    "minutes": "{{minutes}} min",
+    "hours_minutes": "{{hours}}h {{minutes}}",
+    "unit_hours": "h",
+    "unit_minutes": "min"
+  },
+  "empty": {
+    "title": "No play on this period",
+    "last_play": "The last one was {{when}}: <strong>{{track}}</strong>, {{artist}}.",
+    "today_at": "today, {{time}}",
+    "yesterday_at": "yesterday, {{time}}",
+    "last_7_days": "See the last 7 days",
+    "other_period": "Choose another period"
+  },
+  "history_page": {
+    "title": "History"
   }
 }
