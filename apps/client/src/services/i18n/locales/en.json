@@ -53,7 +53,8 @@
       "description": "Download your plays as a CSV file to scrobble them to Last.fm, for example with the bulk scrobbler of Universal Scrobbler. One play per line, without header: artist, track, album, time (UTC), album artist, duration in seconds. Last.fm only accepts scrobbles from the last 14 days.",
       "recent": "Last 14 days",
       "all": "Whole history",
-      "button": "Export (CSV)"
+      "button": "Export (CSV)",
+      "row_help": "Sends the plays missing from your Last.fm profile."
     },
     "importer": {
       "title": "Import data",
@@ -108,7 +109,9 @@
         "label": "Minimum listening time (seconds)",
         "help": "Plays shorter than this are skipped (between 0 and 600, 30 by default). This only applies to imported history: Spotify's live history, used to sync your account every few minutes, only contains the plays Spotify considers as played.",
         "invalid": "Enter a whole number between 0 and 600"
-      }
+      },
+      "row_title": "Import the Spotify history",
+      "row_help": "Account data or extended streaming history: JSON files or the .zip archive."
     },
     "export_history": {
       "title": "Export history",
@@ -151,13 +154,21 @@
       "title": "Blacklisted artists",
       "description": "Blacklist artists so they never appear in the statistics. Blacklisting an artist will remove already existing records and never record them again.",
       "none": "You have not blacklisted any artist",
-      "artist_alt": "artist"
+      "artist_alt": "artist",
+      "row_title": "Blacklist",
+      "row_help": "Left out of every stat.",
+      "row_value": "{{artists}}, {{playlists}}",
+      "artists_one": "{{count}} artist",
+      "artists_other": "{{count}} artists",
+      "playlists_one": "{{count}} playlist",
+      "playlists_other": "{{count}} playlists"
     },
     "timezone": {
       "title": "Timezone",
       "description": "Statistics computed by the server need to know your timezone. Change this if your history does not match computed stats.",
       "label": "Timezone",
-      "default": "Default timezone"
+      "default": "Default timezone",
+      "short_help": "For the time of the plays and the days of the stats."
     },
     "date_format": {
       "title": "Date format",
@@ -194,7 +205,35 @@
       "count_other": "{{count, number}} lines",
       "empty": "No log line for this level",
       "error": "Could not load the server logs"
-    }
+    },
+    "groups": {
+      "display": "Display",
+      "statistics": "Statistics",
+      "data": "Data",
+      "sharing": "Sharing",
+      "account": "Account",
+      "admin": "Administration"
+    },
+    "theme": {
+      "title": "Theme",
+      "help": "\"System\" follows the setting of the device.",
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System"
+    },
+    "liked_row_help": "Keeps a Spotify playlist with your liked songs.",
+    "profile_public_help": "Appear in Community and Affinity.",
+    "view_as": "View as…",
+    "view_as_help": "See the stats of a public profile.",
+    "account_admin": "Logged in with Spotify · administrator",
+    "account_user": "Logged in with Spotify",
+    "accounts": "Accounts",
+    "accounts_help": "Rights, deletion.",
+    "accounts_count_one": "{{count}} account",
+    "accounts_count_other": "{{count}} accounts",
+    "back": "‹ Back to the settings",
+    "relog_row": "Log in to Spotify again",
+    "profile_public": "Public profile"
   },
   "nav": {
     "label": "Main navigation",

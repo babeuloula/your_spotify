@@ -1,3 +1,4 @@
+import { createContext, useContext } from "react";
 import clsx from "clsx";
 import Text from "../Text";
 import s from "./index.module.css";
@@ -15,6 +16,11 @@ interface TitleCardProps {
   info?: string;
 }
 
+/**
+ * Inside a sheet, the card has no frame nor title: the sheet shows them
+ */
+export const BareCardContext = createContext(false);
+
 export default function TitleCard({
   className,
   contentClassName,
@@ -26,6 +32,15 @@ export default function TitleCard({
   noBorder,
   info,
 }: TitleCardProps) {
+  const bare = useContext(BareCardContext);
+  if (bare) {
+    return (
+      <div className={clsx(s.bare, contentClassName)}>
+        {right && <div className={s.bareright}>{right}</div>}
+        {children}
+      </div>
+    );
+  }
   return (
     <div className={clsx(s.root, className, { [s.noborder]: noBorder })}>
       <div className={clsx(s.container, { [s.nopadding]: noPadding })}>
