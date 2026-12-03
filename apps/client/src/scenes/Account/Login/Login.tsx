@@ -5,13 +5,21 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { Checkbox } from "@mui/material";
 import clsx from "clsx";
-import Text from "../../../components/Text";
+import { SpotifyLogo } from "@phosphor-icons/react";
+import { applyLanguage, SUPPORTED_LANGUAGES } from "../../../services/i18n";
 import { SpotifyAttribution } from "../../../components/SpotifyLink";
 import { selectUser } from "../../../services/redux/modules/user/selector";
 import { getSpotifyLogUrl } from "../../../services/tools";
 import s from "../index.module.css";
 import { LocalStorage, REMEMBER_ME_KEY } from "../../../services/storage";
 import { useNavigate } from "../../../services/hooks/useNavigate";
+
+// Decorative ranking (invented names)
+const EXAMPLE = [
+  { name: "Black Forge", plays: 142 },
+  { name: "Silver Tide", plays: 98 },
+  { name: "Haute Brume", plays: 91 },
+];
 
 function formatDuration(t: TFunction, seconds: number) {
   const minutes = Math.max(1, Math.ceil(seconds / 60));
@@ -79,46 +87,61 @@ export default function Login() {
     }
   };
 
+  // Through t so that it follows the language changes
+  const otherLanguage = SUPPORTED_LANGUAGES.find(
+    (language) => language.code === t("login.other_language"),
+  );
+
   return (
-    <div className={s.root}>
-      <Text size="pagetitle" element="h1" className={s.title}>
-        {t("login.title")}
-      </Text>
-      <Text size="big" className={s.welcome}>
-        {t("login.welcome")}
-      </Text>
+    <main className={s.root}>
+      <span className={clsx("d", s.brand)}>your_spotify</span>
+      <div className={s.hero}>
+        <h1 className={clsx("d", s.title)}>{t("login.headline")}</h1>
+        <p className={s.welcome}>{t("login.tagline")}</p>
+      </div>
+      <ol aria-label={t("login.example_label")} className={s.example}>
+        {EXAMPLE.map((item, index) => (
+          <li key={item.name}>
+            <span className={clsx("d", s.rank)}>
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span className={s.exname}>{item.name}</span>
+            <span className={clsx("tn", s.excount)}>
+              {t("login.example_plays", { count: item.plays })}
+            </span>
+          </li>
+        ))}
+      </ol>
       {loginError && (
         <div role="alert" className={s.error}>
-          <Text size="normal">
-            {getLoginErrorMessage(
-              t,
-              loginError,
-              searchParams.get("retry_after"),
-            )}
-          </Text>
+          {getLoginErrorMessage(t, loginError, searchParams.get("retry_after"))}
         </div>
       )}
-      <div>
-        <a className={s.link} href={getSpotifyLogUrl()}>
-          {t("login.button")}
-        </a>
-      </div>
-      <div>
-        <button
-          type="button"
-          className={clsx("no-button", s.rememberMe)}
-          onClick={handleRememberMeClick}>
+      <a className={s.link} href={getSpotifyLogUrl()}>
+        <SpotifyLogo size={22} weight="fill" aria-hidden />
+        {t("login.button")}
+      </a>
+      <p className={s.notice}>{t("login.notice")}</p>
+      <div className={s.footer}>
+        <label className={s.rememberMe}>
           <Checkbox
             checked={rememberMe}
-            disableRipple
-            disableTouchRipple
-            disableFocusRipple
-            classes={{ root: s.check }}
+            onChange={handleRememberMeClick}
+            size="small"
           />
-          <Text size="normal">{t("login.remember_me")}</Text>
-        </button>
+          {t("login.remember_me")}
+        </label>
+        {otherLanguage && (
+          <button
+            type="button"
+            lang={otherLanguage.code}
+            className={s.language}
+            onClick={() => applyLanguage(otherLanguage.code)}>
+            {otherLanguage.name}
+          </button>
+        )}
       </div>
       <SpotifyAttribution className={s.attribution} />
-    </div>
+    </main>
   );
 }
