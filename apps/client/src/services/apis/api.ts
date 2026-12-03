@@ -187,13 +187,10 @@ export type AlbumStatsResponse = {
   album: Album;
   artists: Artist[];
   tracks: { track: Track; count: number }[];
-  bestPeriod: { _id: DateId; count: number; total: number }[];
   firstLast: {
     first: TrackInfo & { track: TrackWithAlbum };
     last: TrackInfo & { track: TrackWithAlbum };
   };
-  recentHistory: TrackInfo[];
-  total: { count: number };
 };
 
 export interface AlbumTracklistTrack {

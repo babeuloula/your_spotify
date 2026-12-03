@@ -46,3 +46,10 @@ export function formatTime(date: Date) {
     minute: "2-digit",
   }).format(date);
 }
+
+/** Length of a song: "3:29" */
+export function formatTrackLength(ms: number) {
+  const totalSeconds = Math.round(Math.max(0, ms) / 1000);
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  return `${Math.floor(totalSeconds / 60)}:${seconds}`;
+}

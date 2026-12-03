@@ -1,19 +1,25 @@
-import { CircularProgress, Grid } from "@mui/material";
+import { Fragment } from "react";
+import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { TimelapseOutlined } from "@mui/icons-material";
-import Header from "../../components/Header";
-import SpotifyLink from "../../components/SpotifyLink";
-import { AlbumStatsResponse } from "../../services/apis/api";
-import InlineArtist from "../../components/InlineArtist";
-import IdealImage from "../../components/IdealImage";
-import FirstAndLast from "../ArtistStats/FirstAndLast";
-import InlineTrack from "../../components/InlineTrack";
-import TitleCard from "../../components/TitleCard";
-import Text from "../../components/Text";
-import ImageTwoLines from "../../components/ImageTwoLines";
-import { msToDuration } from "../../services/stats";
-import s from "./index.module.css";
-import AlbumRank from "./AlbumRank";
+import { Link } from "react-router-dom";
+import {
+  DetailFacts,
+  DetailHero,
+  DetailIdentity,
+  DetailRanking,
+  DetailTopBar,
+} from "../../components/design/Detail";
+import s from "../../components/design/detail.module.css";
+import MediaRow from "../../components/design/MediaRow";
+import Section from "../../components/design/Section";
+import { usePlayDate } from "../../components/design/usePlayDate";
+import { AlbumStatsResponse, api } from "../../services/apis/api";
+import {
+  formatHoursMinutes,
+  formatNumber,
+} from "../../services/format";
+import { useAPI } from "../../services/hooks/hooks";
+import { getImage } from "../../services/tools";
 import AlbumTracklist from "./AlbumTracklist";
 
 interface AlbumStatsProps {
@@ -22,122 +28,90 @@ interface AlbumStatsProps {
 
 export default function AlbumStats({ stats }: AlbumStatsProps) {
   const { t } = useTranslation();
-  if (!stats) {
-    return <CircularProgress />;
-  }
+  const playDate = usePlayDate();
+  const rank = useAPI(api.getAlbumRank, stats.album.id);
+
+  const plays = stats.tracks.reduce((acc, { count }) => acc + count, 0);
+  const year = stats.album.release_date?.slice(0, 4);
+  const playedTime = stats.tracks.reduce(
+    (acc, { track, count }) => acc + track.duration_ms * count,
+    0,
+  );
+  const { first, last } = stats.firstLast;
 
   return (
     <div>
-      <Header
-        left={
-          <IdealImage
-            className={s.headerimage}
-            images={stats.album.images}
-            size={60}
-            alt={t("album.image_alt")}
-          />
-        }
-        right={<SpotifyLink type="album" id={stats.album.id} />}
-        title={stats.album.name}
-        subtitle={stats.artists.map((artist, k) => (
-          <>
-            <InlineArtist size="normal" artist={artist} key={artist.id} />
-            {k < stats.artists.length - 1 && ", "}
-          </>
+      <DetailTopBar back={{ to: "/top/albums", label: t("nav.albums") }} />
+      <DetailHero square image={getImage(stats.album)} />
+      <DetailIdentity
+        cap={[t("album.kind"), year].filter(Boolean).join(" · ")}
+        name={stats.album.name}
+        compact
+        sub={stats.artists.map((artist, index) => (
+          <Fragment key={artist.id}>
+            <Link to={`/artist/${artist.id}`}>{artist.name}</Link>
+            {index < stats.artists.length - 1 && ", "}
+          </Fragment>
         ))}
-        hideInterval
+        spotify={{ type: "album", id: stats.album.id }}
       />
-      <div className={s.content}>
-        <div className={s.header}>
-          <AlbumRank albumId={stats.album.id} />
-        </div>
-        <Grid
-          container
-          sx={{ justifyContent: "flex-start", alignItems: "flex-start" }}
-          spacing={2}
-          style={{ marginTop: 0 }}>
-          <Grid
-            container
-            size={{ xs: 12, lg: 6 }}
-            sx={{ justifyContent: "flex-start", alignItems: "flex-start" }}
-            spacing={2}>
-            <Grid size={{ xs: 12 }}>
-              <TitleCard
-                title={t("album.context")}
-                contentClassName={s.context}>
-                <div className={s.artists}>
-                  {stats.artists.map((artist) => (
-                    <ImageTwoLines
-                      key={artist.id}
-                      image={<IdealImage images={artist.images} size={48} />}
-                      first={<InlineArtist size="normal" artist={artist} />}
-                      second={t("album.artist")}
-                    />
-                  ))}
-                </div>
-                <ImageTwoLines
-                  image={<TimelapseOutlined color="primary" fontSize="large" />}
-                  first={t("album.duration_tracks", {
-                    duration: msToDuration(
-                      stats.tracks.reduce(
-                        (acc, { track }) => track.duration_ms + acc,
-                        0,
-                      ),
-                    ),
-                    count: stats.tracks.length,
-                  })}
-                  second={t("album.total_duration")}
-                />
-              </TitleCard>
-            </Grid>
-            <Grid size={{ xs: 12 }}>
-              <FirstAndLast
-                firstImages={stats.album.images}
-                lastImages={stats.album.images}
-                firstDate={new Date(stats.firstLast.first.played_at)}
-                lastDate={new Date(stats.firstLast.last.played_at)}
-                firstElement={
-                  <InlineTrack
-                    size="normal"
-                    track={stats.firstLast.first.track}
-                  />
-                }
-                lastElement={
-                  <InlineTrack
-                    size="normal"
-                    track={stats.firstLast.last.track}
-                  />
-                }
-              />
-            </Grid>
-          </Grid>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <TitleCard title={t("album.most_listened_tracks")}>
-              {stats.tracks.map(({ track, count }, k) => (
-                <div key={track.id} className={s.ml}>
-                  <Text element="strong" size="big" className={s.mlrank}>
-                    #{k + 1}
-                  </Text>
-                  <ImageTwoLines
-                    image={
-                      <IdealImage
-                        className={s.cardimg}
-                        images={stats.album.images}
-                        size={48}
-                        alt={t("album.cover")}
-                      />
+      <div className={s.columns}>
+        <div>
+          {rank ? (
+            <DetailRanking
+              label={t("artist.ranking")}
+              rank={rank.index >= 0 ? rank.index + 1 : null}
+              side={t("album.rank_all_time")}
+              figures={[
+                {
+                  label: t("artist.plays"),
+                  value: formatNumber(plays),
+                },
+                { label: t("artist.time"), value: formatHoursMinutes(playedTime) },
+                {
+                  label: t("album.tracks_played"),
+                  value: formatNumber(stats.tracks.length),
+                },
+              ]}
+            />
+          ) : (
+            <div className={clsx("sk", s.rankskeleton)} />
+          )}
+          <DetailFacts
+            facts={[
+              {
+                label: t("artist.first_listen"),
+                value: playDate(first.played_at),
+                detail: first.track.name,
+              },
+              {
+                label: t("artist.last_listen"),
+                value: playDate(last.played_at),
+                detail: last.track.name,
+              },
+            ]}
+          />
+          <Section title={t("album.most_listened_tracks")} flush>
+            <ol className={s.list}>
+              {stats.tracks.map(({ track, count }, index) => (
+                <li key={track.id}>
+                  <MediaRow
+                    rank={index + 1}
+                    noCover
+                    to={`/song/${track.id}`}
+                    title={track.name}
+                    aside={
+                      <span className={s.count}>{formatNumber(count)}</span>
                     }
-                    first={<InlineTrack size="normal" track={track} />}
-                    second={t("album.times", { count })}
                   />
-                </div>
+                </li>
               ))}
-            </TitleCard>
-          </Grid>
-          <Grid size={{ xs: 12 }}>
-            <AlbumTracklist albumId={stats.album.id} />
-          </Grid>
-        </Grid>
+            </ol>
+          </Section>
+        </div>
+        <div>
+          <AlbumTracklist albumId={stats.album.id} />
+        </div>
       </div>
     </div>
   );

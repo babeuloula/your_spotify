@@ -1,46 +1,42 @@
 import { useMemo, useRef, useState } from "react";
 import { Menu, MenuItem } from "@mui/material";
-import { CaretLeft, DotsThree, SpotifyLogo } from "@phosphor-icons/react";
+import { DotsThree } from "@phosphor-icons/react";
 import clsx from "clsx";
-import { isSameDay, startOfMonth, subDays, subMonths } from "date-fns";
+import { startOfMonth, subMonths } from "date-fns";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
-import { Link } from "react-router-dom";
 import BlacklistArtistDialog from "../../components/BlacklistArtistDialog";
 import Delta from "../../components/design/Delta";
 import MediaRow from "../../components/design/MediaRow";
 import RankLine, { RankPoint } from "../../components/design/RankLine";
 import Section from "../../components/design/Section";
 import FollowedArtistIcon from "../../components/FollowedArtistIcon";
-import { IntervalSelector } from "../../components/IntervalSelector";
 import { api, ArtistStatsResponse } from "../../services/apis/api";
 import { formatPeriodRange, getLocale } from "../../services/date";
 import {
   durationParts,
   formatNumber,
   formatPercent,
-  formatTime,
   percentOf,
 } from "../../services/format";
 import { useFollowedArtists } from "../../services/hooks/followedArtists";
 import { useAPI, useIsGuest } from "../../services/hooks/hooks";
-import {
-  IntervalDetail,
-  persistIntervalDetail,
-} from "../../services/intervals";
 import { setPlaylistContext } from "../../services/redux/modules/playlist/reducer";
-import { setDataInterval } from "../../services/redux/modules/user/reducer";
 import {
   selectBlacklistedArtist,
-  selectIntervalDetail,
   selectRawIntervalDetail,
 } from "../../services/redux/modules/user/selector";
-import { intervalDetailToRedux } from "../../services/redux/modules/user/utils";
 import { useAppDispatch } from "../../services/redux/tools";
 import { buildFromDateId, getLastPeriod } from "../../services/stats";
 import { getImage } from "../../services/tools";
 import { DateId, Timesplit } from "../../services/types";
-import s from "./index.module.css";
+import {
+  DetailHero,
+  DetailIdentity,
+  DetailTopBar,
+} from "../../components/design/Detail";
+import s from "../../components/design/detail.module.css";
+import { usePlayDate } from "../../components/design/usePlayDate";
 
 const TOP_TRACKS = 5;
 const RANK_MONTHS = 12;
@@ -48,26 +44,6 @@ const RANK_MONTHS = 12;
 interface ArtistStatsProps {
   artistId: string;
   stats: ArtistStatsResponse;
-}
-
-/** "Today, 07:58", "14 March 2019" */
-function usePlayDate() {
-  const { t } = useTranslation();
-  return (value: string) => {
-    const date = new Date(value);
-    const today = new Date();
-    if (isSameDay(date, today)) {
-      return t("artist.today_at", { time: formatTime(date) });
-    }
-    if (isSameDay(date, subDays(today, 1))) {
-      return t("artist.yesterday_at", { time: formatTime(date) });
-    }
-    return new Intl.DateTimeFormat(getLocale(), {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(date);
-  };
 }
 
 function ArtistActions({
@@ -375,16 +351,9 @@ function Weekdays({
 
 export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-  const intervalDetail = useSelector(selectIntervalDetail);
   const followed = useFollowedArtists([stats.artist.id]);
   const playDate = usePlayDate();
   const [allTracks, setAllTracks] = useState(false);
-
-  const changeInterval = (detail: IntervalDetail) => {
-    dispatch(setDataInterval(intervalDetailToRedux(detail)));
-    persistIntervalDetail(detail);
-  };
 
   const { first, last } = stats.firstLast;
   const [bestPeriod] = stats.bestPeriod;
@@ -394,47 +363,33 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
 
   return (
     <div className={s.root}>
-      <div className={s.topbar}>
-        <Link to="/top/artists" className={s.back}>
-          <CaretLeft size={20} aria-hidden />
-          {t("nav.artists")}
-        </Link>
-        <IntervalSelector
-          variant="inline"
-          value={intervalDetail}
-          onChange={changeInterval}
-        />
-      </div>
-      <div
-        aria-hidden="true"
-        className={s.hero}
-        style={{ backgroundImage: `url("${getImage(stats.artist)}")` }}
+      <DetailTopBar
+        back={{ to: "/top/artists", label: t("nav.artists") }}
+        withPeriod
       />
-      <section className={s.identity}>
-        {stats.artist.genres.length > 0 && (
-          <span className="cap">{stats.artist.genres.join(" · ")}</span>
-        )}
-        <h1 className={clsx("d", s.name)}>
-          {stats.artist.name}
-          {followed.has(stats.artist.id) && (
-            <>
-              {" "}
-              <FollowedArtistIcon />
-            </>
-          )}
-        </h1>
-        <div className={s.buttons}>
-          <a
-            className={s.pill}
-            href={`https://open.spotify.com/artist/${stats.artist.id}`}
-            target="_blank"
-            rel="noreferrer">
-            <SpotifyLogo size={20} weight="fill" aria-hidden />
-            {t("artist.open_spotify")}
-          </a>
+      <DetailHero image={getImage(stats.artist)} />
+      <DetailIdentity
+        cap={
+          stats.artist.genres.length > 0
+            ? stats.artist.genres.join(" · ")
+            : undefined
+        }
+        name={
+          <>
+            {stats.artist.name}
+            {followed.has(stats.artist.id) && (
+              <>
+                {" "}
+                <FollowedArtistIcon />
+              </>
+            )}
+          </>
+        }
+        spotify={{ type: "artist", id: stats.artist.id }}
+        actions={
           <ArtistActions artistId={artistId} artistName={stats.artist.name} />
-        </div>
-      </section>
+        }
+      />
 
       <div className={s.columns}>
         <div>

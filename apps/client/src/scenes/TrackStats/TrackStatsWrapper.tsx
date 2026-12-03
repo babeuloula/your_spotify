@@ -1,11 +1,12 @@
-import { CircularProgress } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
+import {
+  DetailLoading,
+  DetailNotFound,
+} from "../../components/design/DetailLoading";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
-import FullscreenCentered from "../../components/FullscreenCentered";
-import Text from "../../components/Text";
-import SongStats from "./TrackStats";
+import TrackStats from "./TrackStats";
 
 export default function TrackStatsWrapper() {
   const { t } = useTranslation();
@@ -13,27 +14,10 @@ export default function TrackStatsWrapper() {
   const stats = useAPI(api.getTrackStats, params.id || "");
 
   if (stats === null) {
-    return (
-      <FullscreenCentered>
-        <CircularProgress />
-        <div>
-          <Text element="h3" size="big">
-            {t("track.loading")}
-          </Text>
-        </div>
-      </FullscreenCentered>
-    );
+    return <DetailLoading label={t("track.loading")} />;
   }
-
   if ("code" in stats || !params.id) {
-    return (
-      <FullscreenCentered>
-        <Text element="h3" size="big">
-          {t("track.not_found")}
-        </Text>
-      </FullscreenCentered>
-    );
+    return <DetailNotFound text={t("track.not_found")} />;
   }
-
-  return <SongStats trackId={params.id} stats={stats} />;
+  return <TrackStats trackId={params.id} stats={stats} />;
 }
