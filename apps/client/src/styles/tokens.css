@@ -1,0 +1,150 @@
+/* Design system « Graphite » (tokens v0.3).
+   Thème : data-theme="light" | "dark" sur <html> ; sans attribut, on suit le
+   système. Les mêmes couleurs existent côté TS pour MUI :
+   services/designTokens.ts (à garder synchronisés). */
+
+:root {
+  --font-display: "Archivo Variable", "Arial Narrow", sans-serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-stretch-display: 75%;
+  --font-stretch-heading: 80%;
+  --font-stretch-rank: 62%;
+
+  --text-display: 56px;  --leading-display: 56px;
+  --text-title-1: 34px;  --leading-title-1: 38px;
+  --text-title-2: 26px;  --leading-title-2: 30px;
+  --text-heading: 19px;  --leading-heading: 24px;
+  --text-body: 15px;     --leading-body: 20px;
+  --text-small: 13px;    --leading-small: 18px;
+  --text-label: 11px;    --leading-label: 14px;
+  --text-rank: 20px;     --leading-rank: 24px;
+
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px;
+
+  --radius-0: 0;
+  --radius-1: 2px;   /* pochettes */
+  --radius-2: 6px;   /* boutons, champs */
+  --radius-3: 14px;  /* feuilles, menus */
+  --radius-full: 999px;
+
+  --hit-min: 44px;
+  --tabbar-height: 50px;
+  --miniplayer-height: 52px;
+  --sidebar-width: 248px;
+
+  --duration-fast: 120ms;
+  --duration-page: 180ms;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* Clair · blanc franc */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #FFFFFF;
+  --color-surface: #F5F6F6;
+  --color-surface-raised: #FFFFFF;
+  --color-border: #E1E4E3;
+  --color-border-strong: #868C8A;
+  --color-text: #0D0F0E;
+  --color-text-secondary: #545A58;
+  --color-text-disabled: #9AA09E;
+  --color-accent: #0E7A3F;
+  --color-on-accent: #FFFFFF;
+  --color-accent-subtle: #E2F3E8;
+  --color-success: #0E7A3F;
+  --color-error: #C0261C;
+  --color-chart-highlight: var(--color-accent);
+  --color-chart-base: #5F6563;
+  --color-chart-2: #8F9593;
+  --color-chart-grid: #ECEEED;
+  --color-skeleton: #ECEEED;
+  --color-scrim: rgba(13, 15, 14, .40);
+  --shadow-overlay: 0 1px 0 rgba(13, 15, 14, .04), 0 12px 32px rgba(13, 15, 14, .14);
+}
+
+/* Sombre · graphite */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #101112;
+  --color-surface: #191B1C;
+  --color-surface-raised: #232627;
+  --color-border: #303435;
+  --color-border-strong: #686E70;
+  --color-text: #EDEFEF;
+  --color-text-secondary: #A3A9AB;
+  --color-text-disabled: #6B7173;
+  --color-accent: #3DDC84;
+  --color-on-accent: #04210F;
+  --color-accent-subtle: #14301F;
+  --color-success: #3DDC84;
+  --color-error: #FF8A80;
+  --color-chart-highlight: var(--color-accent);
+  --color-chart-base: #A3A9AB;
+  --color-chart-2: #5F6567;
+  --color-chart-grid: #26292A;
+  --color-skeleton: #232627;
+  --color-scrim: rgba(0, 0, 0, .60);
+  --shadow-overlay: 0 12px 32px rgba(0, 0, 0, .5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-bg: #101112;
+    --color-surface: #191B1C;
+    --color-surface-raised: #232627;
+    --color-border: #303435;
+    --color-border-strong: #686E70;
+    --color-text: #EDEFEF;
+    --color-text-secondary: #A3A9AB;
+    --color-text-disabled: #6B7173;
+    --color-accent: #3DDC84;
+    --color-on-accent: #04210F;
+    --color-accent-subtle: #14301F;
+    --color-success: #3DDC84;
+    --color-error: #FF8A80;
+    --color-chart-base: #A3A9AB;
+    --color-chart-2: #5F6567;
+    --color-chart-grid: #26292A;
+    --color-skeleton: #232627;
+    --color-scrim: rgba(0, 0, 0, .60);
+    --shadow-overlay: 0 12px 32px rgba(0, 0, 0, .5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-fast: 0ms; --duration-page: 0ms; }
+  .sk { animation: none !important; }
+}
+
+/* Classes utilitaires du design */
+
+/* Chiffres et titres : Archivo étroit, chiffres tabulaires */
+.d {
+  font-family: var(--font-display);
+  font-stretch: var(--font-stretch-display);
+  font-variant-numeric: tabular-nums;
+}
+.tn { font-variant-numeric: tabular-nums; }
+.tr { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Unité collée au chiffre : 40 % de sa taille */
+.u { font-size: .4em; font-weight: 600; margin: 0 .08em 0 .1em; }
+/* Libellé en capitales */
+.cap {
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+/* Skeleton */
+.sk {
+  background: var(--color-skeleton);
+  border-radius: var(--radius-1);
+  animation: sk-pulse 1.4s var(--ease-out) infinite;
+}
+@keyframes sk-pulse { 50% { opacity: .55; } }
