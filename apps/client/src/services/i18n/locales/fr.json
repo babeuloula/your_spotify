@@ -196,24 +196,30 @@
       "error": "Impossible de charger les journaux du serveur"
     }
   },
-  "sider": {
+  "nav": {
+    "label": "Navigation principale",
     "general": "Général",
     "home": "Accueil",
-    "longest_sessions": "Plus longues sessions",
+    "sessions": "Sessions les plus longues",
     "wrapped": "Wrapped",
     "all_stats": "Toutes les stats",
     "tops": "Tops",
-    "top_songs": "Top titres",
-    "top_artists": "Top artistes",
-    "top_albums": "Top albums",
-    "top_genres": "Top genres",
-    "top_playlists": "Top playlists",
-    "with_people": "À plusieurs",
-    "affinity": "Affinités",
-    "settings_category": "Paramètres",
+    "songs": "Titres",
+    "artists": "Artistes",
+    "albums": "Albums",
+    "genres": "Genres",
+    "playlists": "Playlists",
+    "with_others": "Avec d'autres",
+    "community": "Communauté",
+    "affinity": "Affinité",
+    "settings": "Réglages",
+    "logout": "Se déconnecter",
     "share": "Partager cette page",
-    "settings": "Paramètres",
-    "logout": "Déconnexion",
+    "stats": "Stats",
+    "search": "Recherche",
+    "more": "Plus"
+  },
+  "sider": {
     "no_public_token": "Aucun jeton public généré, allez dans les paramètres pour en créer un",
     "copied_share_link": "Lien de la page avec le jeton public copié dans le presse-papiers",
     "update_available": "Une mise à jour est disponible"
