@@ -15,6 +15,8 @@ interface SheetProps {
   closable?: boolean;
   children: ReactNode;
   className?: string;
+  /** Larger dialog on desktop (forms, lists) */
+  wide?: boolean;
 }
 
 /**
@@ -28,6 +30,7 @@ export default function Sheet({
   closable,
   children,
   className,
+  wide,
 }: SheetProps) {
   const { t } = useTranslation();
   const { siderIsDrawer: mobile } = useSider();
@@ -72,7 +75,9 @@ export default function Sheet({
       open={open}
       onClose={onClose}
       aria-label={title}
-      slotProps={{ paper: { className: clsx(s.dialog, className) } }}>
+      slotProps={{
+        paper: { className: clsx(s.dialog, wide && s.wide, className) },
+      }}>
       {header}
       {children}
     </Dialog>

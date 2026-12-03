@@ -115,3 +115,12 @@
 .sectionlabel {
   padding: var(--space-5) var(--space-5) var(--space-2);
 }
+
+.wide {
+  width: 640px;
+}
+
+.sheet,
+.dialog {
+  overflow-y: auto;
+}

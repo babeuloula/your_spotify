@@ -13,7 +13,7 @@
     },
     "page": {
       "loading": "Chargement de vos paramètres",
-      "title": "Paramètres",
+      "title": "Réglages",
       "subtitle": "Voici les paramètres de Your Spotify, toute personne disposant d'un compte peut accéder à cette page",
       "tabs": {
         "account": "Compte",
@@ -53,7 +53,8 @@
       "description": "Téléchargez vos écoutes dans un fichier CSV pour les scrobbler sur Last.fm, par exemple avec l'outil d'envoi en masse de Universal Scrobbler. Une écoute par ligne, sans en-tête : artiste, titre, album, heure (UTC), artiste de l'album, durée en secondes. Last.fm n'accepte que les scrobbles des 14 derniers jours.",
       "recent": "14 derniers jours",
       "all": "Tout l'historique",
-      "button": "Exporter (CSV)"
+      "button": "Exporter (CSV)",
+      "row_help": "Envoie les écoutes absentes de votre profil Last.fm."
     },
     "importer": {
       "title": "Importer des données",
@@ -108,7 +109,9 @@
         "label": "Durée d'écoute minimale (secondes)",
         "help": "Les écoutes plus courtes sont ignorées (entre 0 et 600, 30 par défaut). Cela ne concerne que l'historique importé : l'historique récent de Spotify, utilisé pour synchroniser votre compte toutes les quelques minutes, ne contient que les écoutes que Spotify considère comme jouées.",
         "invalid": "Saisissez un nombre entier entre 0 et 600"
-      }
+      },
+      "row_title": "Importer l'historique Spotify",
+      "row_help": "« Données de compte » ou « Historique étendu » : fichiers JSON ou archive .zip."
     },
     "export_history": {
       "title": "Exporter l'historique",
@@ -151,13 +154,21 @@
       "title": "Artistes exclus",
       "description": "Excluez des artistes pour qu'ils n'apparaissent jamais dans les statistiques. Exclure un artiste supprime ses écoutes déjà enregistrées et empêche d'en enregistrer de nouvelles.",
       "none": "Vous n'avez exclu aucun artiste",
-      "artist_alt": "artiste"
+      "artist_alt": "artiste",
+      "row_title": "Liste noire",
+      "row_help": "Exclus de toutes les stats.",
+      "row_value": "{{artists}}, {{playlists}}",
+      "artists_one": "{{count}} artiste",
+      "artists_other": "{{count}} artistes",
+      "playlists_one": "{{count}} playlist",
+      "playlists_other": "{{count}} playlists"
     },
     "timezone": {
       "title": "Fuseau horaire",
       "description": "Les statistiques calculées par le serveur ont besoin de connaître votre fuseau horaire. Modifiez-le si votre historique ne correspond pas aux statistiques calculées.",
       "label": "Fuseau horaire",
-      "default": "Fuseau horaire par défaut"
+      "default": "Fuseau horaire par défaut",
+      "short_help": "Pour l'heure des écoutes et le découpage des journées."
     },
     "date_format": {
       "title": "Format de date",
@@ -194,7 +205,35 @@
       "count_other": "{{count, number}} lignes",
       "empty": "Aucune ligne pour ce niveau",
       "error": "Impossible de charger les journaux du serveur"
-    }
+    },
+    "groups": {
+      "display": "Affichage",
+      "statistics": "Statistiques",
+      "data": "Données",
+      "sharing": "Partage",
+      "account": "Compte",
+      "admin": "Administration"
+    },
+    "theme": {
+      "title": "Thème",
+      "help": "« Système » suit le réglage de l'appareil.",
+      "dark": "Sombre",
+      "light": "Clair",
+      "system": "Système"
+    },
+    "liked_row_help": "Tient à jour une playlist Spotify avec vos titres likés.",
+    "profile_public_help": "Apparaître dans Communauté et Affinité.",
+    "view_as": "Voir en tant que…",
+    "view_as_help": "Consulter les stats d'un profil public.",
+    "account_admin": "Connecté avec Spotify · administrateur",
+    "account_user": "Connecté avec Spotify",
+    "accounts": "Comptes",
+    "accounts_help": "Droits, suppression.",
+    "accounts_count_one": "{{count}} compte",
+    "accounts_count_other": "{{count}} comptes",
+    "back": "‹ Retour aux réglages",
+    "relog_row": "Se reconnecter à Spotify",
+    "profile_public": "Profil public"
   },
   "nav": {
     "label": "Navigation principale",

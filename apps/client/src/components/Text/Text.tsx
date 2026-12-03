@@ -3,7 +3,8 @@ import React, { HTMLElementType, ReactNode } from "react";
 import { HTMLTag, HTMLProps } from "../../services/types";
 import s from "./index.module.css";
 
-const sizes = { small: 12, normal: 16, big: 18, huge: 26, pagetitle: 32 };
+// Type scale of the design (styles/tokens.css)
+const sizes = { small: 13, normal: 15, big: 19, huge: 26, pagetitle: 34 };
 
 export type TextProps<T extends HTMLTag> = HTMLProps<T> & {
   className?: string;
