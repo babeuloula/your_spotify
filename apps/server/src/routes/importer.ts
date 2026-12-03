@@ -16,6 +16,7 @@ import {
   runImporter,
 } from "../tools/importers/importer";
 import { MAX_AUTO_RETRIES } from "../tools/importers/retryPolicy";
+import { spotifyHttpClientFactory } from "../tools/apis/queuedHttpClient.providers";
 import {
   ImporterStateType,
   MAX_MIN_PLAYED_SECONDS,
@@ -264,10 +265,19 @@ router.get("/imports", logged, async (req, res) => {
   // Polled by the client while an import is running
   res.setHeader("Cache-Control", "no-store");
   const states = await getUserImporterState(user._id.toString());
+  // A running import waits (without failing) while Spotify rate limits the
+  // server: tell when it resumes so that it does not look stuck
+  const rateLimitRemainingMs =
+    spotifyHttpClientFactory.getRateLimitRemainingMs();
+  const pausedUntil =
+    rateLimitRemainingMs > 0
+      ? new Date(Date.now() + rateLimitRemainingMs).toISOString()
+      : null;
   res.status(200).send(
     states.map((state) => ({
       ...state.toJSON(),
       maxAutoRetries: MAX_AUTO_RETRIES,
+      pausedUntil: state.status === "progress" ? pausedUntil : null,
     })),
   );
 });

@@ -58,6 +58,7 @@
     "importer": {
       "title": "Import data",
       "progress": "Importing {{current}} of {{total}}",
+      "paused": "Paused: Spotify asked to wait (rate limit). The import will resume automatically on {{date}}, nothing to do.",
       "types": {
         "privacy": "Account data",
         "full_privacy": "Extended streaming history"
@@ -78,7 +79,8 @@
           "failure_removed": "Failed and cleaned",
           "failure": "Failed",
           "progress": "In progress",
-          "success": "Success"
+          "success": "Success",
+          "paused": "Paused"
         },
         "retry": "Retry",
         "clean_up": "Clean up",
@@ -98,7 +100,8 @@
           "spotify_auth": "the Spotify authorization is no longer valid, log in to Spotify again",
           "spotify_error": "Spotify refused the request",
           "unknown": "unexpected error"
-        }
+        },
+        "paused_until": "resumes automatically on {{date}} (Spotify rate limit)"
       },
       "zip_hint": "You can also directly select the .zip archive sent by Spotify, the history files will be extracted from it.",
       "min_played": {

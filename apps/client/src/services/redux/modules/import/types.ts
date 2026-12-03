@@ -35,6 +35,11 @@ export interface BaseImporterState {
   /** Set while an automatic retry is scheduled */
   nextRetryAt?: string | null;
   lastError?: ImportErrorCode | null;
+  /**
+   * Set while a running import waits for the end of a Spotify rate limit,
+   * it resumes by itself at that date
+   */
+  pausedUntil?: string | null;
 }
 
 export interface PrivacyImporterState extends BaseImporterState {

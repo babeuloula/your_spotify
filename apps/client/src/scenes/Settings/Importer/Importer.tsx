@@ -6,12 +6,15 @@ import { getImports } from "../../../services/redux/modules/import/thunk";
 import { selectImportStates } from "../../../services/redux/modules/import/selector";
 import Text from "../../../components/Text";
 import { useAppDispatch } from "../../../services/redux/tools";
+import { DateFormatter } from "../../../services/date";
 import TitleCard from "../../../components/TitleCard";
 import ImportHistory from "./ImportHistory";
 import s from "./index.module.css";
 import Upload from "./Upload";
 
 const REFRESH_IF_RUNNING_INTERVAL = 2000;
+// Nothing moves while Spotify rate limits the import, no need to poll as often
+const REFRESH_IF_PAUSED_INTERVAL = 30000;
 // Leaves the server the time to start the scheduled retry
 const REFRESH_AFTER_RETRY_DELAY = 3000;
 // Longest delay setTimeout accepts
@@ -51,6 +54,8 @@ export default function Importer() {
 
   const running = imports?.find((st) => st.status === "progress");
   const isAtLeastOneImportRunning = Boolean(running);
+  const pausedUntil = running?.pausedUntil ?? null;
+  const isPaused = Boolean(pausedUntil);
 
   // Poll the imports while one is running so that the progress updates live,
   // and stop as soon as it is over (or the card is unmounted)
@@ -60,21 +65,24 @@ export default function Importer() {
     }
     let cancelled = false;
     let timeout: ReturnType<typeof setTimeout> | undefined;
+    const interval = isPaused
+      ? REFRESH_IF_PAUSED_INTERVAL
+      : REFRESH_IF_RUNNING_INTERVAL;
 
     async function refresh() {
       await fetch(true).catch(console.error);
       if (!cancelled) {
-        timeout = setTimeout(refresh, REFRESH_IF_RUNNING_INTERVAL);
+        timeout = setTimeout(refresh, interval);
       }
     }
 
-    timeout = setTimeout(refresh, REFRESH_IF_RUNNING_INTERVAL);
+    timeout = setTimeout(refresh, interval);
 
     return () => {
       cancelled = true;
       clearTimeout(timeout);
     };
-  }, [fetch, isAtLeastOneImportRunning]);
+  }, [fetch, isAtLeastOneImportRunning, isPaused]);
 
   // Reload the list when the next automatic retry is due, so that the
   // progress polling above takes over once it has started
@@ -118,6 +126,15 @@ export default function Importer() {
               variant="determinate"
               value={(running.current / running.total) * 100}
             />
+            {pausedUntil && (
+              <Text className={s.paused} size="normal">
+                {t("settings.importer.paused", {
+                  date: DateFormatter.toMinuteHourDayMonthYear(
+                    new Date(pausedUntil),
+                  ),
+                })}
+              </Text>
+            )}
           </div>
         )}
       </div>

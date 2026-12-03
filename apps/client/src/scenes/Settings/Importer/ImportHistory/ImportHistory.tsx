@@ -28,6 +28,13 @@ const statusToKey = {
   success: "settings.importer.history.status.success",
 } as const satisfies Record<ImporterStateStatus, string>;
 
+function statusKey(state: ImporterState) {
+  if (state.status === "progress" && state.pausedUntil) {
+    return "settings.importer.history.status.paused";
+  }
+  return statusToKey[state.status];
+}
+
 const typeToKey = {
   [ImporterStateType.privacy]: "settings.importer.types.privacy",
   [ImporterStateType.fullPrivacy]: "settings.importer.types.full_privacy",
@@ -65,7 +72,17 @@ function RetryInfo({ state }: { state: ImporterState }) {
         max,
       }),
     );
-  } else if (state.status === "progress" && state.autoRetries) {
+  }
+  if (state.status === "progress" && state.pausedUntil) {
+    lines.push(
+      t("settings.importer.history.paused_until", {
+        date: DateFormatter.toMinuteHourDayMonthYear(
+          new Date(state.pausedUntil),
+        ),
+      }),
+    );
+  }
+  if (state.status === "progress" && state.autoRetries) {
     lines.push(
       t("settings.importer.history.auto_retry_running", {
         attempt: state.autoRetries,
@@ -129,7 +146,7 @@ export default function ImportHistory() {
             <div className={s.right}>
               <Text size="normal">
                 {t("settings.importer.history.progress", {
-                  status: t(statusToKey[st.status]),
+                  status: t(statusKey(st)),
                   current: st.current,
                   total: st.total,
                 })}
