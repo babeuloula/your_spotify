@@ -754,7 +754,8 @@
       "title_album": "Affinity by album",
       "title_artist": "Affinity by artist",
       "subtitle": "Affinity computed between {{users}} in {{mode}} mode, from {{interval}}",
-      "most_enjoyed_by": "Most enjoyed by <strong>{{name}}</strong>"
+      "most_enjoyed_by": "Most enjoyed by <strong>{{name}}</strong>",
+      "favourite_of": "Favourite of"
     }
   },
   "error": {
