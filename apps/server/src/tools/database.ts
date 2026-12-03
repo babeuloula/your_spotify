@@ -181,9 +181,10 @@ export class Database {
     await deleteInfos([...allToDelete.values()]);
   }
 
+  // Run by the migration step, before the server listens: nothing here may
+  // wait for Spotify (a rate limit can last hours, the API would stay down)
   static async startup() {
     await Database.detectUpgrade();
-    await Database.fixMissingTrackData();
     await Database.deletePossibleDuplicates();
   }
 }
