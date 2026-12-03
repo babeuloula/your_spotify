@@ -69,11 +69,14 @@ export default function Track({
         <Text size="normal">{DateFormatter.listenedAt(listenedAt)}</Text>
       ),
     },
-    { ...trackGrid.option, node: !isMobile && <TrackOptions track={track} /> },
+    {
+      ...trackGrid.option,
+      node: !isMobile && <TrackOptions track={track} artist={artists[0]} />,
+    },
   ];
 
   return (
-    <LongClickableTrack track={track}>
+    <LongClickableTrack track={track} artist={artists[0]} album={album}>
       <GridRowWrapper
         className={clsx("play-button-holder", s.row)}
         columns={columns}

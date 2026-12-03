@@ -82,7 +82,10 @@ export default function Songs() {
               <li key={item.track.id}>
                 <Selectable index={index}>
                   <RightClickable index={index} onRightClick={setAnchor}>
-                    <LongClickableTrack track={item.track}>
+                    <LongClickableTrack
+                      track={item.track}
+                      artist={item.artist}
+                      album={item.album}>
                       <MediaRow
                         large
                         rank={index + 1}
@@ -101,7 +104,9 @@ export default function Songs() {
                           </span>
                         }
                         actions={
-                          mobile ? undefined : <TrackOptions track={item.track} />
+                          mobile ? undefined : (
+                            <TrackOptions track={item.track} artist={item.artist} />
+                          )
                         }
                       />
                     </LongClickableTrack>

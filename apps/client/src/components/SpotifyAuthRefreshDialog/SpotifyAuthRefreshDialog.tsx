@@ -1,4 +1,4 @@
-import { Button } from "@mui/material";
+import { SpotifyLogo, WarningCircle } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -8,8 +8,8 @@ import {
   selectUser,
 } from "../../services/redux/modules/user/selector";
 import { getSpotifyLogUrl } from "../../services/tools";
-import Dialog from "../Dialog";
-import SimpleDialogContent from "../SimpleDialogContent";
+import Sheet from "../ui/Sheet";
+import s from "./index.module.css";
 
 // Spotify expires authorizations after six months, so prompting at one month
 // leaves five months of margin for the user to open the dashboard.
@@ -53,28 +53,22 @@ export default function SpotifyAuthRefreshDialog() {
   };
 
   return (
-    <Dialog
-      open
-      maxWidth="sm"
-      title={t("spotify_auth_refresh.title")}
-      onClose={dismiss}>
-      <SimpleDialogContent
-        message={
-          tokenDiscarded
+    <Sheet open onClose={dismiss} title={t("spotify_auth_refresh.title")}>
+      <div className={s.body} role="alert">
+        <WarningCircle size={32} className={s.icon} aria-hidden />
+        <p className={s.text}>
+          {tokenDiscarded
             ? t("spotify_auth_refresh.expired")
-            : t("spotify_auth_refresh.old", { count: authAgeDays })
-        }
-        actions={
-          <>
-            <Button onClick={dismiss}>
-              {t("spotify_auth_refresh.later")}
-            </Button>
-            <Button variant="contained" href={getSpotifyLogUrl()}>
-              {t("spotify_auth_refresh.refresh")}
-            </Button>
-          </>
-        }
-      />
-    </Dialog>
+            : t("spotify_auth_refresh.old", { count: authAgeDays })}
+        </p>
+        <a className={s.primary} href={getSpotifyLogUrl()}>
+          <SpotifyLogo size={22} weight="fill" aria-hidden />
+          {t("spotify_auth_refresh.refresh")}
+        </a>
+        <button type="button" className={s.secondary} onClick={dismiss}>
+          {t("spotify_auth_refresh.later")}
+        </button>
+      </div>
+    </Sheet>
   );
 }

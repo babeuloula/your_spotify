@@ -1,11 +1,22 @@
-.root > strong {
-  padding-left: 8px;
-  padding-right: 8px;
-  display: block;
-  margin-top: 8px;
-  margin-bottom: 8px;
+.button {
+  width: var(--hit-min);
+  height: var(--hit-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
 }
 
-.guest {
-  width: 34px;
+.button:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
 }

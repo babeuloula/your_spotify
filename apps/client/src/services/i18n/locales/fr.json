@@ -295,7 +295,9 @@
     "you": "· vous",
     "top_artist": "N° 1 : {{name}}",
     "others": "Autres profils",
-    "affinity_cta": "Comparer vos goûts avec {{names}}…"
+    "affinity_cta": "Comparer vos goûts avec {{names}}…",
+    "viewing_profile": "Vous consultez le profil de <strong>{{username}}</strong>",
+    "my_profile": "Mon profil"
   },
   "logout": {
     "in_progress": "Déconnexion en cours"
@@ -357,7 +359,8 @@
     "no_data": "Aucune donnée",
     "unknown_artist": "Artiste inconnu",
     "unknown_album": "Album inconnu",
-    "unknown_track": "Titre inconnu"
+    "unknown_track": "Titre inconnu",
+    "close": "Fermer"
   },
   "home": {
     "title": "Accueil",
@@ -957,7 +960,11 @@
       "queued": "Ajouté à votre file d'attente",
       "queue_no_active_device": "Impossible d'ajouter le titre à la file d'attente, aucun lecteur actif détecté",
       "queue_error": "Impossible d'ajouter le titre à la file d'attente"
-    }
+    },
+    "see_artist": "Voir l'artiste",
+    "blacklist_named": "Mettre {{name}} en liste noire",
+    "unblacklist_named": "Retirer {{name}} de la liste noire",
+    "label": "Actions sur {{name}}"
   },
   "blacklist": {
     "action": "Mettre en liste noire",
