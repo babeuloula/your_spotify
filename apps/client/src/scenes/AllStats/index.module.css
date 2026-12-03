@@ -1,11 +1,343 @@
-.root {
+/* Anchors to the sections, under the title */
+.chips {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-5));
+  padding: var(--space-1) var(--space-5) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.content {
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.chipactive {
+  background: var(--color-text);
+  color: var(--color-bg);
+  box-shadow: none;
+}
+
+.anchor {
+  scroll-margin-top: 56px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media screen and (min-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .grid > :nth-child(even) {
+    border-left: 1px solid var(--color-border);
+  }
+}
+
+.skeleton {
+  width: 100%;
+}
+
+.accent {
+  color: var(--color-accent);
+}
+
+/* Paired bars: current period and previous one (thin) */
+.pairs {
+  display: grid;
+  gap: 14px;
+  align-items: end;
+}
+
+.pair {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.pairvalue {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+
+.pairbars {
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+}
+
+.oldbar {
+  flex: 1;
+  border-radius: 1px 1px 0 0;
+  background: var(--color-chart-2);
+}
+
+.bar {
+  flex: 1.4;
+  border-radius: 1px 1px 0 0;
+  background: var(--color-chart-base);
+}
+
+.barbest {
+  background: var(--color-accent);
+}
+
+.axis {
+  display: grid;
+  gap: 14px;
+  margin-top: -6px;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  color: var(--color-text-secondary);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.legend {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  color: var(--color-text-secondary);
+}
+
+.legendswatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--color-chart-2);
+}
+
+/* Day x hour heatmap */
+.heat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.heatrow {
+  display: grid;
+  grid-template-columns: 30px repeat(24, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.heatday {
+  font-size: var(--text-label);
+  line-height: 14px;
+  color: var(--color-text-secondary);
+}
+
+.cell {
+  height: 14px;
+  border-radius: 1px;
+}
+
+.heataxis {
+  display: grid;
+  grid-template-columns: 30px repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: -6px;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  color: var(--color-text-secondary);
+}
+
+.heatlegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  color: var(--color-text-secondary);
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 1px;
+}
+
+.peak {
+  margin-left: auto;
+  color: var(--color-text);
+}
+
+/* Big figure + text */
+.big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bignumber {
+  font-size: 42px;
+  line-height: 44px;
+  font-weight: 800;
+}
+
+.bigtext {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--color-text-secondary);
+}
+
+/* Horizontal bars with a label and a value */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 40px;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.rowwide {
+  grid-template-columns: 84px minmax(0, 1fr) 40px;
+}
+
+.rowlabel {
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.track {
+  display: flex;
+  height: 14px;
+  background: var(--color-chart-grid);
+}
+
+.track[data-plain] {
+  background: none;
+}
+
+.fill {
+  height: 14px;
+  background: var(--color-accent);
+}
+
+.fillbase {
+  background: var(--color-chart-base);
+}
+
+.rowvalue {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Concentration */
+.stack {
+  display: flex;
+  height: 28px;
+  gap: 2px;
+}
+
+.stackfirst {
+  background: var(--color-accent);
+}
+
+.stackbase {
+  background: var(--color-chart-base);
+}
+
+.stackmuted {
+  background: var(--color-chart-2);
+}
+
+.stackrest {
+  flex: 1;
+  background: var(--color-chart-grid);
+}
+
+.stacklabels {
+  display: flex;
+  margin-top: -6px;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  color: var(--color-text-secondary);
+}
+
+.stacklabels > span {
+  min-width: 0;
+  padding-right: 2px;
+}
+
+.stackfirstlabel {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.stackrestlabel {
+  flex: 1;
+}
+
+/* Other charts */
+.morewrap {
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.morebutton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--hit-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.legacy {
   padding: var(--page-padding);
-  height: 500px;
+  padding-bottom: var(--space-6);
 }
 
 .chart {
-  height: 300px;
+  height: 400px;
 }
