@@ -1,11 +1,12 @@
-import { CircularProgress } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
-import AlbumStats from "./AlbumStats";
+import {
+  DetailLoading,
+  DetailNotFound,
+} from "../../components/design/DetailLoading";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
-import FullscreenCentered from "../../components/FullscreenCentered";
-import Text from "../../components/Text";
+import AlbumStats from "./AlbumStats";
 
 export default function AlbumStatsWrapper() {
   const { t } = useTranslation();
@@ -13,27 +14,10 @@ export default function AlbumStatsWrapper() {
   const stats = useAPI(api.getAlbumStats, params.id || "");
 
   if (stats === null) {
-    return (
-      <FullscreenCentered>
-        <CircularProgress />
-        <div>
-          <Text element="h3" size="big">
-            {t("album.loading")}
-          </Text>
-        </div>
-      </FullscreenCentered>
-    );
+    return <DetailLoading label={t("album.loading")} />;
   }
-
   if ("code" in stats || !params.id) {
-    return (
-      <FullscreenCentered>
-        <Text element="h3" size="big">
-          {t("album.not_found")}
-        </Text>
-      </FullscreenCentered>
-    );
+    return <DetailNotFound text={t("album.not_found")} />;
   }
-
   return <AlbumStats stats={stats} />;
 }

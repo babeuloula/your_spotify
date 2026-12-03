@@ -1,24 +1,18 @@
 import { Fragment, useEffect, useState } from "react";
-import { CircularProgress } from "@mui/material";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import MediaRow from "../../../components/design/MediaRow";
+import Section from "../../../components/design/Section";
+import detail from "../../../components/design/detail.module.css";
 import { api, AlbumTracklistResponse } from "../../../services/apis/api";
-import TitleCard from "../../../components/TitleCard";
-import Text from "../../../components/Text";
+import { formatNumber, formatTrackLength } from "../../../services/format";
 import s from "./index.module.css";
 
 interface AlbumTracklistProps {
   albumId: string;
 }
 
-const formatTrackDuration = (ms: number) => {
-  const totalSeconds = Math.round(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = (totalSeconds % 60).toString().padStart(2, "0");
-  return `${minutes}:${seconds}`;
-};
-
+/** Tracks of the album from Spotify, with their plays */
 export default function AlbumTracklist({ albumId }: AlbumTracklistProps) {
   const { t } = useTranslation();
   const [result, setResult] = useState<
@@ -37,85 +31,74 @@ export default function AlbumTracklist({ albumId }: AlbumTracklistProps) {
     };
   }, [albumId]);
 
+  let content;
   if (result === null) {
-    return (
-      <TitleCard title={t("album.tracklist.title")}>
-        <CircularProgress size={24} />
-      </TitleCard>
+    content = <div className={clsx("sk", s.skeleton)} />;
+  } else if (result === "error") {
+    content = <p className={s.muted}>{t("album.tracklist.unavailable")}</p>;
+  } else {
+    const multipleDiscs = result.tracks.some(
+      (track) => track.disc_number !== result.tracks[0]?.disc_number,
     );
-  }
-
-  if (result === "error") {
-    return (
-      <TitleCard title={t("album.tracklist.title")}>
-        <Text size="normal">{t("album.tracklist.unavailable")}</Text>
-      </TitleCard>
-    );
-  }
-
-  const multipleDiscs = result.tracks.some(
-    (track) => track.disc_number !== result.tracks[0]?.disc_number,
-  );
-
-  return (
-    <TitleCard title={t("album.tracklist.title")}>
-      <div className={s.list}>
-        {result.tracks.map((track, k) => (
-          <Fragment key={track.id}>
-            {multipleDiscs &&
-              track.disc_number !== result.tracks[k - 1]?.disc_number && (
-                <Text element="strong" size="normal" className={s.disc}>
-                  {t("album.tracklist.disc", { number: track.disc_number })}
-                </Text>
-              )}
-            <div className={clsx(s.row, { [s.unplayed]: track.count === 0 })}>
-              <Text size="normal" greyed className={s.number}>
-                {track.track_number}
-              </Text>
-              <div className={s.name}>
-                {track.trackId ? (
-                  <Link to={`/song/${track.trackId}`} title={track.name}>
-                    {track.name}
-                  </Link>
-                ) : (
-                  <span title={track.name}>{track.name}</span>
+    content = (
+      <>
+        <ol className={detail.list}>
+          {result.tracks.map((track, k) => (
+            <Fragment key={track.id}>
+              {multipleDiscs &&
+                track.disc_number !== result.tracks[k - 1]?.disc_number && (
+                  <li className={clsx("cap", s.disc)}>
+                    {t("album.tracklist.disc", { number: track.disc_number })}
+                  </li>
                 )}
-                <Text size="small" greyed className={s.artists}>
-                  {track.artists.map((artist) => artist.name).join(", ")}
-                </Text>
-              </div>
-              <Text size="normal" greyed className={s.duration}>
-                {formatTrackDuration(track.duration_ms)}
-              </Text>
-              <Text size="normal" className={s.count}>
-                {t("album.times", { count: track.count })}
-              </Text>
-            </div>
-          </Fragment>
-        ))}
+              <li className={clsx(track.count === 0 && s.unplayed)}>
+                <MediaRow
+                  rank={track.track_number}
+                  noCover
+                  to={track.trackId ? `/song/${track.trackId}` : undefined}
+                  title={track.name}
+                  subtitle={track.artists.map((artist) => artist.name).join(", ")}
+                  aside={
+                    <>
+                      <span className={detail.count}>
+                        {formatNumber(track.count)}
+                      </span>
+                      {formatTrackLength(track.duration_ms)}
+                    </>
+                  }
+                />
+              </li>
+            </Fragment>
+          ))}
+        </ol>
         {result.others.length > 0 && (
           <>
-            <Text element="strong" size="normal" className={s.disc}>
-              {t("album.tracklist.others")}
-            </Text>
-            {result.others.map((other) => (
-              <div key={other.trackId} className={s.row}>
-                <Text size="normal" greyed className={s.number}>
-                  –
-                </Text>
-                <div className={s.name}>
-                  <Link to={`/song/${other.trackId}`} title={other.name}>
-                    {other.name}
-                  </Link>
-                </div>
-                <Text size="normal" className={s.count}>
-                  {t("album.times", { count: other.count })}
-                </Text>
-              </div>
-            ))}
+            <h3 className={clsx("cap", s.disc)}>{t("album.tracklist.others")}</h3>
+            <ul className={detail.list}>
+              {result.others.map((other) => (
+                <li key={other.trackId}>
+                  <MediaRow
+                    noCover
+                    to={`/song/${other.trackId}`}
+                    title={other.name}
+                    aside={
+                      <span className={detail.count}>
+                        {formatNumber(other.count)}
+                      </span>
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
           </>
         )}
-      </div>
-    </TitleCard>
+      </>
+    );
+  }
+
+  return (
+    <Section title={t("album.tracklist.title")} flush>
+      {content}
+    </Section>
   );
 }

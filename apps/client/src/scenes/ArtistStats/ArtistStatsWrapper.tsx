@@ -1,12 +1,14 @@
-import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
+import {
+  DetailLoading,
+  DetailNotFound,
+} from "../../components/design/DetailLoading";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
 import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";
 import ArtistStats from "./ArtistStats";
-import s from "./wrapper.module.css";
 
 export default function ArtistStatsWrapper() {
   const { t } = useTranslation();
@@ -21,21 +23,10 @@ export default function ArtistStatsWrapper() {
   );
 
   if (stats === null) {
-    return (
-      <div aria-busy="true" aria-label={t("artist.loading")}>
-        <span className={clsx("sk", s.hero)} />
-        <div className={s.lines}>
-          <span className={clsx("sk", s.cap)} />
-          <span className={clsx("sk", s.title)} />
-          <span className={clsx("sk", s.line)} />
-        </div>
-      </div>
-    );
+    return <DetailLoading label={t("artist.loading")} />;
   }
-
   if ("code" in stats || !params.id) {
-    return <p className={s.notfound}>{t("artist.not_found")}</p>;
+    return <DetailNotFound text={t("artist.not_found")} />;
   }
-
   return <ArtistStats artistId={params.id} stats={stats} />;
 }

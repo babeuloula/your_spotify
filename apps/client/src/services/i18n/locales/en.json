@@ -771,7 +771,12 @@
       "disc": "Disc {{number}}",
       "others": "Other plays on this album",
       "unavailable": "The tracklist could not be loaded from Spotify, try again later"
-    }
+    },
+    "kind": "Album",
+    "rank_all_time": "among your albums, all time",
+    "tracks_played": "Songs played",
+    "best_month_detail_one": "{{plays}} play · {{share}} of its plays",
+    "best_month_detail_other": "{{plays}} plays · {{share}} of its plays"
   },
   "track": {
     "loading": "Loading your stats",
@@ -794,7 +799,12 @@
       "last_listened": "Last listened",
       "first_listened": "First listened",
       "on": "on {{date}}"
-    }
+    },
+    "rank_all_time": "among your songs, all time",
+    "length": "Length",
+    "best_month_detail_one": "{{plays}} play · {{share}} of its plays",
+    "best_month_detail_other": "{{plays}} plays · {{share}} of its plays",
+    "recent": "Recently played"
   },
   "playlist": {
     "create": "Create playlist",

@@ -771,7 +771,12 @@
       "disc": "Disque {{number}}",
       "others": "Autres écoutes sur cet album",
       "unavailable": "Impossible de récupérer la liste des titres depuis Spotify, réessayez plus tard"
-    }
+    },
+    "kind": "Album",
+    "rank_all_time": "parmi vos albums, depuis le début",
+    "tracks_played": "Titres écoutés",
+    "best_month_detail_one": "{{plays}} écoute · {{share}} de ses écoutes",
+    "best_month_detail_other": "{{plays}} écoutes · {{share}} de ses écoutes"
   },
   "track": {
     "loading": "Chargement de vos statistiques",
@@ -794,7 +799,12 @@
       "last_listened": "Dernière écoute",
       "first_listened": "Première écoute",
       "on": ": {{date}}"
-    }
+    },
+    "rank_all_time": "parmi vos titres, depuis le début",
+    "length": "Durée",
+    "best_month_detail_one": "{{plays}} écoute · {{share}} de ses écoutes",
+    "best_month_detail_other": "{{plays}} écoutes · {{share}} de ses écoutes",
+    "recent": "Écouté récemment"
   },
   "playlist": {
     "create": "Créer une playlist",

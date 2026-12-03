@@ -345,3 +345,41 @@
     border-top: 0;
   }
 }
+
+/* Square cover (albums, songs) on a surface band */
+.squareband {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-surface);
+}
+
+.square {
+  width: 200px;
+  height: 200px;
+  border-radius: var(--radius-1);
+  background-color: var(--color-skeleton);
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--shadow-overlay);
+}
+
+.namecompact {
+  font-size: 40px;
+  line-height: 42px;
+}
+
+.sub {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.sub a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.sub a:hover {
+  text-decoration: underline;
+}
