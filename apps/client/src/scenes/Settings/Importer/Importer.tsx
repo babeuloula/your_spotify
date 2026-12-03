@@ -1,33 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  CircularProgress,
-  FormControl,
-  InputLabel,
-  LinearProgress,
-  MenuItem,
-  Select,
-  TextField,
-} from "@mui/material";
+import { CircularProgress, LinearProgress, TextField } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { getImports } from "../../../services/redux/modules/import/thunk";
 import { selectImportStates } from "../../../services/redux/modules/import/selector";
-import { ImporterStateType } from "../../../services/redux/modules/import/types";
 import Text from "../../../components/Text";
 import { useAppDispatch } from "../../../services/redux/tools";
 import TitleCard from "../../../components/TitleCard";
 import ImportHistory from "./ImportHistory";
 import s from "./index.module.css";
-import Privacy from "./Privacy";
-import FullPrivacy from "./FullPrivacy";
-
-const ImportTypeToComponent = {
-  privacy: { labelKey: "settings.importer.types.privacy", component: Privacy },
-  "full-privacy": {
-    labelKey: "settings.importer.types.full_privacy",
-    component: FullPrivacy,
-  },
-} as const satisfies Record<ImporterStateType, unknown>;
+import Upload from "./Upload";
 
 const REFRESH_IF_RUNNING_INTERVAL = 2000;
 // Leaves the server the time to start the scheduled retry
@@ -50,9 +32,6 @@ export default function Importer() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const imports = useSelector(selectImportStates);
-  const [importType, setImportType] = useState<ImporterStateType>(
-    ImporterStateType.privacy,
-  );
   const [minPlayed, setMinPlayed] = useState(
     String(DEFAULT_MIN_PLAYED_SECONDS),
   );
@@ -71,10 +50,6 @@ export default function Importer() {
   }, [fetch]);
 
   const running = imports?.find((st) => st.status === "progress");
-  const Component = importType
-    ? ImportTypeToComponent[importType].component
-    : null;
-
   const isAtLeastOneImportRunning = Boolean(running);
 
   // Poll the imports while one is running so that the progress updates live,
@@ -148,24 +123,6 @@ export default function Importer() {
       </div>
       {!running && (
         <div>
-          <FormControl className={s.selectimport}>
-            <InputLabel id="import-type-select">
-              {t("settings.importer.type_label")}
-            </InputLabel>
-            <Select
-              labelId="import-type-select"
-              value={importType}
-              label={t("settings.importer.type_label")}
-              onChange={(ev) =>
-                setImportType(ev.target.value as ImporterStateType)
-              }>
-              {Object.values(ImporterStateType).map((typ) => (
-                <MenuItem value={typ} key={typ}>
-                  {t(ImportTypeToComponent[typ].labelKey)}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
           <TextField
             className={s.minplayed}
             type="number"
@@ -183,7 +140,7 @@ export default function Importer() {
               htmlInput: { min: 0, max: MAX_MIN_PLAYED_SECONDS, step: 1 },
             }}
           />
-          {Component && <Component minPlayedSeconds={minPlayedSeconds} />}
+          <Upload minPlayedSeconds={minPlayedSeconds} />
         </div>
       )}
       {imports.length > 0 && <ImportHistory />}

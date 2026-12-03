@@ -58,20 +58,14 @@
     "importer": {
       "title": "Import data",
       "progress": "Importing {{current}} of {{total}}",
-      "type_label": "Import type",
       "types": {
         "privacy": "Account data",
         "full_privacy": "Extended streaming history"
       },
-      "privacy": {
-        "description": "Here you can import previous data from Spotify privacy data. You can request them <link>here</link>. It usually takes a week for them to get back to you. Once received, upload here your files beginning with <code>StreamingHistory</code>.",
-        "select_files": "Select your StreamingHistoryX.json files",
-        "wrong_files": "Some files do not begin with <code>StreamingHistory</code>, import might not work"
-      },
-      "full_privacy": {
-        "description": "Here you can import previous data from Spotify privacy data. This is the data you requested by mail specifically asking for extended data. It usually takes a few weeks for them to get back to you. Once received, upload here your files beginning with <code>Streaming_History_Audio</code>.<br/>Read more <link>here</link>",
-        "select_files": "Select your Streaming_History_Audio.json files",
-        "wrong_files": "Some files do not begin with <code>Streaming_History_Audio</code>, import might not work"
+      "upload": {
+        "description": "Here you can import your past listening history from your Spotify personal data, requested <link>here</link>. Both kinds are supported and detected automatically:<br/>• the account data (usually ready within a week): files beginning with <code>StreamingHistory</code>;<br/>• the extended streaming history (a few weeks, but goes back to the creation of the account): files beginning with <code>Streaming_History_Audio</code>.",
+        "select_files": "Select your history files",
+        "wrong_files": "Some files do not begin with <code>StreamingHistory</code> or <code>Streaming_History_Audio</code>, import might not work"
       },
       "files_ok": "Everything looks fine for the import to work",
       "import": "Import",
@@ -535,6 +529,7 @@
       "cleaned_up": "Successfully cleaned up import",
       "cleanup_error": "Could not clean up your import",
       "no_files": "No listening history file was found in the selected files",
+      "unrecognized_files": "No file of the selection was recognized as a Spotify listening history (or account data and extended history were mixed)",
       "invalid_options": "The import options are invalid",
       "auto_retry_cancelled": "Automatic retries cancelled, you can still retry the import yourself",
       "auto_retry_cancel_error": "Could not cancel the automatic retries"

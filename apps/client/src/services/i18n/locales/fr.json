@@ -58,20 +58,14 @@
     "importer": {
       "title": "Importer des données",
       "progress": "Import en cours : {{current}} sur {{total}}",
-      "type_label": "Type d'import",
       "types": {
         "privacy": "Données du compte",
         "full_privacy": "Historique d'écoute étendu"
       },
-      "privacy": {
-        "description": "Vous pouvez importer ici vos écoutes passées à partir de vos données personnelles Spotify. Vous pouvez les demander <link>ici</link>. Spotify met généralement une semaine à vous répondre. Une fois les fichiers reçus, importez ici ceux qui commencent par <code>StreamingHistory</code>.",
-        "select_files": "Sélectionnez vos fichiers StreamingHistoryX.json",
-        "wrong_files": "Certains fichiers ne commencent pas par <code>StreamingHistory</code>, l'import risque de ne pas fonctionner"
-      },
-      "full_privacy": {
-        "description": "Vous pouvez importer ici vos écoutes passées à partir de vos données personnelles Spotify. Il s'agit des données demandées par e-mail en précisant vouloir l'historique étendu. Spotify met généralement quelques semaines à vous répondre. Une fois les fichiers reçus, importez ici ceux qui commencent par <code>Streaming_History_Audio</code>.<br/>En savoir plus <link>ici</link>",
-        "select_files": "Sélectionnez vos fichiers Streaming_History_Audio.json",
-        "wrong_files": "Certains fichiers ne commencent pas par <code>Streaming_History_Audio</code>, l'import risque de ne pas fonctionner"
+      "upload": {
+        "description": "Vous pouvez importer ici vos écoutes passées à partir de vos données personnelles Spotify, à demander <link>ici</link>. Les deux types sont pris en charge et reconnus automatiquement :<br/>• les données du compte (prêtes en une semaine environ) : fichiers commençant par <code>StreamingHistory</code> ;<br/>• l'historique d'écoute étendu (quelques semaines, mais remonte jusqu'à la création du compte) : fichiers commençant par <code>Streaming_History_Audio</code>.",
+        "select_files": "Sélectionnez vos fichiers d'historique",
+        "wrong_files": "Certains fichiers ne commencent ni par <code>StreamingHistory</code> ni par <code>Streaming_History_Audio</code>, l'import risque de ne pas fonctionner"
       },
       "files_ok": "Tout semble correct pour l'import",
       "import": "Importer",
@@ -535,6 +529,7 @@
       "cleaned_up": "Import nettoyé avec succès",
       "cleanup_error": "Impossible de nettoyer votre import",
       "no_files": "Aucun fichier d'historique d'écoute n'a été trouvé dans les fichiers sélectionnés",
+      "unrecognized_files": "Aucun fichier de la sélection n'a été reconnu comme un historique d'écoute Spotify (ou les données du compte et l'historique étendu ont été mélangés)",
       "invalid_options": "Les options d'import ne sont pas valides",
       "auto_retry_cancelled": "Nouvelles tentatives automatiques annulées, vous pouvez toujours relancer l'import vous-même",
       "auto_retry_cancel_error": "Impossible d'annuler les nouvelles tentatives automatiques"
