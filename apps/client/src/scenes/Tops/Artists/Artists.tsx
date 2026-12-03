@@ -17,6 +17,7 @@ import { selectRawIntervalDetail } from "../../../services/redux/modules/user/se
 import { getImage } from "../../../services/tools";
 import { Timesplit } from "../../../services/types";
 import { useTopOrder } from "../TopOrder";
+import { RankEvolution, usePreviousRanks } from "../RankEvolution";
 import TopsPage from "../TopsPage";
 import s from "../TopsPage.module.css";
 
@@ -34,6 +35,11 @@ export default function Artists() {
     undefined,
     order,
     false,
+  );
+  const ranks = usePreviousRanks(
+    "artists",
+    interval,
+    order === "desc" ? items.map((item) => item.artist.id) : [],
   );
   const followed = useFollowedArtists(items.map((item) => item.artist.id));
   const different = useAPI(
@@ -102,7 +108,17 @@ export default function Artists() {
                   </span>
                 </span>
               }
-              aside={<span className={s.count}>{formatNumber(item.count)}</span>}
+              aside={
+                  <>
+                    <span className={s.count}>{formatNumber(item.count)}</span>
+                    {order === "desc" && (
+                      <RankEvolution
+                        rank={index + 1}
+                        previous={ranks[item.artist.id]}
+                      />
+                    )}
+                  </>
+                }
             />
           </li>
         );

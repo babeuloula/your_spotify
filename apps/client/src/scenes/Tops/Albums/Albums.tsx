@@ -7,6 +7,7 @@ import { useInfiniteScroll } from "../../../services/hooks/scrolling";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import { getImage } from "../../../services/tools";
 import { useTopOrder } from "../TopOrder";
+import { RankEvolution, usePreviousRanks } from "../RankEvolution";
 import TopsPage from "../TopsPage";
 import s from "../TopsPage.module.css";
 
@@ -21,6 +22,11 @@ export default function Albums() {
     undefined,
     order,
     false,
+  );
+  const ranks = usePreviousRanks(
+    "albums",
+    interval,
+    order === "desc" ? items.map((item) => item.album.id) : [],
   );
   const first = items[0];
 
@@ -64,7 +70,17 @@ export default function Albums() {
               subtitle={[artists.map((a) => a.name).join(", "), year]
                 .filter(Boolean)
                 .join(" · ")}
-              aside={<span className={s.count}>{formatNumber(item.count)}</span>}
+              aside={
+                  <>
+                    <span className={s.count}>{formatNumber(item.count)}</span>
+                    {order === "desc" && (
+                      <RankEvolution
+                        rank={index + 1}
+                        previous={ranks[item.album.id]}
+                      />
+                    )}
+                  </>
+                }
             />
           </li>
         );

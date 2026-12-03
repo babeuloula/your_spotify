@@ -805,7 +805,13 @@
     "sort_plays": "Plays",
     "show_next": "Show the next {{count}}",
     "plays_time_one": "{{plays}} play · {{time}}",
-    "plays_time_other": "{{plays}} plays · {{time}}"
+    "plays_time_other": "{{plays}} plays · {{time}}",
+    "new": "new",
+    "same_rank": "same rank as the previous period",
+    "rank_up_one": "up {{count}} place",
+    "rank_up_other": "up {{count}} places",
+    "rank_down_one": "down {{count}} place",
+    "rank_down_other": "down {{count}} places"
   },
   "artist": {
     "loading": "Loading your stats",

@@ -805,7 +805,13 @@
     "sort_plays": "Écoutes",
     "show_next": "Afficher les {{count}} suivants",
     "plays_time_one": "{{plays}} écoute · {{time}}",
-    "plays_time_other": "{{plays}} écoutes · {{time}}"
+    "plays_time_other": "{{plays}} écoutes · {{time}}",
+    "new": "nouveau",
+    "same_rank": "même rang que la période précédente",
+    "rank_up_one": "gagne {{count}} place",
+    "rank_up_other": "gagne {{count}} places",
+    "rank_down_one": "perd {{count}} place",
+    "rank_down_other": "perd {{count}} places"
   },
   "artist": {
     "loading": "Chargement de vos statistiques",

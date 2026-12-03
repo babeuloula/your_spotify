@@ -985,3 +985,34 @@ export const getAlbumDecades = (user: User, start: Date, end: Date) =>
     },
     { $sort: { _id: 1 } },
   ]);
+
+/**
+ * Rank (1 is the first) of the given items in the ranking of the period,
+ * sorted like the tops; null when not listened during the period. Used to
+ * show the evolution of the rank against the previous period.
+ */
+export const getRanksOf = async (
+  itemType: ItemType,
+  user: User,
+  start: Date,
+  end: Date,
+  ids: string[],
+) => {
+  const sortField = getTrackSortType(user);
+  const [res] = await InfosModel.aggregate<{ ranking: string[] }>([
+    ...basicMatch(user._id, start, end),
+    ...(itemType === ItemType.artist ? creditedArtistsStages(user) : []),
+    {
+      $group: {
+        _id: itemType.field,
+        duration_ms: { $sum: "$durationMs" },
+        count: { $sum: 1 },
+      },
+    },
+    { $sort: { [sortField]: -1, _id: 1 } },
+    { $group: { _id: null, ranking: { $push: "$_id" } } },
+  ]);
+  const ranking = res?.ranking ?? [];
+  const position = new Map(ranking.map((id, index) => [id, index + 1]));
+  return Object.fromEntries(ids.map((id) => [id, position.get(id) ?? null]));
+};

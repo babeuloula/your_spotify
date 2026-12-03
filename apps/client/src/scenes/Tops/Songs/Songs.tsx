@@ -22,6 +22,7 @@ import { selectRawIntervalDetail } from "../../../services/redux/modules/user/se
 import { getImage } from "../../../services/tools";
 import { Timesplit } from "../../../services/types";
 import { useTopOrder } from "../TopOrder";
+import { RankEvolution, usePreviousRanks } from "../RankEvolution";
 import TopsPage from "../TopsPage";
 import s from "../TopsPage.module.css";
 
@@ -37,6 +38,11 @@ export default function Songs() {
     undefined,
     order,
     false,
+  );
+  const ranks = usePreviousRanks(
+    "songs",
+    interval,
+    order === "desc" ? items.map((item) => item.track.id) : [],
   );
   const totals = useAPI(api.songsPer, interval.start, interval.end, Timesplit.all);
 
@@ -99,10 +105,16 @@ export default function Songs() {
                           .filter(Boolean)
                           .join(" · ")}
                         aside={
-                          <span className={s.count}>
-                            {formatNumber(item.count)}
-                          </span>
-                        }
+                  <>
+                    <span className={s.count}>{formatNumber(item.count)}</span>
+                    {order === "desc" && (
+                      <RankEvolution
+                        rank={index + 1}
+                        previous={ranks[item.track.id]}
+                      />
+                    )}
+                  </>
+                }
                         actions={
                           mobile ? undefined : (
                             <TrackOptions track={item.track} artist={item.artist} />
