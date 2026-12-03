@@ -1,9 +1,21 @@
 ![CI](https://github.com/babeuloula/your_spotify/actions/workflows/ci.yml/badge.svg)
 [![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/donate/?hosted_button_id=BLAPT49PK9A8G)
 
-<p align='center'>
-  <img width="100%" src="https://user-images.githubusercontent.com/17204739/154752226-c2215a51-e20e-4ade-ac63-42c5abb25240.png">
+<p align="center">
+  <img width="100%" src="docs/screenshots/home-desktop.png" alt="Home page of YourSpotify on desktop">
 </p>
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/home-mobile.png" alt="Home on mobile" width="190"></td>
+    <td><img src="docs/screenshots/tops-mobile.png" alt="Top songs with the rank evolution" width="190"></td>
+    <td><img src="docs/screenshots/artist-mobile-dark.png" alt="Artist page in dark mode" width="190"></td>
+    <td><img src="docs/screenshots/stats-mobile.png" alt="All stats: weekly time, day and hour heatmap, new songs" width="190"></td>
+    <td><img src="docs/screenshots/wrapped-mobile-dark.png" alt="Wrapped as a story" width="190"></td>
+  </tr>
+</table>
+
+<p align="center"><em>Screenshots taken with fictional data.</em></p>
 
 # Your Spotify
 
@@ -16,25 +28,35 @@ It's composed of a web server which polls the Spotify API every now and then and
 
 # What's new in this fork
 
+**A new design**
+- A redesigned interface, mobile first: light, dark or system theme, the Archivo and IBM Plex Sans typefaces (self-hosted, no request to Google), a single green accent for what matters, figures you can read at a glance.
+- Mobile: a bottom tab bar (Home, Tops, Stats, Search, More) with the mini-player above it, sheets for the period, the menus and the settings. Desktop: a sidebar.
+- **Home**: listening time, songs and artists compared with the previous period (▲ ▼ %), listening time per day and per hour with direct annotations, the leading artist and song, the recent history.
+- **Tops**: songs, artists, albums, genres and playlists with the **evolution of the rank** against the previous period (▲ 2, ▼ 3, new).
+- **Artist page**: rank and its evolution, plays, time and share, rank over the last twelve months, plays per day of the week. Song and album pages built the same way.
+- **All stats**: listening time per week next to the previous period, a **day × hour heatmap**, the share of **new songs**, the **concentration** of your listening on your top artists, the **age of the albums** you play.
+- **Period selector**: today, last 7 / 30 days, this year, since the beginning, saved periods and custom ranges in a sheet.
+- **Wrapped** as a story, one slide at a time, with a share button. **Community** ranked by listening time with the #1 artist of everyone.
+
 **Languages**
-- The interface is translated (English, **French**); the language follows the browser or can be chosen per user in *Settings › Account*. Dates, durations and numbers follow the language.
+- The interface is translated (English, **French**); the language follows the browser or can be chosen per user in *Settings › Language*. Dates, durations and numbers follow the language.
 
 **New features**
-- **Wrapped**: a personal yearly recap (top artists, songs, albums, genres, rhythm, longest session, discoveries…).
+- **Wrapped**: a personal yearly recap (top artists, songs, albums, genres, rhythm, longest session, discoveries…), shown as a story.
 - **Top genres** page, and a **most / least listened** toggle on the top songs, artists and albums.
 - **Artist page**: stats follow the selected period, plus a timeline of the artist's rank among your artists.
 - **Community**: users can opt in to let the other users of the instance view their stats (admins can view everyone).
 - **Saved date ranges**: the selected period is remembered, custom ranges can be saved with a name.
 - **History**: delete plays from the history; export it as **JSON** (Spotify's extended streaming history format) or as a **Last.fm** scrobble CSV.
 - **Duplicate songs merged by ISRC**: the same recording released on a single, an album or a deluxe edition counts as one song (album stats still count per release). Existing data can be migrated, see [Merging duplicate songs](#merging-duplicate-songs-isrc).
-- Search ignores case, accents and special characters; listening durations are shown in an adapted unit (min / h / days).
+- Search ignores case, accents and special characters; listening durations are shown in hours and minutes.
 - "Open in Spotify" links and Spotify attribution.
 - **Playlists**: a **Top playlists** page and a playlist blacklist (based on the playback context, so only for plays recorded by the app, not for imported history); create a playlist from your top songs with a **minimum play count**.
 - **Album page** shows the full tracklist with your play count per song; the **community** page has a listening time leaderboard (opted-in users only).
 - **Player bar** (current playback with play/pause/previous/next), **add to queue**, multi-select in the history, followed artists indicator.
-- **Liked songs playlist** (opt-in, *Settings › Account*): your liked songs are kept in sync, daily or on demand, in a public playlist you can share.
+- **Liked songs playlist** (opt-in, *Settings › Liked songs playlist*): your liked songs are kept in sync, daily or on demand, in a public playlist you can share.
 - Option to **count featured artists**: every credited artist of a song counts in the artist and genre stats, not only the main one.
-- Import the Spotify export **.zip** directly, with live import progress, a configurable minimum listening time, and automatic retries after temporary errors (Spotify rate limit or outage, network, restart); admins get a **server logs** page (secrets redacted).
+- Import the Spotify export **.zip** directly (the kind of export is detected, no need to choose it), with live import progress, a configurable minimum listening time, and automatic retries after temporary errors (Spotify rate limit or outage, network, restart); admins get a **server logs** page (secrets redacted).
 
 **Fixes and robustness**
 - No more login loop or hanging requests when Spotify refuses a user or rate limits the application; expired Spotify authorizations (6 months) are detected and the user is asked to reconnect.
@@ -221,9 +243,9 @@ The import process uses cache to limit requests to the Spotify API. By default, 
 > Only gets you the last year of history.
 
 - Request your **privacy data** at Spotify to have access to your history for the past year [here](https://www.spotify.com/us/account/privacy/).
-- Head to the **Settings** page and choose the **Account data** method.
-- Input your files starting with `StreamingHistoryX.json`.
-- Start your import.
+- Head to **Settings › Import the Spotify history**.
+- Select the `.zip` archive sent by Spotify, or the files starting with `StreamingHistory`.
+- Start your import: the kind of export is detected from the files.
 
 ### Full privacy data (recommended)
 
@@ -231,9 +253,9 @@ The import process uses cache to limit requests to the Spotify API. By default, 
 > Gets you the whole history since the creation of your account.
 
 - Request your **Full privacy data** to have access to your history data since the creation of the account [here](https://www.spotify.com/us/account/privacy/).
-- Head to the **Settings** page and choose the **Extended streaming history** method.
-- Input your files starting with `Streaming_History_Audio_YYYY-YYYY_X.json`.
-- Start your import.
+- Head to **Settings › Import the Spotify history**.
+- Select the `.zip` archive sent by Spotify, or the files starting with `Streaming_History_Audio_`.
+- Start your import: the kind of export is detected from the files.
 
 ## Troubleshoot
 
@@ -241,7 +263,7 @@ An import can fail:
 - If the server reboots.
 - If a request fails 10 times in a row.
 
-A failed import can be retried in the **Settings** page. Be sure to clean your failed imports if you do not want to retry it as it will remove the files used for it.
+A failed import can be retried from **Settings › Import the Spotify history**. Be sure to clean your failed imports if you do not want to retry it as it will remove the files used for it.
 
 It is safer to import data at account creation. Though **YourSpotify** detects duplicates, some may still be inserted.
 
@@ -261,8 +283,8 @@ Details in [ISRC_DEDUPLICATION.md](apps/server/ISRC_DEDUPLICATION.md).
 
 # Exporting your history
 
-From *Settings › Account*:
-- **JSON**: your whole history in Spotify's extended streaming history format (`ts`, `ms_played`, `master_metadata_track_name`…), which can be imported back with the *Extended streaming history* method. `ms_played` is the length of the song, the actual listening time of each play is not stored.
+From *Settings › Export the history* and *Settings › Last.fm*:
+- **JSON**: your whole history in Spotify's extended streaming history format (`ts`, `ms_played`, `master_metadata_track_name`…), which can be imported back (it is detected as an extended streaming history). `ms_played` is the length of the song, the actual listening time of each play is not stored.
 - **Last.fm**: a CSV for bulk scrobbling tools (e.g. Universal Scrobbler). Last.fm only accepts scrobbles from the last 14 days, hence the *Last 14 days* button.
 
 # FAQ
@@ -291,7 +313,7 @@ Set `MONGO_NO_ADMIN_RIGHTS=true` on the server: the automatic MongoDB compatibil
 
 > How do I change the language?
 
-In *Settings › Account › Language*: *Follow browser* (default), English or Français.
+In *Settings › Language*: *Follow browser* (default), English or Français.
 
 > A specific user does not use the application in the same timezone as the server, how can I set a specific timezone for him?
 
