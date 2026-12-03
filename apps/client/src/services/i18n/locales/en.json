@@ -992,7 +992,6 @@
   },
   "wrapped": {
     "title": "Wrapped",
-    "subtitle": "Your year in music, from your own history",
     "loading": "Wrapping up your year...",
     "empty": "Nothing was listened to in {{year}}.",
     "plays_one": "{{count, number}} play",
@@ -1056,7 +1055,15 @@
       "title_other": "{{count, number}} new artists discovered",
       "first_year": "Your history starts this year, so every artist counts as a discovery.",
       "best": "Your best discovery"
-    }
+    },
+    "story_label": "Wrapped {{year}} · {{current}}/{{total}}",
+    "progress": "Slide {{current}} of {{total}}",
+    "close": "Close the Wrapped",
+    "tap_hint": "Tap on the right to continue",
+    "end_hint": "That's a wrap",
+    "share": "Share",
+    "share_title": "My {{year}} Wrapped",
+    "link_copied": "Link copied to the clipboard"
   },
   "playlists": {
     "top": {

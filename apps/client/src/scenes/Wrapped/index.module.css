@@ -9,44 +9,32 @@
 }
 
 .slide {
-  position: relative;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 32px 24px;
-  border-radius: var(--radius);
-  border: var(--content-border);
-  box-shadow: var(--shadow);
-  background-color: var(--background);
-  background-image: linear-gradient(
-    135deg,
-    rgba(251, 113, 123, 0.16) 0%,
-    rgba(251, 113, 123, 0) 55%
-  );
-  animation: fadein 600ms ease-out;
+  gap: var(--space-5);
+  padding: var(--space-4) 0;
 }
 
 .hero {
-  min-height: 280px;
-  justify-content: center;
-  background-image: linear-gradient(
-    135deg,
-    rgba(251, 113, 123, 0.45) 0%,
-    rgba(251, 113, 123, 0.08) 60%,
-    rgba(251, 113, 123, 0) 100%
-  );
+  min-height: 0;
 }
 
 .kicker {
-  color: var(--accent) !important;
-  font-weight: bold;
+  font-size: var(--text-label) !important;
+  line-height: var(--leading-label);
+  font-weight: 600;
+  letter-spacing: .06em;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  color: var(--color-text-secondary) !important;
 }
 
 .slidetitle {
-  line-height: 1.2;
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--font-stretch-heading);
+  font-size: var(--text-title-2) !important;
+  line-height: var(--leading-title-2);
+  font-weight: 700;
 }
 
 .accent {
@@ -67,11 +55,13 @@
 }
 
 .statvalue {
-  font-size: 40px;
+  font-family: var(--font-display);
+  font-stretch: var(--font-stretch-display);
+  font-variant-numeric: tabular-nums;
+  font-size: 44px;
+  line-height: 46px;
   font-weight: 800;
-  line-height: 1.1;
-  color: var(--accent);
-  text-transform: capitalize;
+  color: var(--color-accent);
 }
 
 .statlabel {
@@ -196,10 +186,6 @@
 }
 
 @media screen and (max-width: 960px) {
-  .slide {
-    padding: 24px 16px;
-  }
-
   .statvalue {
     font-size: 30px;
   }

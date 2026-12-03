@@ -1,4 +1,4 @@
-import { Chip, MenuItem, Select } from "@mui/material";
+import { Chip } from "@mui/material";
 import { Fragment, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -26,6 +26,9 @@ import {
   getWrappedYears,
 } from "../../services/wrapped";
 import WrappedSlide, { WrappedStat } from "./WrappedSlide";
+import Duration from "../../components/design/Duration";
+import { formatNumber } from "../../services/format";
+import WrappedStory from "./WrappedStory";
 import WrappedTopList from "./WrappedTopList";
 
 import s from "./index.module.css";
@@ -58,7 +61,13 @@ function getMax<T extends Bucket>(items: T[], key: keyof Bucket) {
   );
 }
 
-function WrappedContent({ data }: { data: WrappedData }) {
+interface WrappedContentProps {
+  data: WrappedData;
+  years: number[];
+  onYearChange: (year: number) => void;
+}
+
+function WrappedContent({ data, years, onYearChange }: WrappedContentProps) {
   const { t } = useTranslation();
   const metric = useSelector(selectStatMeasurement);
   const key: keyof Bucket = metric === "duration" ? "duration_ms" : "count";
@@ -80,10 +89,12 @@ function WrappedContent({ data }: { data: WrappedData }) {
   const monthName = (month: number) =>
     DateFormatter.toMonthString(new Date(year, month - 1, 1));
   // January 1st 2023 was a Sunday, weekday 1 is Sunday
-  const weekdayName = (weekday: number) =>
-    new Intl.DateTimeFormat(getLocale(), { weekday: "long" }).format(
-      new Date(2023, 0, weekday),
-    );
+  const weekdayName = (weekday: number) => {
+    const name = new Intl.DateTimeFormat(getLocale(), {
+      weekday: "long",
+    }).format(new Date(2023, 0, weekday));
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  };
   const shortMonthName = (month: number) =>
     new Intl.DateTimeFormat(getLocale(), { month: "short" }).format(
       new Date(year, month - 1, 1),
@@ -91,36 +102,36 @@ function WrappedContent({ data }: { data: WrappedData }) {
 
   const stats: { value: ReactNode; label: string }[] = [
     {
-      value: summary.tracks.toLocaleString(),
+      value: formatNumber(summary.tracks),
       label: t("wrapped.numbers.tracks", { count: summary.tracks }),
     },
     {
-      value: summary.artists.toLocaleString(),
+      value: formatNumber(summary.artists),
       label: t("wrapped.numbers.artists", { count: summary.artists }),
     },
     {
-      value: summary.albums.toLocaleString(),
+      value: formatNumber(summary.albums),
       label: t("wrapped.numbers.albums", { count: summary.albums }),
     },
     {
-      value: summary.days.toLocaleString(),
+      value: formatNumber(summary.days),
       label: t("wrapped.numbers.days", { count: summary.days }),
     },
   ];
 
   return (
-    <div className={s.slides}>
+    <WrappedStory year={year} years={years} onYearChange={onYearChange}>
       <WrappedSlide
         className={s.hero}
         kicker={t("wrapped.intro.kicker", { year })}
         title={t("wrapped.intro.title", { year })}>
         <div className={s.stats}>
           <WrappedStat
-            value={formatListeningDuration(summary.duration_ms)}
+            value={<Duration ms={summary.duration_ms} />}
             label={t("wrapped.intro.time")}
           />
           <WrappedStat
-            value={summary.count.toLocaleString()}
+            value={formatNumber(summary.count)}
             label={t("wrapped.intro.plays", { count: summary.count })}
           />
         </div>
@@ -335,7 +346,7 @@ function WrappedContent({ data }: { data: WrappedData }) {
           </div>
         )}
       </WrappedSlide>
-    </div>
+    </WrappedStory>
   );
 }
 
@@ -353,23 +364,7 @@ export default function Wrapped() {
 
   return (
     <div>
-      <Header
-        title={t("wrapped.title")}
-        subtitle={t("wrapped.subtitle")}
-        hideInterval
-        right={
-          <Select
-            variant="standard"
-            value={year}
-            onChange={(ev) => navigate(`/wrapped/${ev.target.value}`, {})}>
-            {years.map((y) => (
-              <MenuItem key={y} value={y}>
-                {y}
-              </MenuItem>
-            ))}
-          </Select>
-        }
-      />
+      <Header title={t("wrapped.title")} hideInterval />
       <div className={s.content}>
         {!data && <Loader className={s.loader} text={t("wrapped.loading")} />}
         {data && data.year === year && data.summary.count === 0 && (
@@ -378,7 +373,11 @@ export default function Wrapped() {
           </Text>
         )}
         {data && data.year === year && data.summary.count > 0 && (
-          <WrappedContent data={data} />
+          <WrappedContent
+            data={data}
+            years={years}
+            onYearChange={(y) => navigate(`/wrapped/${y}`, {})}
+          />
         )}
       </div>
     </div>
