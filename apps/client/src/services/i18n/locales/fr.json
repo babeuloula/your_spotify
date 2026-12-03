@@ -491,7 +491,9 @@
       "this_week": "Cette semaine",
       "this_month": "Ce mois-ci",
       "this_year": "Cette année",
-      "all": "Depuis le début"
+      "all": "Depuis le début",
+      "last_7_days": "7 derniers jours",
+      "last_30_days": "30 derniers jours"
     },
     "custom": "Personnalisé",
     "custom_dialog": {
@@ -523,7 +525,21 @@
       "last_year": "Dernière année",
       "last_2_years": "2 dernières années",
       "last_10_years": "10 dernières années"
-    }
+    },
+    "since_day": "depuis le {{date}}",
+    "since_month": "depuis {{date}}",
+    "title": "Période",
+    "change": "Changer la période : {{label}}, {{dates}}",
+    "close": "Fermer",
+    "saved_title": "Périodes enregistrées",
+    "custom_range": "Plage personnalisée…",
+    "custom_title": "Plage personnalisée",
+    "from": "Du",
+    "to": "Au",
+    "save_toggle": "Enregistrer cette période",
+    "cancel": "Annuler",
+    "apply_days_one": "Appliquer · {{count, number}} jour",
+    "apply_days_other": "Appliquer · {{count, number}} jours"
   },
   "messages": {
     "admin": {
@@ -958,5 +974,8 @@
       "rate_limited": "Spotify limite les requêtes, réessayez plus tard.",
       "request": "Impossible de modifier la playlist des titres likés"
     }
+  },
+  "header": {
+    "profile": "Profil et réglages"
   }
 }

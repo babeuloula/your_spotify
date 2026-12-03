@@ -2,7 +2,7 @@ import { Delete } from "@mui/icons-material";
 import { IconButton, Tooltip } from "@mui/material";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { DateFormatter, intervalToDisplay } from "../../../services/date";
+import { formatPeriodRange } from "../../../services/date";
 import i18n from "../../../services/i18n";
 import { SavedInterval } from "../../../services/redux/modules/user/types";
 import Text from "../../Text";
@@ -12,11 +12,11 @@ import s from "./index.module.css";
 export function savedIntervalToText(saved: SavedInterval) {
   const start = new Date(saved.start);
   if (saved.end === null) {
-    return i18n.t("intervals.saved.since", {
-      start: DateFormatter.toDayMonthYear(start),
+    return i18n.t("intervals.since_day", {
+      date: formatPeriodRange(start, start),
     });
   }
-  return intervalToDisplay(start, new Date(saved.end));
+  return formatPeriodRange(start, new Date(saved.end), false);
 }
 
 interface SavedIntervalsProps {

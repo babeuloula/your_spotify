@@ -491,7 +491,9 @@
       "this_week": "This week",
       "this_month": "This month",
       "this_year": "This year",
-      "all": "All"
+      "all": "Since the beginning",
+      "last_7_days": "Last 7 days",
+      "last_30_days": "Last 30 days"
     },
     "custom": "Custom",
     "custom_dialog": {
@@ -523,7 +525,21 @@
       "last_year": "Last year",
       "last_2_years": "Last 2 years",
       "last_10_years": "Last 10 years"
-    }
+    },
+    "since_day": "since {{date}}",
+    "since_month": "since {{date}}",
+    "title": "Period",
+    "change": "Change the period: {{label}}, {{dates}}",
+    "close": "Close",
+    "saved_title": "Saved periods",
+    "custom_range": "Custom range…",
+    "custom_title": "Custom range",
+    "from": "From",
+    "to": "To",
+    "save_toggle": "Save this period",
+    "cancel": "Cancel",
+    "apply_days_one": "Apply · {{count, number}} day",
+    "apply_days_other": "Apply · {{count, number}} days"
   },
   "messages": {
     "admin": {
@@ -958,5 +974,8 @@
       "rate_limited": "Spotify is limiting requests, try again later.",
       "request": "Could not update the liked songs playlist"
     }
+  },
+  "header": {
+    "profile": "Profile and settings"
   }
 }

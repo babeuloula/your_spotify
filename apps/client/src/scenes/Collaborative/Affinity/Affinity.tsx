@@ -144,10 +144,9 @@ export default function Affinity() {
               {t("affinity.interval")}
             </Text>
             <IntervalSelector
-              forceTiny
+              variant="compact"
               value={dataInterval}
               onChange={setDataInterval}
-              selectType="standard"
             />
           </div>
           <Button

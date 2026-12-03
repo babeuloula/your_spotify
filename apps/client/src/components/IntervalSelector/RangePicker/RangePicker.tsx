@@ -6,6 +6,7 @@ import {
   PickerDayProps,
 } from "@mui/x-date-pickers";
 import clsx from "clsx";
+import { enGB, enUS, fr } from "date-fns/locale";
 import { useTranslation } from "react-i18next";
 import {
   startOfDay,
@@ -22,7 +23,6 @@ import {
   endOfYear,
   subHours,
 } from "date-fns";
-import { MenuItem } from "../../ui/MenuItem/MenuItem";
 import s from "./index.module.css";
 
 interface DayProps {
@@ -78,6 +78,7 @@ function Day({
       onMouseEnter={() => onHover(date)}
       className={clsx("no-button", s.day, {
         [s.outside]: outsideCurrentMonth,
+        [s.edge]: Boolean(isStart || isEnd),
         [s.lonelyHovered]:
           isBeingHovered &&
           (hasNoValue || (hasBothValue && !isBetweenBothValues)),
@@ -194,8 +195,19 @@ interface RangePickerProps {
   onChange: (newRange: Range) => void;
 }
 
+/** date-fns locale of the calendar: app language, browser region for English */
+function useCalendarLocale() {
+  const { i18n } = useTranslation();
+  if (i18n.language === "fr") {
+    return fr;
+  }
+  const regional = navigator.languages?.find((l) => l.startsWith("en-"));
+  return regional && regional !== "en-US" ? enGB : enUS;
+}
+
 export default function RangePicker({ value, onChange }: RangePickerProps) {
   const { t } = useTranslation();
+  const locale = useCalendarLocale();
   const [hover, setHover] = useState<Date | undefined>();
 
   const internSetValue = (date: Date) => {
@@ -213,15 +225,17 @@ export default function RangePicker({ value, onChange }: RangePickerProps) {
   };
 
   return (
-    <LocalizationProvider dateAdapter={AdapterDateFns}>
+    <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={locale}>
       <div className={s.panel}>
         <div className={s.presets}>
           {presets.map((preset) => (
-            <MenuItem
+            <button
+              type="button"
               key={preset.labelKey}
+              className={s.chip}
               onClick={() => onChange(preset.create())}>
               {t(preset.labelKey)}
-            </MenuItem>
+            </button>
           ))}
         </div>
         <DateCalendar
