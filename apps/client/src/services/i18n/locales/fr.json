@@ -295,9 +295,7 @@
     "in_progress": "Déconnexion en cours"
   },
   "login": {
-    "title": "Connexion",
-    "welcome": "Pour accéder à votre tableau de bord personnel, connectez-vous avec votre compte",
-    "button": "Se connecter",
+    "button": "Se connecter avec Spotify",
     "remember_me": "Se souvenir de moi",
     "duration": {
       "minutes_one": "{{count}} minute",
@@ -310,7 +308,14 @@
       "too_many_attempts_one": "Trop de tentatives de connexion. Réessayez dans {{count}} seconde.",
       "too_many_attempts_other": "Trop de tentatives de connexion. Réessayez dans {{count}} secondes.",
       "unknown": "La connexion avec Spotify a échoué. Réessayez plus tard."
-    }
+    },
+    "headline": "Carnet\nd'écoute",
+    "tagline": "Tout ce que vous écoutez sur Spotify, daté et compté, sur ce serveur.",
+    "example_label": "Exemple de classement",
+    "example_plays_one": "{{count}} écoute",
+    "example_plays_other": "{{count}} écoutes",
+    "notice": "Spotify vous demandera d'autoriser la lecture de votre historique.",
+    "other_language": "en"
   },
   "spotify_attribution": {
     "open_in_spotify": "Ouvrir dans Spotify",

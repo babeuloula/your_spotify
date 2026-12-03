@@ -295,9 +295,7 @@
     "in_progress": "You are being logged out"
   },
   "login": {
-    "title": "Login",
-    "welcome": "To access your personal dashboard, please login with your account",
-    "button": "Login",
+    "button": "Log in with Spotify",
     "remember_me": "Remember me",
     "duration": {
       "minutes_one": "{{count}} minute",
@@ -310,7 +308,14 @@
       "too_many_attempts_one": "Too many login attempts. Please try again in {{count}} second.",
       "too_many_attempts_other": "Too many login attempts. Please try again in {{count}} seconds.",
       "unknown": "Logging in with Spotify failed. Please try again later."
-    }
+    },
+    "headline": "Listening\nlog",
+    "tagline": "Everything you play on Spotify, dated and counted, on this server.",
+    "example_label": "Example of a ranking",
+    "example_plays_one": "{{count}} play",
+    "example_plays_other": "{{count}} plays",
+    "notice": "Spotify will ask you to allow reading your history.",
+    "other_language": "fr"
   },
   "spotify_attribution": {
     "open_in_spotify": "Open in Spotify",
