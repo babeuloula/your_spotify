@@ -4,6 +4,7 @@ import { app } from "../app";
 import { checkBlacklistConsistency, connect } from "../database";
 import { likedSongsLoop } from "../spotify/likedSongs";
 import { dbLoop } from "../spotify/looper";
+import { Database } from "../tools/database";
 import { get, getWithDefault } from "../tools/env";
 import { resumeImportsAtStart } from "../tools/importers/importer";
 import { logger } from "../tools/logger";
@@ -50,6 +51,8 @@ export function startServer() {
       server.on("error", onError);
       server.on("listening", onListening);
       resumeImportsAtStart().catch(logger.error);
+      // Needs Spotify: in the background, once the API answers
+      Database.fixMissingTrackData().catch(logger.error);
       checkBlacklistConsistency().catch(logger.error);
       Metrics.initFromDatabase().catch(logger.error);
       const domain = get("CLIENT_ENDPOINT");
