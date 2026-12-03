@@ -17,6 +17,12 @@
   margin-bottom: 8px;
 }
 
+.paused {
+  display: block;
+  margin-top: 8px;
+  color: orange;
+}
+
 .minplayed {
   display: flex !important;
   max-width: 600px;

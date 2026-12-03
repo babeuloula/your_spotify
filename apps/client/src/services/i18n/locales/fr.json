@@ -58,6 +58,7 @@
     "importer": {
       "title": "Importer des données",
       "progress": "Import en cours : {{current}} sur {{total}}",
+      "paused": "En pause : Spotify demande d'attendre (limite de requêtes). L'import reprendra automatiquement le {{date}}, rien à faire.",
       "types": {
         "privacy": "Données du compte",
         "full_privacy": "Historique d'écoute étendu"
@@ -78,7 +79,8 @@
           "failure_removed": "Échoué et nettoyé",
           "failure": "Échoué",
           "progress": "En cours",
-          "success": "Réussi"
+          "success": "Réussi",
+          "paused": "En pause"
         },
         "retry": "Réessayer",
         "clean_up": "Nettoyer",
@@ -98,7 +100,8 @@
           "spotify_auth": "l'autorisation Spotify n'est plus valide, reconnectez-vous à Spotify",
           "spotify_error": "Spotify a refusé la requête",
           "unknown": "erreur inattendue"
-        }
+        },
+        "paused_until": "reprise automatique le {{date}} (limite de requêtes Spotify)"
       },
       "zip_hint": "Vous pouvez aussi sélectionner directement l'archive .zip envoyée par Spotify, les fichiers d'historique en seront extraits.",
       "min_played": {
