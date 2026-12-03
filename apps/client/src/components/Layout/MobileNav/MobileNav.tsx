@@ -21,7 +21,8 @@ import s from "./index.module.css";
 type Tab = "home" | "tops" | "stats" | "search" | "more";
 
 function activeTab(pathname: string): Tab {
-  if (pathname === "/") {
+  // The full history is reached from the home page
+  if (pathname === "/" || isLinkActive(pathname, "/history")) {
     return "home";
   }
   // Detail pages are reached from the rankings

@@ -1,43 +1,18 @@
-import { CircularProgress } from "@mui/material";
-import clsx from "clsx";
-import { Trans, useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useParams } from "react-router-dom";
 import AddToPlaylist from "../../../../components/AddToPlaylist";
-import Header from "../../../../components/Header";
-import InlineArtist from "../../../../components/InlineArtist";
-import InlineTrack from "../../../../components/InlineTrack";
-import PlayButton from "../../../../components/PlayButton";
 import { DEFAULT_PLAYLIST_NB } from "../../../../components/PlaylistDialog/PlaylistDialog";
-import Text from "../../../../components/Text";
-import TrackOptions from "../../../../components/TrackOptions";
 import { api } from "../../../../services/apis/api";
-import { intervalToDisplay } from "../../../../services/date";
 import { useAPI } from "../../../../services/hooks/hooks";
-import { useOldestListenedAtFromUsers } from "../../../../services/intervals";
-import { AdminAccount } from "../../../../services/redux/modules/admin/reducer";
-import { selectAccounts } from "../../../../services/redux/modules/admin/selector";
-import { selectUser } from "../../../../services/redux/modules/user/selector";
-import { compact } from "../../../../services/tools";
-import { CollaborativeMode } from "../../../../services/types";
-import { AFFINITY_PREFIX } from "../types";
-import s from "./index.module.css";
 import { PlaylistContext } from "../../../../services/redux/modules/playlist/types";
+import { getImage } from "../../../../services/tools";
+import { CollaborativeMode } from "../../../../services/types";
+import AffinityResults, { useAffinityQuery } from "../AffinityResults";
 
 export default function Songs() {
   const { t } = useTranslation();
-  const user = useSelector(selectUser);
-  const accounts = useSelector(selectAccounts);
   const { mode } = useParams();
-  const [query] = useSearchParams();
-
-  const idsQuery = query.get("ids");
-
-  const ids = idsQuery?.split(",") ?? [];
-  const {
-    interval: { start, end },
-  } = useOldestListenedAtFromUsers(ids, AFFINITY_PREFIX);
-
+  const { ids, realIds, start, end } = useAffinityQuery();
   const result = useAPI(
     api.collaborativeBestSongs,
     ids,
@@ -45,8 +20,6 @@ export default function Songs() {
     end,
     mode as CollaborativeMode,
   );
-
-  const realIds = compact([user?._id, ...ids]);
 
   const context: PlaylistContext = {
     type: "affinity",
@@ -56,89 +29,24 @@ export default function Songs() {
     mode: mode as CollaborativeMode,
   };
 
-  if (!result || !user) {
-    return (
-      <div className={s.loading}>
-        <CircularProgress size={18} />
-        <Text element="div" size="normal">
-          {t("affinity.loading")}
-        </Text>
-      </div>
-    );
-  }
-
-  const accountsDict = accounts.reduce<Record<string, AdminAccount>>(
-    (acc, curr) => {
-      acc[curr.id] = curr;
-      return acc;
-    },
-    {},
-  );
-
   return (
-    <div>
-      <Header
-        title={t("affinity.results.title_song")}
-        subtitle={t("affinity.results.subtitle", {
-          users: realIds.map((id) => accountsDict[id]?.username).join(", "),
-          mode: t(`affinity.modes.${mode}`),
-          interval: intervalToDisplay(start, end),
-        })}
-        hideInterval
-      />
-      <div className={s.content}>
-        <div className={s.addtoplaylist}>
-          <AddToPlaylist context={context} />
-        </div>
-        {result?.map((res, index) => {
-          const listened = realIds.map((id) => res[id]);
-
-          let maxIndex = 0;
-          let max = 0;
-          for (let i = 0; i < listened.length; i += 1) {
-            const value = listened[i]!;
-            if (value > max) {
-              maxIndex = i;
-              max = value;
-            }
-          }
-
-          return (
-            <div
-              key={res.track.id}
-              className={clsx("play-button-holder", s.track)}>
-              <Text element="strong" className={s.ranking} size="normal">
-                #{index + 1}
-              </Text>
-              <PlayButton
-                id={res.track.id}
-                covers={res.album.images}
-                className={s.trackimage}
-              />
-              <div className={s.trackname}>
-                <Text element="div" size="normal">
-                  <InlineTrack track={res.track} size="normal" />
-                </Text>
-                <Text className={s.artist} size="normal">
-                  <InlineArtist artist={res.artist} size="normal" />
-                </Text>
-              </div>
-              <div className={s.enjoyed}>
-                <Text size="normal">
-                  <Trans
-                    i18nKey="affinity.results.most_enjoyed_by"
-                    values={{
-                      name: accountsDict[realIds[maxIndex] ?? -1]?.username,
-                    }}
-                    components={{ strong: <strong /> }}
-                  />
-                </Text>
-              </div>
-              <TrackOptions track={res.track} />
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <AffinityResults
+      title={t("affinity.results.title_song")}
+      mode={mode ?? ""}
+      realIds={realIds}
+      start={start}
+      end={end}
+      actions={<AddToPlaylist context={context} />}
+      items={
+        result?.map((res) => ({
+          key: res.track.id,
+          image: getImage(res.album),
+          title: res.track.name,
+          to: `/song/${res.track.id}`,
+          subtitle: res.artist.name,
+          shares: res,
+        })) ?? null
+      }
+    />
   );
 }
