@@ -1,0 +1,32 @@
+.hero {
+  display: block;
+  height: 284px;
+  border-radius: 0;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+
+.cap {
+  width: 140px;
+  height: 14px;
+}
+
+.title {
+  width: 220px;
+  height: 52px;
+}
+
+.line {
+  width: 100%;
+  height: 120px;
+}
+
+.notfound {
+  padding: var(--space-10) var(--space-5);
+  color: var(--color-text-secondary);
+}

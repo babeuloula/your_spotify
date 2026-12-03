@@ -9,6 +9,7 @@ import {
   getTotalListeningOfArtist,
   searchArtist,
   getDayRepartitionOfArtist,
+  getWeekdayRepartitionOfArtist,
   blacklistArtist,
   unblacklistArtist,
   blacklistByArtist,
@@ -67,6 +68,7 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
     bestPeriodOfArtist(user, id, interval),
     getTotalListeningOfArtist(user, id, interval),
     getDayRepartitionOfArtist(user, id, interval),
+    getWeekdayRepartitionOfArtist(user, id, interval),
   ];
   const [
     firstLast,
@@ -75,6 +77,7 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
     bestPeriod,
     total,
     dayRepartition,
+    weekdayRepartition,
   ] = await Promise.all(promises);
   if (!firstLast) {
     res.status(200).send({ code: "NEVER_LISTENED" });
@@ -88,6 +91,7 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
     bestPeriod,
     total: total ?? { _id: 1, count: 0, featured: 0, differents: 0 },
     dayRepartition,
+    weekdayRepartition,
   });
 });
 
