@@ -34,7 +34,7 @@
 }
 
 .me {
-  background-color: rgba(var(--primary-tuple), 0.08);
+  background-color: var(--color-surface);
 }
 
 .rank {

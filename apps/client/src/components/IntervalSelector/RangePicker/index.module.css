@@ -56,7 +56,7 @@
 
 .hovering {
   color: var(--background) !important;
-  background-color: rgba(var(--primary-tuple), 0.4) !important;
+  background-color: var(--color-accent-subtle) !important;
 }
 
 .between {
