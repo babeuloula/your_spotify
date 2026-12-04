@@ -23,3 +23,10 @@
   font-weight: normal;
   margin-top: 2px;
 }
+
+/* Same width as the small icon button of the actions menu */
+.noactions {
+  display: inline-block;
+  width: 30px;
+  flex-shrink: 0;
+}

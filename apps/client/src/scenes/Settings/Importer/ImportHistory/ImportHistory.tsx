@@ -117,6 +117,33 @@ export default function ImportHistory() {
     await dispatch(cancelImportAutoRetry(id));
   };
 
+  const actions = (st: ImporterState) =>
+    compact([
+      st.status === "failure"
+        ? {
+            label: t(
+              st.nextRetryAt
+                ? "settings.importer.history.retry_now"
+                : "settings.importer.history.retry",
+            ),
+            onClick: () => onImport(st._id),
+          }
+        : undefined,
+      st.status === "failure" && st.nextRetryAt
+        ? {
+            label: t("settings.importer.history.cancel_auto_retry"),
+            onClick: () => cancelAutoRetry(st._id),
+          }
+        : undefined,
+      st.status === "failure"
+        ? {
+            label: t("settings.importer.history.clean_up"),
+            onClick: () => cleanImport(st._id),
+            style: "destructive" as const,
+          }
+        : undefined,
+    ]);
+
   if (!imports) {
     return <CircularProgress />;
   }
@@ -151,33 +178,13 @@ export default function ImportHistory() {
                   total: st.total,
                 })}
               </Text>
-              <ThreePoints
-                items={compact([
-                  st.status === "failure"
-                    ? {
-                        label: t(
-                          st.nextRetryAt
-                            ? "settings.importer.history.retry_now"
-                            : "settings.importer.history.retry",
-                        ),
-                        onClick: () => onImport(st._id),
-                      }
-                    : undefined,
-                  st.status === "failure" && st.nextRetryAt
-                    ? {
-                        label: t("settings.importer.history.cancel_auto_retry"),
-                        onClick: () => cancelAutoRetry(st._id),
-                      }
-                    : undefined,
-                  st.status === "failure"
-                    ? {
-                        label: t("settings.importer.history.clean_up"),
-                        onClick: () => cleanImport(st._id),
-                        style: "destructive",
-                      }
-                    : undefined,
-                ])}
-              />
+              {/* Only failed imports have actions: no empty menu otherwise,
+                  the empty slot keeps the progress aligned between rows */}
+              {actions(st).length > 0 ? (
+                <ThreePoints items={actions(st)} />
+              ) : (
+                <div className={s.noactions} aria-hidden />
+              )}
             </div>
           }
         />
