@@ -12,6 +12,7 @@ import { Infos } from "../../database/schemas/info";
 import { RecentlyPlayedTrack } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
 import {
+  getStoredTrackAsSpotifyTrack,
   getTracksAlbumsArtists,
   storeTrackAlbumArtist,
 } from "../../spotify/dbTools";
@@ -53,6 +54,10 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
 
   private spotifyApi: SpotifyAPI;
 
+  private storedTrackHits: number;
+
+  private spotifyLookups: number;
+
   private blacklistedArtists: Set<string>;
 
   private minPlayedMs: number;
@@ -65,12 +70,28 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
     this.currentItem = 0;
     this.minPlayedMs = DEFAULT_MIN_PLAYED_SECONDS * 1000;
     this.spotifyApi = new SpotifyAPI(this.userId);
+    this.storedTrackHits = 0;
+    this.spotifyLookups = 0;
   }
 
   static idFromSpotifyURI = (uri: string) => uri.split(":")[2];
 
   search = async (spotifyId: string) =>
     retryPromise(() => this.spotifyApi.getTrack(spotifyId), 10, 30);
+
+  // Tracks already in the database (synced or imported before, e.g. by an
+  // earlier attempt of this import) are not asked to Spotify again: each
+  // lookup spends the rate limit, and a big history easily gets the app
+  // blocked for hours.
+  findTrack = async (spotifyId: string) => {
+    const stored = await getStoredTrackAsSpotifyTrack(spotifyId);
+    if (stored) {
+      this.storedTrackHits += 1;
+      return stored;
+    }
+    this.spotifyLookups += 1;
+    return this.search(spotifyId);
+  };
 
   storeItems = async (userId: string, items: RecentlyPlayedTrack[]) => {
     const { tracks, albums, artists, tracksBySpotifyId } = await retryPromise(
@@ -229,7 +250,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       // another (relinked) id.
       let item = getFromCacheString(this.userId.toString(), spotifyId);
       if (!item) {
-        const track = await this.search(spotifyId);
+        const track = await this.findTrack(spotifyId);
         item = track ? { exists: true, track } : { exists: false };
         setToCacheString(this.userId.toString(), spotifyId, item);
         if (track) {
@@ -252,6 +273,10 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       await this.storeItems(this.userId, items);
       items = [];
     }
+    logger.info(
+      `Import done: ${this.storedTrackHits} tracks found in the database, ` +
+        `${this.spotifyLookups} asked to Spotify`,
+    );
     return true;
   };
 

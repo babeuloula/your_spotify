@@ -444,3 +444,46 @@ export async function storeIterationOfLoop(
     longWriteDbLock.unlock();
   }
 }
+
+/**
+ * A track already stored in the database, shaped like the Spotify object an
+ * import would have fetched: lets the import skip `GET /tracks/{id}` (and the
+ * Spotify rate limit) for tracks it already knows. The album only carries its
+ * id and the artists their id and name, which is all the import reads.
+ */
+export async function getStoredTrackAsSpotifyTrack(
+  id: string,
+): Promise<SpotifyTrack | undefined> {
+  const stored = await TrackModel.findOne({ id }).lean();
+  if (!stored) {
+    return undefined;
+  }
+  const storedArtists = await ArtistModel.find(
+    { id: { $in: stored.artists } },
+    { id: 1, name: 1 },
+  ).lean();
+  const nameById = new Map(storedArtists.map((a) => [a.id, a.name]));
+  return {
+    disc_number: stored.disc_number,
+    duration_ms: stored.duration_ms,
+    explicit: stored.explicit,
+    external_urls: stored.external_urls,
+    href: stored.href,
+    id: stored.id,
+    is_local: stored.is_local,
+    name: stored.name,
+    preview_url: stored.preview_url,
+    track_number: stored.track_number,
+    type: stored.type,
+    uri: stored.uri,
+    album: { id: stored.album } as SpotifyTrack["album"],
+    artists: stored.artists.map(
+      (artistId) =>
+        ({
+          id: artistId,
+          name: nameById.get(artistId) ?? "",
+        }) as SpotifyTrack["artists"][number],
+    ),
+    ...(stored.isrc ? { external_ids: { isrc: stored.isrc } } : {}),
+  };
+}

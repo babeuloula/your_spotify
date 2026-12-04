@@ -186,6 +186,7 @@ You can follow the instructions [here](https://github.com/Yooooomi/your_spotify/
 | CORS                  | _not defined_ | List of comma-separated origin allowed (not required; defaults to CLIENT_ENDPOINT) |
 | COOKIE_VALIDITY_MS    | 1h | Validity time of the authentication cookie, following [this pattern](https://github.com/vercel/ms) |
 | MAX_IMPORT_CACHE_SIZE | Infinite | The maximum element in the cache when importing data from an outside source, more cache means less requests to Spotify, resulting in faster imports |
+| SPOTIFY_MIN_REQUEST_INTERVAL_MS | 1000 | Minimum delay (ms) between two requests to Spotify. A big import sent at full speed gets the app rate limited by Spotify for up to a day; `0` disables the pacing |
 | MONGO_NO_ADMIN_RIGHTS | false | Do not ask for admin right on the Mongo database |
 | PORT                  | 8080 | The port of the server, **do not** modify if you're using docker |
 | LOGIN_RATE_LIMIT_PER_MINUTE | _not defined_ (disabled) | Maximum login attempts per minute per client IP. Behind a reverse proxy, also set `TRUST_PROXY` or all users will share the same limit |
@@ -234,6 +235,8 @@ To do so, you need to create a **Spotify application** [here](https://developer.
 By default, **YourSpotify** will only retrieve data for the past 24 hours once registered. This is a technical limitation. However, you can import previous data by two ways.
 
 The import process uses cache to limit requests to the Spotify API. By default, the cache size is unlimited, but you can limit is with the `MAX_IMPORT_CACHE_SIZE` env variable in the **server**.
+
+Tracks already in the database (synced, or imported by an earlier attempt) are not asked to Spotify again. Requests to Spotify are spaced out (`SPOTIFY_MIN_REQUEST_INTERVAL_MS`, one per second by default) so that a big history does not get the app blocked: count about one request per distinct track, album and artist. If Spotify still answers with a long rate limit, the server remembers it across restarts and the import resumes once it is over.
 
 ## Supported import methods
 

@@ -38,6 +38,12 @@ interface QueueState {
   normalPriorityQueue: QueueItem<any>[];
   isProcessingQueue: boolean;
   rateLimitedUntil: number;
+  /** When the last request was sent, to space them out */
+  lastRequestAt: number;
+  /** Minimum delay between two requests (high priority ones excepted) */
+  minRequestIntervalMs: number;
+  /** Called when the server asks to wait a long time (Retry-After) */
+  onLongRateLimit?: (rateLimitedUntil: number) => void;
 }
 
 export class HttpError extends Error {
@@ -105,27 +111,50 @@ function exceedsMaxRetryAfter(
   );
 }
 
-function createQueueState(): QueueState {
+function createQueueState(minRequestIntervalMs = 0): QueueState {
   return {
     highPriorityQueue: [],
     normalPriorityQueue: [],
     isProcessingQueue: false,
     rateLimitedUntil: 0,
+    lastRequestAt: 0,
+    minRequestIntervalMs,
   };
 }
 
 export class QueuedHttpClientFactory {
-  private readonly queueState: QueueState = createQueueState();
+  private readonly queueState: QueueState;
 
   constructor(
     private readonly options: {
       baseURL: string;
       headers: Record<string, string>;
+      /**
+       * Minimum delay between two requests. Spotify answers a burst of
+       * requests (a big import) with a Retry-After of up to a day, a steady
+       * pace stays under its limit. High priority requests are not delayed.
+       */
+      minRequestIntervalMs?: number;
     },
-  ) {}
+  ) {
+    this.queueState = createQueueState(options.minRequestIntervalMs);
+  }
 
   getRateLimitRemainingMs() {
     return getRateLimitRemainingMs(this.queueState);
+  }
+
+  /** Rate limit known from before a restart: no request is sent until then */
+  restoreRateLimit(rateLimitedUntil: number) {
+    this.queueState.rateLimitedUntil = Math.max(
+      this.queueState.rateLimitedUntil,
+      rateLimitedUntil,
+    );
+  }
+
+  /** Called on every Retry-After long enough to be worth persisting */
+  onLongRateLimit(listener: (rateLimitedUntil: number) => void) {
+    this.queueState.onLongRateLimit = listener;
   }
 
   createClient(headers: Record<string, string>) {
@@ -247,6 +276,27 @@ export class QueuedHttpClient {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     };
 
+    // A rate limit restored after a restart was never slept on: wait for it
+    // here instead of getting blocked again (possibly for longer)
+    const rateLimitRemainingMs = getRateLimitRemainingMs(this.queueState);
+    if (rateLimitRemainingMs > 0) {
+      if (exceedsMaxRetryAfter(queueItem.config, rateLimitRemainingMs)) {
+        throw new RateLimitedError(rateLimitRemainingMs);
+      }
+      await this.sleep(rateLimitRemainingMs);
+    }
+
+    if (queueItem.config.priority !== "high") {
+      const waitMs =
+        this.queueState.lastRequestAt +
+        this.queueState.minRequestIntervalMs -
+        Date.now();
+      if (waitMs > 0) {
+        await this.sleep(waitMs);
+      }
+    }
+    this.queueState.lastRequestAt = Date.now();
+
     const response = await fetch(url, payload);
 
     if (!response.ok) {
@@ -312,6 +362,9 @@ export class QueuedHttpClient {
       this.queueState.rateLimitedUntil,
       Date.now() + retryAfterMs,
     );
+    if (retryAfterMs >= LOG_RETRY_AFTER_FROM_MS) {
+      this.queueState.onLongRateLimit?.(this.queueState.rateLimitedUntil);
+    }
 
     // Requests that must not wait that long are failed right away instead of
     // sitting in the queue until the rate limit is over.
