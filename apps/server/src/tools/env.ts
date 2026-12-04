@@ -24,6 +24,10 @@ const validators = {
   PROMETHEUS_USERNAME: z.string().optional(),
   PROMETHEUS_PASSWORD: z.string().optional(),
   LOGIN_RATE_LIMIT_PER_MINUTE: z.preprocess(toNumber, z.number().optional()),
+  SPOTIFY_MIN_REQUEST_INTERVAL_MS: z.preprocess(
+    toNumber,
+    z.number().min(0).optional(),
+  ),
   TRUST_PROXY: z.string().optional(),
 } as const;
 

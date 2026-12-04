@@ -8,3 +8,10 @@ export async function createPrivateData() {
 export async function getPrivateData() {
   return PrivateDataModel.findOne({});
 }
+
+export async function setSpotifyRateLimitedUntil(date: Date) {
+  await PrivateDataModel.updateOne(
+    {},
+    { $max: { spotifyRateLimitedUntil: date } },
+  );
+}
