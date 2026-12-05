@@ -44,6 +44,11 @@ WORKDIR /app
 COPY --from=builder /app/apps/server/scripts/ apps/server/scripts/
 COPY --from=builder /app/apps/server/build/ apps/server/build/
 
+# Uploaded import files, to keep in a volume so that an interrupted import can
+# resume after the container is recreated (owned by node so that a new named
+# volume is writable)
+RUN mkdir -p /tmp/imports && chown node:node /tmp/imports
+
 USER node
 
 ENTRYPOINT [ "sh", "/app/apps/server/scripts/run/run.sh" ]
