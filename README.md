@@ -129,6 +129,9 @@ services:
       CLIENT_ENDPOINT: http://127.0.0.1:3000
       SPOTIFY_PUBLIC: __your_spotify_client_id__
       SPOTIFY_SECRET: __your_spotify_secret__
+    volumes:
+      # Uploaded import files, kept so that an interrupted import can resume
+      - your_spotify_imports:/tmp/imports
 
   web:
     image: ghcr.io/babeuloula/your_spotify_client:latest
@@ -144,6 +147,8 @@ services:
     volumes:
       - ./your_spotify_db:/data/db
 
+volumes:
+  your_spotify_imports:
 ```
 
 Update with `docker compose pull && docker compose up -d`.
@@ -265,6 +270,8 @@ Tracks already in the database (synced, or imported by an earlier attempt) are n
 An import can fail:
 - If the server reboots.
 - If a request fails 10 times in a row.
+
+Failed imports are retried automatically (after a restart, once a Spotify rate limit is over…). The uploaded files are stored in `/tmp/imports` in the server container: **mount a volume there** (`your_spotify_imports` in the example above), otherwise they are lost whenever the container is recreated (`docker compose pull && docker compose up -d`, for instance) and the import cannot resume: it ends with *the import files are missing or unreadable* and is cleaned up. With a bind mount (`./imports:/tmp/imports`), the folder must be writable by the uid `1000` of the container.
 
 A failed import can be retried from **Settings › Import the Spotify history**. Be sure to clean your failed imports if you do not want to retry it as it will remove the files used for it.
 

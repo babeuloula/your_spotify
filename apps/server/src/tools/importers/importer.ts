@@ -1,3 +1,5 @@
+import { access } from "fs/promises";
+
 import { Types } from "mongoose";
 
 import { getUserFromField } from "../../database";
@@ -216,6 +218,30 @@ export async function prepareManualRetry(stateId: string) {
   });
 }
 
+// Uploaded files are stored in /tmp/imports inside the container: without a
+// volume they are lost when the container is recreated (image update...) and
+// the import cannot resume
+const LOST_FILES_HINT =
+  "The uploaded files of an import are lost when the server container is " +
+  "recreated: mount a volume on /tmp/imports so that interrupted imports " +
+  "can resume";
+
+async function filesAvailable(metadata: unknown) {
+  if (!Array.isArray(metadata)) {
+    return true;
+  }
+  try {
+    await Promise.all(
+      metadata
+        .filter((path): path is string => typeof path === "string")
+        .map((path) => access(path)),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Imports that were running when the server stopped are failed, and retried
  * automatically like any transient failure. Retries scheduled before the
@@ -232,6 +258,12 @@ export async function resumeImportsAtStart() {
   const scheduled = await getScheduledImporterStates();
   for (const state of scheduled) {
     const stateId = state._id.toString();
+    if (!(await filesAvailable(state.metadata))) {
+      logger.warn(
+        `The files of import ${stateId} are missing, it will not be able to ` +
+          `resume. ${LOST_FILES_HINT}`,
+      );
+    }
     if (state.nextRetryAt && !retryTimers.has(stateId)) {
       scheduleRetry(stateId, state.nextRetryAt);
     }
@@ -295,6 +327,12 @@ export async function runImporter<T extends ImporterStateType>(
     if (!initedMetadata) {
       if (existingState) {
         // The files were removed or cannot be read anymore
+        if (!(await filesAvailable(existingState.metadata))) {
+          logger.warn(
+            `The files of import ${existingState._id.toString()} are ` +
+              `missing, it is cleaned up. ${LOST_FILES_HINT}`,
+          );
+        }
         await recordFailure(existingState._id.toString(), {
           code: "files_unavailable",
           transient: false,
