@@ -16,6 +16,11 @@ import { YourSpotifyError } from "./errors/error";
 import { logger } from "./logger";
 import { Metrics } from "./metrics";
 import {
+  renewSessionIfNeeded,
+  SESSION_COOKIE_NAME,
+  SessionPayload,
+} from "./session";
+import {
   GlobalPreferencesRequest,
   LoggedRequest,
   OptionalLoggedRequest,
@@ -67,7 +72,11 @@ export const validate = <
   }
 };
 
-const baselogged = async (req: Request, useQueryToken = false) => {
+const baselogged = async (
+  req: Request,
+  useQueryToken = false,
+  res?: Response,
+) => {
   const { token: queryToken } = req.query;
 
   if (useQueryToken && queryToken && typeof queryToken === "string") {
@@ -77,7 +86,7 @@ const baselogged = async (req: Request, useQueryToken = false) => {
     }
   }
 
-  const auth = req.cookies.token;
+  const auth = req.cookies[SESSION_COOKIE_NAME];
   if (!auth) {
     return null;
   }
@@ -87,9 +96,7 @@ const baselogged = async (req: Request, useQueryToken = false) => {
     if (!privateData?.jwtPrivateKey) {
       throw new Error("No private data found, cannot sign JWT");
     }
-    const jwtUser = verify(auth, privateData.jwtPrivateKey) as {
-      userId: string;
-    };
+    const jwtUser = verify(auth, privateData.jwtPrivateKey) as SessionPayload;
 
     if (typeof jwtUser.userId !== "string") {
       return null;
@@ -104,6 +111,7 @@ const baselogged = async (req: Request, useQueryToken = false) => {
     if (!user) {
       return null;
     }
+    renewSessionIfNeeded(req, res, jwtUser, privateData.jwtPrivateKey);
     return user;
   } catch {
     return null;
@@ -115,7 +123,7 @@ export const logged = async (
   res: Response,
   next: NextFunction,
 ) => {
-  const user = await baselogged(req, false);
+  const user = await baselogged(req, false, res);
   if (!user) {
     throw new NotLoggedError();
   }
@@ -126,8 +134,8 @@ export const logged = async (
 // A logged user can view the stats of another user (read-only routes only)
 // with `?viewAs=<userId>`, if that user made their profile public or if the
 // viewer is an admin. Guests (public token) cannot use it.
-const viewAsUser = async (req: Request, viewAs: unknown) => {
-  const viewer = await baselogged(req, false);
+const viewAsUser = async (req: Request, res: Response, viewAs: unknown) => {
+  const viewer = await baselogged(req, false, res);
   if (!viewer) {
     throw new NotLoggedError();
   }
@@ -156,8 +164,8 @@ export const isLoggedOrGuest = async (
   const { viewAs } = req.query;
   const user =
     viewAs !== undefined
-      ? await viewAsUser(req, viewAs)
-      : await baselogged(req, true);
+      ? await viewAsUser(req, res, viewAs)
+      : await baselogged(req, true, res);
   if (!user) {
     throw new NotLoggedError();
   }
@@ -170,7 +178,7 @@ export const optionalLoggedOrGuest = async (
   res: Response,
   next: NextFunction,
 ) => {
-  const user = await baselogged(req, true);
+  const user = await baselogged(req, true, res);
   (req as OptionalLoggedRequest).user = user;
   next();
 };
@@ -180,7 +188,7 @@ export const optionalLogged = async (
   res: Response,
   next: NextFunction,
 ) => {
-  const user = await baselogged(req, false);
+  const user = await baselogged(req, false, res);
   (req as OptionalLoggedRequest).user = user;
   next();
 };

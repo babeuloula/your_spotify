@@ -189,7 +189,7 @@ You can follow the instructions [here](https://github.com/Yooooomi/your_spotify/
 | PROMETHEUS_PASSWORD             | _not defined_ | Prometheus basic auth password |
 | LOG_LEVEL             | info | The log level, debug is useful if you encouter any bugs |
 | CORS                  | _not defined_ | List of comma-separated origin allowed (not required; defaults to CLIENT_ENDPOINT) |
-| COOKIE_VALIDITY_MS    | 1h | Validity time of the authentication cookie, following [this pattern](https://github.com/vercel/ms) |
+| COOKIE_VALIDITY_MS    | 30d | Validity time of the session, following [this pattern](https://github.com/vercel/ms). The session is renewed while the app is used, so it only expires after this time without visit |
 | MAX_IMPORT_CACHE_SIZE | Infinite | The maximum element in the cache when importing data from an outside source, more cache means less requests to Spotify, resulting in faster imports |
 | SPOTIFY_MIN_REQUEST_INTERVAL_MS | 1000 | Minimum delay (ms) between two requests to Spotify. A big import sent at full speed gets the app rate limited by Spotify for up to a day; `0` disables the pacing |
 | MONGO_NO_ADMIN_RIGHTS | false | Do not ask for admin right on the Mongo database |
