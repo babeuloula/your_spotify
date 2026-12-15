@@ -32,6 +32,7 @@ import AlbumStats from "./scenes/AlbumStats";
 import Benchmarks from "./scenes/Benchmarks";
 import Wrapped from "./scenes/Wrapped";
 import ApiEndpointSetToFronted from "./scenes/Error/ApiEndpointSetToFronted";
+import { useAutoRefresh } from "./services/hooks/useAutoRefresh";
 import { useDetectPointerType } from "./services/pointer";
 import { ShortcutsContextProvider } from "./services/shortcuts";
 import { getBasePath } from "./services/tools";
@@ -42,6 +43,7 @@ function App() {
   const theme = useTheme();
 
   useDetectPointerType();
+  useAutoRefresh();
 
   // The design tokens (styles/tokens.css) follow this attribute
   useEffect(() => {

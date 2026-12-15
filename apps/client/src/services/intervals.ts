@@ -25,13 +25,14 @@ import { getMinOfArray } from "./tools";
 import { Timesplit } from "./types";
 import { getFirstListenedAt } from "./user";
 
-const now = new Date();
-const startOfToday = startOfDay(now);
-const startOfThisWeek = startOfWeek(now);
-const startOfThisMonth = startOfMonth(now);
-const startOfThisYear = startOfYear(now);
-const startOf7Days = startOfDay(subDays(now, 6));
-const startOf30Days = startOfDay(subDays(now, 29));
+// "Now" of the rolling periods: moved forward by refreshNow() (auto refresh),
+// stable in between so that the dates keep the same identity across renders
+let now = new Date();
+
+/** The current "now" of the periods */
+export function getNow() {
+  return now;
+}
 
 export interface Interval {
   timesplit: Timesplit;
@@ -80,53 +81,64 @@ export type RawIntervalDetail = {
   unit: string;
 };
 
-export const presetIntervals = [
-  {
-    type: "preset",
-    name: "Today",
-    labelKey: "intervals.presets.today",
-    unit: "day",
-    interval: { timesplit: Timesplit.hour, start: startOfToday, end: now },
-  },
-  {
-    type: "preset",
-    name: "Last 7 days",
-    labelKey: "intervals.presets.last_7_days",
-    unit: "period",
-    interval: { timesplit: Timesplit.day, start: startOf7Days, end: now },
-  },
-  {
-    type: "preset",
-    name: "Last 30 days",
-    labelKey: "intervals.presets.last_30_days",
-    unit: "period",
-    interval: { timesplit: Timesplit.day, start: startOf30Days, end: now },
-  },
-  {
-    type: "preset",
-    name: "This year",
-    labelKey: "intervals.presets.this_year",
-    unit: "year",
-    interval: { timesplit: Timesplit.month, start: startOfThisYear, end: now },
-  },
-  // Replaced by the rolling 7 / 30 days, kept for the existing links
-  {
-    type: "preset",
-    name: "This week",
-    labelKey: "intervals.presets.this_week",
-    unit: "week",
-    interval: { timesplit: Timesplit.day, start: startOfThisWeek, end: now },
-    legacy: true,
-  },
-  {
-    type: "preset",
-    name: "This month",
-    labelKey: "intervals.presets.this_month",
-    unit: "month",
-    interval: { timesplit: Timesplit.day, start: startOfThisMonth, end: now },
-    legacy: true,
-  },
-] as const satisfies PresetIntervalDetail[];
+function buildPresetIntervals(date: Date) {
+  const startOfToday = startOfDay(date);
+  const startOfThisWeek = startOfWeek(date);
+  const startOfThisMonth = startOfMonth(date);
+  const startOfThisYear = startOfYear(date);
+  const startOf7Days = startOfDay(subDays(date, 6));
+  const startOf30Days = startOfDay(subDays(date, 29));
+
+  return [
+    {
+      type: "preset",
+      name: "Today",
+      labelKey: "intervals.presets.today",
+      unit: "day",
+      interval: { timesplit: Timesplit.hour, start: startOfToday, end: date },
+    },
+    {
+      type: "preset",
+      name: "Last 7 days",
+      labelKey: "intervals.presets.last_7_days",
+      unit: "period",
+      interval: { timesplit: Timesplit.day, start: startOf7Days, end: date },
+    },
+    {
+      type: "preset",
+      name: "Last 30 days",
+      labelKey: "intervals.presets.last_30_days",
+      unit: "period",
+      interval: { timesplit: Timesplit.day, start: startOf30Days, end: date },
+    },
+    {
+      type: "preset",
+      name: "This year",
+      labelKey: "intervals.presets.this_year",
+      unit: "year",
+      interval: { timesplit: Timesplit.month, start: startOfThisYear, end: date },
+    },
+    // Replaced by the rolling 7 / 30 days, kept for the existing links
+    {
+      type: "preset",
+      name: "This week",
+      labelKey: "intervals.presets.this_week",
+      unit: "week",
+      interval: { timesplit: Timesplit.day, start: startOfThisWeek, end: date },
+      legacy: true,
+    },
+    {
+      type: "preset",
+      name: "This month",
+      labelKey: "intervals.presets.this_month",
+      unit: "month",
+      interval: { timesplit: Timesplit.day, start: startOfThisMonth, end: date },
+      legacy: true,
+    },
+  ] as const satisfies PresetIntervalDetail[];
+}
+
+export let presetIntervals = buildPresetIntervals(now);
 
 export const userBasedIntervals: UserBasedIntervalDetails[] = [
   {
@@ -146,13 +158,33 @@ export const userBasedIntervals: UserBasedIntervalDetails[] = [
   },
 ];
 
-export const allIntervals: Array<PresetIntervalDetail | UserBasedIntervalDetails> =
-  [...presetIntervals, ...userBasedIntervals];
+function buildAllIntervals(): Array<
+  PresetIntervalDetail | UserBasedIntervalDetails
+> {
+  return [...presetIntervals, ...userBasedIntervals];
+}
+
+export let allIntervals = buildAllIntervals();
+
+function buildOfferedIntervals() {
+  return allIntervals.filter(
+    (detail) => !(detail.type === "preset" && detail.legacy),
+  );
+}
 
 /** The periods offered by the period selector */
-export const offeredIntervals = allIntervals.filter(
-  (detail) => !(detail.type === "preset" && detail.legacy),
-);
+export let offeredIntervals = buildOfferedIntervals();
+
+/**
+ * Moves "now" forward: the rolling periods (today, last 7 days, all...) are
+ * rebuilt with new dates, which makes the pages fetch their data again
+ */
+export function refreshNow(date = new Date()) {
+  now = date;
+  presetIntervals = buildPresetIntervals(now);
+  allIntervals = buildAllIntervals();
+  offeredIntervals = buildOfferedIntervals();
+}
 
 /** Label of an interval in the current language (resolved at call time) */
 export function getIntervalLabel(detail: IntervalDetail) {

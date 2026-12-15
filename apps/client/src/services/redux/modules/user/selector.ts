@@ -22,6 +22,11 @@ export const selectIntervalDetail = createSelector(selectUserState, (state) =>
   fromReduxIntervalDetail(state.intervalDetail),
 );
 
+export const selectClock = createSelector(
+  selectUserState,
+  (state) => state.clock,
+);
+
 export const selectViewAs = createSelector(
   selectUserState,
   (state) => state.viewAs,
@@ -51,6 +56,8 @@ export const selectRawIntervalDetail = createSelector(
 
 export const selectRawAllInterval = createSelector(
   selectStatsUser,
+  // Its end follows the auto refresh
+  selectClock,
   (user): RawIntervalDetail =>
     getRawIntervalDetail(
       fromReduxIntervalDetail({ type: "userbased", index: 0 }),

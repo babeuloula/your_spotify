@@ -1,4 +1,6 @@
+import { endOfDay } from "date-fns";
 import {
+  getNow,
   getPresetIndexFromIntervalDetail,
   getUserBasedIndexFromIntervalDetail,
   IntervalDetail,
@@ -50,7 +52,10 @@ export function fromReduxIntervalDetail(
       return {
         type: "custom",
         name: "custom",
-        interval: intervalDetail.interval,
+        interval: intervalDetail.untilNow
+          ? // Ranges without an end follow the current day
+            { ...intervalDetail.interval, end: endOfDay(getNow()) }
+          : intervalDetail.interval,
         untilNow: intervalDetail.untilNow,
       };
     }

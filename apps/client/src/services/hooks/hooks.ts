@@ -10,6 +10,7 @@ import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { detailIntervalToQuery } from "../intervals";
 import {
+  selectClock,
   selectIntervalDetail,
   selectUser,
   selectViewAs,
@@ -25,16 +26,30 @@ export function useAPI<Fn extends (...ags: any[]) => Promise<{ data: D }>, D>(
   const [value, setValue] = useState<
     UnboxPromise<ReturnType<Fn>>["data"] | null
   >(null);
+  // Auto refresh: the data is fetched again, the current one stays displayed
+  // until the new one arrives
+  const clock = useSelector(selectClock);
+  const fetchedAt = useRef(clock);
   useEffect(() => {
+    let cancelled = false;
     async function fetch() {
       const result = await call(...args);
-      setValue(result.data);
+      if (!cancelled) {
+        setValue(result.data);
+      }
     }
 
-    setValue(null);
+    const isRefresh = fetchedAt.current !== clock;
+    fetchedAt.current = clock;
+    if (!isRefresh) {
+      setValue(null);
+    }
     fetch().catch(console.error);
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...args, call]);
+  }, [...args, call, clock]);
 
   return value;
 }
