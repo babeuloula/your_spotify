@@ -23,6 +23,8 @@ interface UserReducer {
   publicToken: string | null;
   // Other user whose stats are being viewed, read-only
   viewAs: CommunityProfile | null;
+  // Time of the last auto refresh: the periods and the data follow it
+  clock: number;
 }
 
 const initialState: UserReducer = {
@@ -34,6 +36,7 @@ const initialState: UserReducer = {
   ),
   publicToken: null,
   viewAs: null,
+  clock: Date.now(),
 };
 
 export const logout = createAction("@user/logout");
@@ -42,6 +45,7 @@ export const setDataInterval =
 export const setPublicToken = createAction<string | null>(
   "@user/set-public-token",
 );
+export const refreshClock = createAction<number>("@user/refresh-clock");
 export const setViewAs = createAction<CommunityProfile | null>(
   "@user/set-view-as",
 );
@@ -52,6 +56,10 @@ export default createReducer(initialState, (builder) => {
     api.publicToken = null;
     state.viewAs = null;
     api.viewAs = null;
+  });
+
+  builder.addCase(refreshClock, (state, { payload }) => {
+    state.clock = payload;
   });
 
   builder.addCase(setViewAs, (state, { payload }) => {
